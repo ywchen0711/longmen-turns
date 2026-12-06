@@ -418,3 +418,30 @@ window.__jhCloseup = (key, sc = 6) => {
   const big = canvas(c.width * sc, c.height * sc), bg = big.getContext('2d'); bg.imageSmoothingEnabled = false; bg.drawImage(c, 0, 0, big.width, big.height);
   return big.toDataURL();
 };
+// every kind of passer-by: idle, then walking, facing both ways
+import { PASSERS } from './game.js';
+import { drawMV } from './mv.js';
+window.__jhPasserSheet = (sc = 4) => {
+  const kinds = Object.keys(PASSERS), cw = 40, c = canvas(cw * 4 * kinds.length / 2 + 10, 150), g = c.getContext('2d');
+  g.fillStyle = '#3a4250'; g.fillRect(0, 0, c.width, c.height);
+  let r = 0.37; const rnd2 = () => { r = (r * 9301 + 0.4929) % 1; return r; };
+  kinds.forEach((k, i) => { const P = PASSERS[k](rnd2), ox = (i % Math.ceil(kinds.length / 2)) * cw * 4 + 10, oy = i < Math.ceil(kinds.length / 2) ? 66 : 140;
+    drawMV(g, P.rec, 'idle', 0, ox + 18, oy, 1, { prop: P.prop }); drawMV(g, P.rec, 'walk', 2, ox + 18 + cw, oy, 1, { prop: P.prop }); drawMV(g, P.rec, 'walk', 4, ox + 18 + cw * 2, oy, -1, { prop: P.prop }); drawMV(g, P.rec, 'idle', 0, ox + 18 + cw * 3, oy, -1, { prop: P.prop });
+    g.fillStyle = '#f4e8c8'; g.font = '8px serif'; g.fillText(k, ox, oy + 8); });
+  const big = canvas(c.width * sc, c.height * sc), bg = big.getContext('2d'); bg.imageSmoothingEnabled = false; bg.drawImage(c, 0, 0, big.width, big.height);
+  return big.toDataURL();
+};
+// the party, every foe and every boss in idle / run / attack / hurt, at whole pixels
+window.__jhCastSheet = (sc = 4) => {
+  const rows = [HEROES.map((h) => ['p', h.id]), Object.keys(GRUNTS).map((k) => ['g', k]), Object.keys(BOSSES).filter((b, i, a) => a.findIndex((x) => BOSSES[x].v === BOSSES[b].v) === i).map((b) => ['b', b])];
+  const anims = [['idle', 0], ['run', 3], ['attack', 2], ['attack', 3], ['hurt', 1]], cw = 56, ch = 64, perRow = 3;
+  const items = rows.flat(), cols = perRow, c = canvas(cw * anims.length * cols + 20, ch * Math.ceil(items.length / cols) + 10), g = c.getContext('2d');
+  g.fillStyle = '#3a4a3a'; g.fillRect(0, 0, c.width, c.height);
+  items.forEach(([k, id], i) => {
+    const C = k === 'p' ? memberC(id) : k === 'g' ? charOf(GRUNTS[id], 'grunt:' + id) : charOf(bossSpec(id), 'boss:' + id);
+    const col = i % cols, row = Math.floor(i / cols);
+    anims.forEach(([a, f], j) => drawHuman(g, C, a, f, 10 + col * cw * anims.length + j * cw + 26, row * ch + 58, 1, { hero: k === 'p', t: 0.5 }));
+  });
+  const big = canvas(c.width * sc, c.height * sc), bg = big.getContext('2d'); bg.imageSmoothingEnabled = false; bg.drawImage(c, 0, 0, big.width, big.height);
+  return big.toDataURL();
+};

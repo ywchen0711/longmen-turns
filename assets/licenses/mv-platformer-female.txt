@@ -1,0 +1,5 @@
+OpenGameArt licence: CC0. Layered 32x64 platformer character (base, outfits, hair, hats). See frameGuide.png.
+
+Author: MoikMellah
+Licence: CC0
+Source: https://opengameart.org/content/mv-platformer-female-32x64

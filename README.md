@@ -130,6 +130,13 @@ boss at the end; the camera follows up and down.
 (WulinWorld's bells), 楚天闊的挑戰. Minor cast from `WulinWorld/js/cast/longmen.js`, `jianghu.js`, `bandits.js` and
 SectsOfLongmen's heroes; their builds and robes are this game's.
 
+## Passers-by
+
+Every town has 路人 walking the street, stopping and looking about, and a pair chatting: ladies in robes with buns, porters
+with a 扁擔 and two baskets under a straw 斗笠, scholars, elders on canes, villagers with back baskets, monks at 千佛寺. They
+are MoikMellah's CC0 MV Platformer layers recoloured (`js/mv.js`), drawn behind the named folk so they never cover a talk
+prompt. All sprites draw at whole pixels (one pixel size on screen).
+
 ## Saves, layouts
 
 Saves go to `localStorage` under `longmen-turns-v1` (entering a place, resting at an inn). Layouts are checked at 1280×720

@@ -11,6 +11,7 @@ import { NPC_CHARS } from './chars.js';
 import { G, S, groundAt, setPrep, leadId, trailAt, FOLLOW_GAP } from './game.js';
 import { paintTower, drawTowerBack, drawTowerLive, caveDark, FH } from './tower.js';
 import { MEMBERS } from './party.js';
+import { drawMV, mvPortrait } from './mv.js';
 import { itemBlade } from './items.js';
 
 // ---- characters built on the hero sheet (cached by spec)
@@ -352,7 +353,7 @@ function finishActor(g, x, y, face, o) {
     if (o.flash) { OG.globalAlpha = 0.85; OG.fillStyle = typeof o.flash === 'string' ? o.flash : '#ffffff'; OG.fillRect(0, 0, OFF.width, OFF.height); }
     OG.globalAlpha = 1; OG.globalCompositeOperation = 'source-over';
   }
-  g.save(); g.translate(Math.round(x), Math.round(y - (o.rot ? Math.abs(Math.sin(o.rot)) * 9 : 0))); if (face < 0) g.scale(-1, 1); if (o.scale && o.scale !== 1) g.scale(o.scale, o.scale); if (o.rot) g.rotate(o.rot);
+  g.save(); g.translate(Math.round(x), Math.round(y - (o.rot ? Math.abs(Math.sin(o.rot)) * 9 : 0))); if (face < 0) g.scale(-1, 1); if (o.scale && o.scale !== 1 && Number.isInteger(o.scale)) g.scale(o.scale, o.scale);   // whole-pixel scaling only, so every sprite shares one pixel size if (o.rot) g.rotate(o.rot);
   if (o.alpha != null) g.globalAlpha = o.alpha;
   g.drawImage(OFF, -AX, -AY);
   g.restore();
@@ -620,7 +621,7 @@ function drawFoes(g, t) {
     if (e.elite) o.tint = [ELITE_AURA, 0.18 + 0.12 * Math.sin(t * 6)];
     if (e.boss) {
       const C = charOf(bossSpecFor(e.boss), 'boss:' + e.boss);
-      drawHuman(g, C, 'idle', Math.floor(e.at * 6) % 4, sx, e.y, e.face, { ...o, scale: 1.12 });
+      drawHuman(g, C, 'idle', Math.floor(e.at * 6) % 4, sx, e.y, e.face, o);
       if (Math.floor(t * 2) % 2) W('首領', e.x, e.y - 62, { size: 5.5, col: '#ff8070' });
       continue;
     }
@@ -676,6 +677,15 @@ function drawGoal(g, q, cam, t) {
   g.globalCompositeOperation = 'source-over';
   W(q.label + (q.exit ? ' →' : ''), q.x - (q.exit ? 22 : 0), q.y - (q.exit ? 78 : 70), { size: 6, col: '#ffe6a0' });
 }
+function drawWalkers(g, cam, t) {
+  const tint = THEMES[G.map.theme] && THEMES[G.map.theme].npcTint;
+  for (const w of G.walkers || []) {
+    const sx = w.x - cam; if (sx < -40 || sx > VW + 40) continue;
+    shadow(g, sx, w.y, 14, 0.3);
+    drawMV(g, w.rec, w.st === 'walk' ? 'walk' : 'idle', Math.floor(w.walk / 5), sx, w.y, w.face, { prop: w.prop, tint: tint ? [tint[0], tint[1] * 0.7] : null });
+    if (w.say) W('……', w.x + w.face * 6, w.y - 52, { size: 5, col: '#f4e8d0' });
+  }
+}
 // ---- one frame of the world (and, in a fight, the battle on top of it)
 export function renderWorld(g) {
   const M = G.map, t = G.time, Bt = battle();
@@ -705,6 +715,7 @@ export function renderWorld(g) {
   }
   if (!Bt && G.goal && !G.demo) drawGoal(g, G.goal, cam, t);
   if (!Bt || Bt.phase === 'gone') {
+    drawWalkers(g, cam, t);
     drawNpcs(g, M.kind === 'tower' ? {} : THEMES[M.theme], cam, t);
     drawChests(g, t);
     drawFoes(g, t);
@@ -747,6 +758,14 @@ export function renderBattle(g, B) {
     if (u.ko && u.side === 'p') { anim = 'hurt'; frame = 2; o.rot = -(Math.PI / 2 - 0.15); o.alpha = 0.8; }
     else if (anim === 'idle') frame = Math.floor(u.at * 6) % 4;
     if (u.flash > 0 && !u.ko) { anim = 'hurt'; frame = 1; }
+    if (u.boss && !u.ko) { // a boss's presence: his qi rising round him like flame
+      const q = (u.spec && u.spec.qi) || { mid: '#ff5040', light: '#ffc0a0' };
+      g.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < 14; i++) { const k = ((t * 0.9 + i / 14) % 1), a = i * 2.4; g.globalAlpha = 0.45 * (1 - k); R(g, u.x + Math.sin(a + t) * (12 - k * 6), u.y - 4 - k * 50, 2, 3, i % 3 ? q.mid : q.light); }
+      g.globalAlpha = 0.12 + 0.05 * Math.sin(t * 3); g.fillStyle = q.mid; g.beginPath(); g.ellipse(Math.round(u.x), Math.round(u.y - 22), 18, 28, 0, 0, Math.PI * 2); g.fill();
+      g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+    }
+    if (u.victory && !u.ko) { anim = 'attack'; frame = 3; }
     if (u.kind === 'beast') drawBeast(g, u.sprite, 'run', anim === 'run' ? Math.floor(u.at * 10) : 0, u.x, u.y, u.face, o);
     else drawHuman(g, unitChar(u), anim, frame, u.x, u.y, u.face, o);
     if (u.side === 'p' && u.defend) { g.globalCompositeOperation = 'lighter'; crescent(g, u.x + 10, u.y - 22, 20, 4, 0, '#8ab0ff', 0.6, 0.6); g.globalCompositeOperation = 'source-over'; }

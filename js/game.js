@@ -95,6 +95,7 @@ export function loadMap(id, entry = 'start', x = null) {
   G.trail = []; for (let k = 0; k < 120; k++) G.trail.push({ x: sx + dir * 2 * k, y: sy, face: G.p.face, anim: 'idle', frame: 0, climb: false });
   G.fol = []; updFollowers(0);
   G.npcs = (M.npcs || []).map((n) => makeNpc(n, M)).filter(Boolean);
+  spawnWalkers(M);
   spawnFoes();
   G.chests = [];
   if (M.kind === 'tower') { for (const c of M.chestsT) G.chests.push({ ...c, open: !!S.flags['chest_' + c.id] }); }
@@ -163,6 +164,43 @@ export function updFollowers(dt) {
     else if (f.climb) { f.anim = 'idle'; f.frame = Math.floor(f.y / 5) % 4; f.face = t.face; }
     else if (f.still < 0.08) { f.anim = 'run'; f.frame = Math.floor(f.walk / 7) % 12; }
     else { f.anim = 'idle'; f.frame = Math.floor(G.time * 6 + i * 1.7) % 4; if (f.still > 0.25) f.face = p.face; }
+  }
+}
+// ---- 路人: passers-by in towns, built from the MV Platformer layers (mv.js). They walk a stretch of street, stop,
+// look about, and one pair stands chatting. They never block the way or a talk prompt (drawn behind, not solid).
+const ROBE = { pink: ['#7a2a4a', '#c85a7a', '#f0a0b8'], teal: ['#1a4a4a', '#3a8a7a', '#8ad0b8'], plum: ['#3a1a4a', '#6a3a8a', '#b07ad0'], ochre: ['#5a3a10', '#a8782a', '#e8c070'],
+  white: ['#5a6070', '#b8c0cc', '#f4f4f0'], indigo: ['#1a2040', '#34407a', '#7a8ac0'], grey: ['#3a3a40', '#6a6a74', '#b0b0b8'], brown: ['#3a2414', '#6a4428', '#a87a4a'], green: ['#1a3a1a', '#3a6a3a', '#8ab070'] };
+const STRAW = ['#5a3a14', '#a8803a', '#e8c87a'], GREYHAIR = ['#5a5a62', '#9a9aa2', '#e0e0e8'];
+export const PASSERS = {
+  lady: (r) => ({ rec: [[r() < 0.5 ? 'f_base_light' : 'f_base_pale'], ['f_outfit_robe_red', [ROBE.pink, ROBE.teal, ROBE.plum, ROBE.ochre][Math.floor(r() * 4)]], [r() < 0.6 ? 'f_hair_buns_black' : 'f_hair_long_black']], speed: 26 }),
+  porter: (r) => ({ rec: [[r() < 0.5 ? 'm_base_dark' : 'm_base_light'], ['m_outfit_ninja_gray', r() < 0.5 ? ROBE.brown : ROBE.indigo], ['m_head_hair_dark00'], ['f_hat_floppy_brown', STRAW, 2]], prop: 'pole', speed: 24 }),
+  scholar: (r) => ({ rec: [['m_base_light'], ['f_outfit_robe_gray', r() < 0.5 ? ROBE.white : ROBE.indigo], ['m_head_hair_dark01']], speed: 22 }),
+  elder: (r) => ({ rec: [['m_base_light'], ['f_outfit_robe_brown', r() < 0.5 ? ROBE.brown : ROBE.grey], ['m_head_hair_light00', GREYHAIR]], prop: 'cane', speed: 14 }),
+  villager: (r) => ({ rec: [['f_base_medium'], ['f_outfit_thief_brown', r() < 0.5 ? ROBE.ochre : ROBE.green], ['f_hair_bob_black'], ['f_hat_bandanna_red']], prop: 'basket', speed: 28 }),
+  monk: () => ({ rec: [['m_base_light'], ['f_outfit_robe_brown', ROBE.ochre], ['m_head_hair_light01', ['#a8784a', '#d8a070', '#f0c8a0']]], speed: 18 }),
+};
+const TOWN_PASSERS = { longmen: ['porter', 'lady', 'elder', 'villager'], tingyu: ['lady', 'porter', 'scholar', 'villager', 'elder', 'porter'], hanjiang: ['villager', 'scholar', 'lady'],
+  shoupo: ['porter', 'villager', 'elder'], qianfo: ['monk', 'monk', 'elder', 'lady'], mengfu: ['scholar', 'porter', 'elder', 'lady', 'scholar'] };
+export function spawnWalkers(M) {
+  G.walkers = [];
+  const kinds = TOWN_PASSERS[M.id]; if (!kinds) return;
+  let seed = M.id.split('').reduce((a, c) => a * 31 + c.charCodeAt(0), 7) % 99991; const r = () => { seed = (seed * 16807) % 2147483647; return (seed % 10000) / 10000; };
+  kinds.concat(kinds).forEach((k, i, all) => {   // spread along the street, about one per screen
+    const P = PASSERS[k](r), x = 110 + (i + r() * 0.8) * (M.w - 260) / all.length;
+    G.walkers.push({ ...P, kind: k, x, home: x, y: groundAt(x), face: r() < 0.5 ? 1 : -1, st: 'pause', t: r() * 3, walk: 0, tx: x });
+  });
+  // one pair stands talking (the last two)
+  if (G.walkers.length >= 4) { const a = G.walkers[G.walkers.length - 1], b = G.walkers[G.walkers.length - 2]; b.x = a.x + 20; b.home = b.x; a.chat = b.chat = true; a.face = 1; b.face = -1; a.st = b.st = 'chat'; a.y = groundAt(a.x); b.y = groundAt(b.x); }
+}
+function updWalkers(dt) {
+  const M = G.map;
+  for (const w of G.walkers || []) {
+    w.t -= dt;
+    if (w.st === 'chat') { if (w.t < 0) { w.t = 2 + Math.random() * 3; w.say = w.say ? 0 : 1.6; } else if (w.say) w.say = Math.max(0, w.say - dt); continue; }
+    if (w.st === 'pause') { if (w.t < 0) { w.st = 'walk'; w.tx = Math.max(70, Math.min(M.w - 90, w.home + (Math.random() - 0.5) * 260)); } continue; }
+    const d = w.tx - w.x, step = Math.min(Math.abs(d), w.speed * dt);
+    if (Math.abs(d) < 1) { w.st = 'pause'; w.t = 1.5 + Math.random() * 3; continue; }
+    w.face = Math.sign(d); w.x += w.face * step; w.walk += step; w.y = groundAt(w.x);
   }
 }
 // ---- the leader on the field
@@ -348,6 +386,7 @@ export function step(dt) {
   G.time += dt; S.time += dt; G.safeT = Math.max(0, G.safeT - dt);
   updatePlayer(G.p, dt);
   updFollowers(dt);
+  updWalkers(dt);
   if (!G.lock) updFoes(dt);
   for (const n of G.npcs) n.t += dt;
   for (const t of G.texts) { t.t += dt; t.y -= dt * 22; }

@@ -69,6 +69,13 @@ Artwork created by **Luis Zuno (@ansimuz)**, <https://ansimuz.com> (CC0; credit 
 - **Mountain at Dusk** — <https://opengameart.org/content/mountain-at-dusk-background> — mountains and pines (recoloured).
 - **Forest Background** — <https://opengameart.org/content/forest-background> — the black forest of 古戰場.
 
+Passers-by (路人): **MV Platformer Male 32x64** and **MV Platformer Female 32x64** by **MoikMellah**, CC0 —
+<https://opengameart.org/content/mv-platformer-male-32x64>, <https://opengameart.org/content/mv-platformer-female-32x64>
+(licence notes in `assets/licenses/mv-platformer-*.txt`; layers in `assets/sprites/mv/`). The body, robe or 短打, hair and
+hat layers are stacked and recoloured in the page (`js/mv.js`): robes in 江湖 colours, the floppy hat turned into a straw
+斗笠, the pack's red-brown outline replaced by the game's own outline colour; carrying poles with baskets, back baskets and
+canes are drawn in code.
+
 Item and skill icons (`assets/sprites/icons.png`, `js/icons.js`): **496 pixel art icons for medieval/fantasy RPG** by
 **7Soul1 (Henrique Lazarini)**, repacked by gnola14 — <https://opengameart.org/content/496-pixel-art-icons-for-medievalfantasy-rpg>.
 Listed CC0 by the repacker; part of the source set ("Extra 98 Free RPG Icons") is CC-BY 3.0 on OpenGameArt, so

@@ -24,7 +24,7 @@ function partyUnit(id, slot) {
   const m = S.party[id], st = memberStats(m), H = HERO[id];
   const wpn = m.eq.weapon, blade = itemBlade(wpn) || H.blade;
   return { side: 'p', id, m, name: MEMBERS[id].name, spec: { ...H, blade }, st, hp: m.hp, maxHp: st.maxHp, qi: m.qi, maxQi: st.maxQi, atk: st.atk, def: st.def, spd: st.spd,
-    crit: st.crit, cdmg: st.cdmg, eva: st.eva, res: { ice: st.rIce, fire: st.rFire, psn: st.rPsn, thu: st.rThu }, status: {}, wait: 0, slot, ko: m.hp <= 0, anim: 'idle', frame: 0, at: rnd(slot) * 3, face: 1, scale: H.scale || 1, imbue: null };
+    crit: st.crit, cdmg: st.cdmg, eva: st.eva, res: { ice: st.rIce, fire: st.rFire, psn: st.rPsn, thu: st.rThu }, status: {}, wait: 0, slot, ko: m.hp <= 0, anim: 'idle', frame: 0, at: rnd(slot) * 3, face: 1, scale: 1, imbue: null };
 }
 const ELITE = [['狂暴', { atk: 1.35 }, '#ff5a3a'], ['鐵壁', { def: 2 }, '#c8c8d8'], ['迅捷', { spd: 1.45 }, '#9affd8'], ['毒體', { on: ['poison', 40, 3] }, '#7aff5a'], ['寒冰', { on: ['freeze', 18, 1] }, '#9ae8ff'], ['吸血', { ls: 0.3 }, '#ff3050'], ['烈焰', { on: ['burn', 35, 3] }, '#ff9a30']];
 function foeUnit(type, lv, slot, elite) {
@@ -43,7 +43,7 @@ function foeUnit(type, lv, slot, elite) {
 function bossUnit(id, slot) {
   const Bs = bossSpec(id);
   const u = { side: 'e', type: id, boss: id, name: Bs.name, title: Bs.title, spec: Bs, kind: 'human', hp: Bs.hp, maxHp: Bs.hp, atk: Bs.atk, def: Bs.def, spd: Bs.spd, crit: 8, cdmg: 50, eva: 3,
-    res: { ...(Bs.res || {}) }, skills: Bs.moves, ults: Bs.ults, exp: Bs.exp, gold: Bs.gold, lv: Bs.lv, status: {}, wait: 0, slot, anim: 'idle', frame: 0, at: 0, face: -1, scale: 1.18, phase: 0, ultCd: 2, charge: null };
+    res: { ...(Bs.res || {}) }, skills: Bs.moves, ults: Bs.ults, exp: Bs.exp, gold: Bs.gold, lv: Bs.lv, status: {}, wait: 0, slot, anim: 'idle', frame: 0, at: 0, face: -1, scale: 1, phase: 0, ultCd: 2, charge: null };
   return u;
 }
 // ---- the stage: where everyone stands (screen pixels on the 384x216 buffer)
@@ -492,6 +492,7 @@ function finish(res) {
   B.phase = 'end'; B.res = res;
   for (const u of B.party) syncBack(u);
   if (res === 'win' || res === 'yield') {
+    for (const u of B.party) if (!u.ko) { u.victory = true; u.tw = null; u.x = u.hx; u.y = u.hy; u.face = 1; }   // a flourish of the blade
     const foes = B.foes; let exp = 0, gold = 0;
     for (const f of foes) { exp += f.exp; gold += f.gold; S.kills[f.type] = (S.kills[f.type] || 0) + (f.ko ? 1 : 0); }
     const act = B.party.filter((u) => true);

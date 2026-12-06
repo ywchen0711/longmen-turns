@@ -1,0 +1,5 @@
+OpenGameArt licence: CC0. Layered 32x64 platformer character: base body + outfit + head/hair. See frameGuide.png for the animation layout.
+
+Author: MoikMellah
+Licence: CC0
+Source: https://opengameart.org/content/mv-platformer-male-32x64
