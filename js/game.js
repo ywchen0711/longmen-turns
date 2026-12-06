@@ -75,6 +75,7 @@ export function loadMap(id, entry = 'start', x = null) {
   const M = MAPS[id];
   if (M.kind === 'tower') buildTower(M);
   if (prep) prep(M);
+  if (G.mapId !== id) G.beaten = {};   // foes beaten here stay down while you stay; leave and come back and they are out again
   G.mapId = id; G.map = M; S.map = id; S.visited[id] = true;
   M.groundPts = M.ground || null;
   if (M.kind !== 'tower') M.platsH = (M.props || []).filter((p) => p.plat).map((p) => p.t === 'crates' ? { x0: p.x - 34, x1: p.x + 34, y: groundAt(p.x) - 64 } : { x0: p.x - 18, x1: p.x + 18, y: groundAt(p.x) - 33 });
