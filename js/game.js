@@ -93,6 +93,7 @@ export function loadMap(id, entry = 'start', x = null) {
   // followers start in a line behind the leader (in front of him if the wall is right behind)
   let dir = -G.p.face; const Wm = M.w || VW; if (sx + dir * FOLLOW_GAP * 3 < 6 || sx + dir * FOLLOW_GAP * 3 > Wm - 6) { if (M.kind === 'tower') dir = -dir; }
   G.trail = []; for (let k = 0; k < 120; k++) G.trail.push({ x: sx + dir * 2 * k, y: sy, face: G.p.face, anim: 'idle', frame: 0, climb: false });
+  G.fol = []; updFollowers(0);
   G.npcs = (M.npcs || []).map((n) => makeNpc(n, M)).filter(Boolean);
   spawnFoes();
   G.chests = [];
@@ -137,10 +138,32 @@ function makeNpc(n, M) {
 export const FOLLOW_GAP = 36;
 // the point `dist` pixels back along the trail
 export function trailAt(dist) {
-  const T = G.trail; if (!T.length) return null;
+  const T = G.p ? [{ ...(G.trail[0] || {}), x: G.p.x, y: G.p.y, climb: G.p.st === 'climb', face: G.p.face }, ...G.trail] : G.trail; if (!T.length) return null;   // measured from where the leader is now
   let acc = 0;
   for (let i = 1; i < T.length; i++) { const d = Math.hypot(T[i].x - T[i - 1].x, T[i].y - T[i - 1].y); if (acc + d >= dist) { const k = d ? (dist - acc) / d : 0, a = T[i - 1], b = T[i]; return { ...b, x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k }; } acc += d; }
   return T[T.length - 1];
+}
+// each follower walks his own steps: the walk cycle advances with the distance he really covered this frame (a run
+// frame every 7 px, as the leader's), climbing sways with height, and he goes idle only after standing still a moment
+export function updFollowers(dt) {
+  const n = Math.max(1, S.active.length), p = G.p;
+  G.fol = G.fol || [];
+  for (let i = 1; i < n; i++) {
+    const t = trailAt(i * FOLLOW_GAP); if (!t) continue;
+    let f = G.fol[i];
+    if (!f || f.reset) { f = G.fol[i] = { x: t.x, y: t.y, walk: 0, still: 99, face: p.face, anim: 'idle', frame: 0, climb: false }; }
+    const dx = t.x - f.x, dy = t.y - f.y, d = Math.hypot(dx, dy);
+    f.x = t.x; f.y = t.y; f.climb = !!t.climb;
+    if (d > 0.2) { f.still = 0; f.walk += d; if (Math.abs(dx) > 0.2) f.face = Math.sign(dx); } else f.still += dt;
+    // crossing the leader when he turns round: a short hop over him rather than walking through his body
+    const side = Math.sign(f.x - p.x) || f.side || 1;
+    if (f.side && side !== f.side && !f.climb && Math.abs(f.y - p.y) < 4) f.hopT = 0.34;
+    f.side = side; f.hopT = Math.max(0, (f.hopT || 0) - dt); f.yo = f.hopT > 0 ? -Math.round(Math.sin(Math.PI * (1 - f.hopT / 0.34)) * 16) : 0;
+    if (f.hopT > 0) { f.anim = 'jump'; f.frame = f.hopT > 0.24 ? 1 : f.hopT > 0.1 ? 2 : 3; }
+    else if (f.climb) { f.anim = 'idle'; f.frame = Math.floor(f.y / 5) % 4; f.face = t.face; }
+    else if (f.still < 0.08) { f.anim = 'run'; f.frame = Math.floor(f.walk / 7) % 12; }
+    else { f.anim = 'idle'; f.frame = Math.floor(G.time * 6 + i * 1.7) % 4; if (f.still > 0.25) f.face = p.face; }
+  }
 }
 // ---- the leader on the field
 function makePlayer(x, y) { return { x, y, vx: 0, vy: 0, face: 1, ground: true, st: 'normal', t: 0, anim: 'idle', frame: 0, at: 0, coyote: 0, jbuf: 0, climb: null, dropT: 0 }; }
@@ -324,6 +347,7 @@ export function goalOf() {
 export function step(dt) {
   G.time += dt; S.time += dt; G.safeT = Math.max(0, G.safeT - dt);
   updatePlayer(G.p, dt);
+  updFollowers(dt);
   if (!G.lock) updFoes(dt);
   for (const n of G.npcs) n.t += dt;
   for (const t of G.texts) { t.t += dt; t.y -= dt * 22; }

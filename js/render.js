@@ -643,13 +643,10 @@ function drawChests(g, t) {
 function drawParty(g) {
   const p = G.p; if (!p) return;
   const ids = S.active.length ? S.active : ['yirui'];
-  for (let i = ids.length - 1; i >= 1; i--) { // followers on the trail
-    const tr = trailAt(i * FOLLOW_GAP); if (!tr) continue;
-    const C = memberC(ids[i]), moving = p.moving && p.st !== 'slash';
-    // walking: the leader's own steps a little later; standing: idle, facing where he faces
-    const anim = moving ? (tr.anim === 'attack' ? 'idle' : tr.anim) : 'idle', frame = moving ? tr.frame : Math.floor(G.time * 6 + i * 1.7) % 4;
-    if (!tr.climb) shadow(g, tr.x - G.cam, tr.y, 14, 0.25);
-    drawHuman(g, C, anim, frame, tr.x - G.cam, tr.y, moving || tr.climb ? tr.face : p.face, { hero: true, scale: HERO_BY[ids[i]].scale || 1, t: G.time + i });
+  for (let i = ids.length - 1; i >= 1; i--) { // followers: where they are and how they step come from game.js updFollowers
+    const f = G.fol && G.fol[i]; if (!f) continue;
+    if (!f.climb) shadow(g, f.x - G.cam, f.y, 14, 0.25);
+    drawHuman(g, memberC(ids[i]), f.anim, f.frame, f.x - G.cam, f.y + (f.yo || 0), f.face, { hero: true, scale: HERO_BY[ids[i]].scale || 1, t: G.time + i });
   }
   const C = memberC(ids[0]);
   shadow(g, p.x - G.cam, p.y, 18);
