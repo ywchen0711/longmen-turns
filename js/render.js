@@ -8,7 +8,7 @@ import { A, BEAST } from './anim.js';
 import { THEMES } from './world.js';
 import { POSES, drawBlade, drawAcc, drawFigure, IDLE_EYE, HEADO, buildChar, HEROES } from './cast.js';
 import { NPC_CHARS } from './chars.js';
-import { G, S, groundAt, setPrep, leadId } from './game.js';
+import { G, S, groundAt, setPrep, leadId, trailAt, FOLLOW_GAP } from './game.js';
 import { paintTower, drawTowerBack, drawTowerLive, caveDark, FH } from './tower.js';
 import { MEMBERS } from './party.js';
 import { itemBlade } from './items.js';
@@ -644,7 +644,7 @@ function drawParty(g) {
   const p = G.p; if (!p) return;
   const ids = S.active.length ? S.active : ['yirui'];
   for (let i = ids.length - 1; i >= 1; i--) { // followers on the trail
-    const tr = G.trail[Math.min(G.trail.length - 1, i * 11)]; if (!tr) continue;
+    const tr = trailAt(i * FOLLOW_GAP); if (!tr) continue;
     const C = memberC(ids[i]), moving = p.moving && p.st !== 'slash';
     // walking: the leader's own steps a little later; standing: idle, facing where he faces
     const anim = moving ? (tr.anim === 'attack' ? 'idle' : tr.anim) : 'idle', frame = moving ? tr.frame : Math.floor(G.time * 6 + i * 1.7) % 4;

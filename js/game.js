@@ -80,7 +80,8 @@ export function loadMap(id, entry = 'start', x = null) {
     if (entry === 'exit' && M.exitT) { sx = M.exitT.x - 20; sy = M.exitT.y; }
     else { sx = x ?? M.entryT.x; sy = M.entryT.y; }
   } else {
-    sx = x != null ? x : entry === 'right' ? M.w - 40 : entry === 'left' ? 34 : entry === 'rest' ? (M.rest || M.start || 60) : (M.start || 60);
+    const room = FOLLOW_GAP * Math.max(0, S.active.length - 1);   // so the followers fit inside the map behind him
+    sx = x != null ? x : entry === 'right' ? M.w - 34 - room : entry === 'left' ? 34 + room : entry === 'rest' ? (M.rest || M.start || 60) : Math.max(M.start || 60, 34 + room);
     sy = groundAt(sx);
   }
   const old = G.p;
@@ -89,7 +90,9 @@ export function loadMap(id, entry = 'start', x = null) {
   if (entry === 'right') G.p.face = -1;
   G.foes = []; G.fx = []; G.texts = []; G.lock = false; G.safeT = 1.2; G.toasts = []; G.nudgeT = 0;
   // followers start in a line behind the leader
-  G.trail = []; for (let k = 0; k < 60; k++) { const tx = clamp(sx - G.p.face * 2 * k, 10, (M.w || VW) - 10); G.trail.push({ x: tx, y: sy, face: G.p.face, anim: 'idle', frame: 0, climb: false }); }
+  // followers start in a line behind the leader (in front of him if the wall is right behind)
+  let dir = -G.p.face; const Wm = M.w || VW; if (sx + dir * FOLLOW_GAP * 3 < 6 || sx + dir * FOLLOW_GAP * 3 > Wm - 6) { if (M.kind === 'tower') dir = -dir; }
+  G.trail = []; for (let k = 0; k < 120; k++) G.trail.push({ x: sx + dir * 2 * k, y: sy, face: G.p.face, anim: 'idle', frame: 0, climb: false });
   G.npcs = (M.npcs || []).map((n) => makeNpc(n, M)).filter(Boolean);
   spawnFoes();
   G.chests = [];
@@ -130,6 +133,15 @@ function makeNpc(n, M) {
   return { ...n, x, y: groundAt(x), face: n.face || 1, t: rnd(x) * 10, home: x };
 }
 
+// followers stand this far apart along the leader's path: a body's width (a sprite with its cape and the weapon in front is about 34 px wide)
+export const FOLLOW_GAP = 36;
+// the point `dist` pixels back along the trail
+export function trailAt(dist) {
+  const T = G.trail; if (!T.length) return null;
+  let acc = 0;
+  for (let i = 1; i < T.length; i++) { const d = Math.hypot(T[i].x - T[i - 1].x, T[i].y - T[i - 1].y); if (acc + d >= dist) { const k = d ? (dist - acc) / d : 0, a = T[i - 1], b = T[i]; return { ...b, x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k }; } acc += d; }
+  return T[T.length - 1];
+}
 // ---- the leader on the field
 function makePlayer(x, y) { return { x, y, vx: 0, vy: 0, face: 1, ground: true, st: 'normal', t: 0, anim: 'idle', frame: 0, at: 0, coyote: 0, jbuf: 0, climb: null, dropT: 0 }; }
 function updatePlayer(p, dt) {
@@ -210,7 +222,7 @@ function animPlayer(p) {
   // the trail only grows when the leader moves, so followers keep their spacing when he stands still
   const last = G.trail[0];
   p.moving = !last || Math.hypot(p.x - last.x, p.y - last.y) >= 2;
-  if (p.moving) { G.trail.unshift({ x: p.x, y: p.y, face: p.face, anim, frame, climb: p.st === 'climb' }); if (G.trail.length > 60) G.trail.length = 60; }
+  if (p.moving) { G.trail.unshift({ x: p.x, y: p.y, face: p.face, anim, frame, climb: p.st === 'climb' }); if (G.trail.length > 120) G.trail.length = 120; }
 }
 
 // ---- foes on the field: they pace near home, chase when they see you on their level, and a touch is a battle

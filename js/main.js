@@ -386,6 +386,8 @@ window.__jh = {
   choose(a) { choose(a); }, equip(id, it, slot) { return equip(S.party[id], it, slot); },
   seed(n) { seedLoot(n); },
 };
+import { trailAt } from './game.js';
+window.__jhTrailAt = (d) => trailAt(d);
 window.__jhLayout = () => touch.buttons.map((b) => ({ b: b.b, x: b.x, y: b.y, r: b.r }));
 // every townsman on one sheet against a height ruler (the heroes' height in red), idle facing both ways, named
 window.__jhFolkSheet = (sc = 3) => {
