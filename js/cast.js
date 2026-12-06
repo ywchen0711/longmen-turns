@@ -631,12 +631,29 @@ function fixNose(c, src, boxes, col) {
     x.putImageData(d, x0, y0);
   }
 }
+// render options: smallEyes draws every hero-sheet face with a smaller eye (the dark pixel beside the eye and the back end
+// of the brow become skin), for the user to compare before it goes into the game
+export const OPT = { smallEyes: false };
+function smallEyes(dst, src) {
+  const W = src.width, H = src.height, sg = (() => { const c = canvas(W, H), x = c.getContext('2d'); x.drawImage(src, 0, 0); return x.getImageData(0, 0, W, H).data; })();
+  const x = dst.getContext('2d'), d = x.getImageData(0, 0, W, H), p = d.data;
+  const at = (X, Y) => { const i = (Y * W + X) * 4; return sg[i + 3] ? (sg[i] << 16) | (sg[i + 1] << 8) | sg[i + 2] : -1; };
+  const copy = (X, Y, fx, fy) => { const i = (Y * W + X) * 4, j = (fy * W + fx) * 4; if (!p[j + 3]) return; p[i] = p[j]; p[i + 1] = p[j + 1]; p[i + 2] = p[j + 2]; p[i + 3] = 255; };
+  const SKIN = new Set([0xffc98b, 0xe1924d, 0x983e1d]);
+  for (let Y = 2; Y < H - 1; Y++) for (let X = 3; X < W - 1; X++) {
+    if (at(X, Y) !== 0xed053e || at(X - 1, Y) !== 0x130a1b || !SKIN.has(at(X + 1, Y))) continue;
+    copy(X - 1, Y, X + 1, Y);                                         // the dark pixel beside the eye becomes cheek
+    if (at(X - 2, Y - 1) === 0x130a1b && SKIN.has(at(X - 2, Y - 2))) copy(X - 2, Y - 1, X - 2, Y - 2);   // a shorter brow
+  }
+  x.putImageData(d, 0, 0);
+}
 export function buildChar(spec, IMG, heroClean) {
   if (spec.skel) return { ...spec, pc: (c) => c };
   const m = paletteMap(spec.pal), eye = spec.pal ? spec.pal.eye : null;
   const shoulder = remap(IMG.shoulder, m, eye);
   const nose = spec.noseFix && spec.pal && spec.pal.skin ? spec.pal.skin[2] : null;
   if (nose) fixNose(shoulder, IMG.shoulder, IDLE_EYE.map(([ex, ey], f) => [f * 30 + ex - 3, ey - 1, 6, 5]), nose);
+  if (OPT.smallEyes) smallEyes(shoulder, IMG.shoulder);
   const C = { ...spec, shoulder, ...splitHead(shoulder), pc: (c) => { const v = m.get(hexN(c)); return v === undefined ? c : '#' + v.toString(16).padStart(6, '0'); } };
   if (heroClean) {
     C.sheet = spec.original ? IMG.hero : remap(heroClean, m, eye);
@@ -644,6 +661,7 @@ export function buildChar(spec, IMG, heroClean) {
     // the crouch-slash and jump-attack rows keep their smear: painted in the character's own sword-qi colours
     const sm = spec.qi ? [spec.qi.light, spec.qi.mid, spec.qi.spark || '#ffffff'] : (spec.smear || ['#c8d0dc', '#8a94a6', '#eef2f8']);
     if (!spec.original) paintSmear(C.sheet, IMG.hero, sm);
+    if (OPT.smallEyes && !spec.original) smallEyes(C.sheet, heroClean);
   }
   return C;
 }

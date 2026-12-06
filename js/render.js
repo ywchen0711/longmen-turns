@@ -6,7 +6,7 @@ import * as PR from './props.js';
 import { drawBall as drawBallC } from './cast.js';
 import { A, BEAST } from './anim.js';
 import { THEMES } from './world.js';
-import { POSES, drawBlade, drawAcc, drawFigure, IDLE_EYE, HEADO, buildChar, HEROES } from './cast.js';
+import { POSES, drawBlade, drawAcc, drawFigure, IDLE_EYE, HEADO, buildChar, HEROES, OPT } from './cast.js';
 import { NPC_CHARS } from './chars.js';
 import { G, S, groundAt, setPrep, leadId, trailAt, FOLLOW_GAP } from './game.js';
 import { paintTower, drawTowerBack, drawTowerLive, caveDark, FH } from './tower.js';
@@ -16,7 +16,7 @@ import { itemBlade } from './items.js';
 // ---- characters built on the hero sheet (cached by spec)
 const built = new Map();
 export function charOf(spec, key) {
-  const k = key || spec.id || spec.name;
+  const k = (key || spec.id || spec.name) + (OPT.smallEyes ? ':se' : '');
   if (!built.has(k)) { const C = buildChar(spec, { hero: IMG.hero, shoulder: IMG.shoulder }, ART.heroClean); if (spec.shrink) shrinkChar(C, spec.shrink); built.set(k, C); }
   return built.get(k);
 }
@@ -783,7 +783,7 @@ function drawLight(g, T) {
 
 // a portrait of a hero-sheet character (for the picker, dialogue boxes and the HUD): the head and shoulders
 export function portraitOf(spec, key, size = 40) {
-  return cached('portrait:' + (key || spec.id) + size, () => {
+  return cached('portrait:' + (key || spec.id) + size + (OPT.smallEyes ? 'se' : ''), () => {
     const C = charOf(spec, key), c = canvas(size, size), g = c.getContext('2d');
     const P = spec.unarmed ? null : POSES[spec.pose || 'down'];
     g.save(); g.translate(Math.round(size / 2 - 16), Math.round(size * 0.18 + 4));

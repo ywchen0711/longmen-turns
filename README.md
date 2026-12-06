@@ -148,9 +148,9 @@ draw at whole pixels.
 height ruler. Each is the party's figure with its own proportions (`geo`: torso rows, shin rows and breadth columns
 added or taken away by whole rows and columns; the head keeps its size). Click cards to pick, then 「複製選擇」 copies the
 numbers. Picks are kept in `localStorage`. Common folk wear no cape: the cape and back plate are erased from the sheet
-and the back arm and jacket drawn in code. `gallery_hd.html` shows 20 of them plus the brothers at about twice the pixel
-density, drawn procedurally in `js/hd.js` (nothing upscaled); the two pages link to each other.
-`node tools/gallery.mjs` writes `shots/candidates50.png` and `shots/candidates_hd.png`.
+and the back arm and jacket drawn in code. 「眼睛：原本 / 縮小」 switches every face to a smaller eye, a render option
+(`OPT.smallEyes` in `js/cast.js`) not yet on in the game. `node tools/gallery.mjs` writes `shots/candidates50.png`
+and `shots/eyes_compare.png`.
 
 奕碩, the younger brother, stands 36 pixels to 奕叡's 43: whole rows are taken from the torso and shins of every
 frame of his sheet (`shrink` in `js/cast.js`, `shrinkChar` in `js/render.js`).

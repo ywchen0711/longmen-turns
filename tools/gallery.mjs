@@ -1,5 +1,5 @@
-// The candidate gallery (gallery.html): the contact sheet shots/candidates50.png, a walk sheet, and page shots at desktop
-// and phone size.   node tools/gallery.mjs [url]   (default: served from disk)
+// The candidate gallery (gallery.html): the contact sheet shots/candidates50.png, the eye comparison shots/eyes_compare.png,
+// a walk sheet, and page shots at desktop and phone size.   node tools/gallery.mjs [url]   (default: served from disk)
 import { createRequire } from 'module';
 import fs from 'fs';
 import path from 'path';
@@ -30,6 +30,7 @@ const p = await open(1280, 900, false);
 const tag = live ? '_live' : '';
 if (!live) {
   fs.writeFileSync('shots/candidates50.png', Buffer.from((await p.evaluate(() => window.__galleryContact(3))).split(',')[1], 'base64'));
+  fs.writeFileSync('shots/eyes_compare.png', Buffer.from((await p.evaluate(() => window.__galleryEyes(3))).split(',')[1], 'base64'));
   fs.writeFileSync('shots/candidates50_walk.png', Buffer.from((await p.evaluate(() => window.__galleryWalkSheet(3))).split(',')[1], 'base64'));
 }
 await p.screenshot({ path: 'shots/gallery' + tag + '.png' });
@@ -38,12 +39,6 @@ await p.screenshot({ path: 'shots/gallery_walk' + tag + '.png' });
 const picked = await p.evaluate(() => document.getElementById('picked').textContent);
 const m = await open(390, 844, true);
 await m.screenshot({ path: 'shots/gallery_phone' + tag + '.png' });
-const hd = await open(1280, 900, false, 'gallery_hd.html');
-if (!live) { fs.writeFileSync('shots/candidates_hd.png', Buffer.from((await hd.evaluate(() => window.__galleryContact(2))).split(',')[1], 'base64'));
-  fs.writeFileSync('shots/candidates_hd_walk.png', Buffer.from((await hd.evaluate(() => window.__galleryWalkSheet(2))).split(',')[1], 'base64')); }
-await hd.screenshot({ path: 'shots/gallery_hd' + tag + '.png' });
-const hm = await open(390, 844, true, 'gallery_hd.html');
-await hm.screenshot({ path: 'shots/gallery_hd_phone' + tag + '.png' });
 console.log('picked after one click:', picked);
 console.log('errors:', errors.length ? errors : 'none');
 await browser.close();
