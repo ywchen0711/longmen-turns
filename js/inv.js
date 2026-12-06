@@ -168,11 +168,11 @@ function drawEquip(m, R) {
     text(SLOT_NAME[sl], R.x0 + size * 0.8, y + rh / 2, size * 0.85, '#a89878', { kai: true });
     if (it) { icon(itemIcon(it), R.x0 + size * 4.3, y + 1 * dpr, rh - 2 * dpr); text(itemName(it), R.x0 + size * 4.5 + rh, y + rh / 2, Math.min(size * 0.92, rh * 0.62), itemCol(it), { kai: true, bold: true }); }
     else text('—', R.x0 + size * 5, y + rh / 2, size * 0.9, '#5a5a5a');
-    click(R.x0, y, colW, rh, () => { if (m.sel === i && !m.inList) { m.inList = true; m.lsel = 0; } else { m.sel = i; m.inList = false; } sfx.menu(); });
+    click(R.x0, y, colW, rh, () => { if (m.sel === i && !m.inList) { m.inList = true; m.listWas = false; m.lsel = 0; m.listSel = 0; } else { m.sel = i; m.inList = false; } sfx.menu(); });
   });
   const slot = SLOTS[clamp(m.sel, 0, SLOTS.length - 1)];
   const cands = S.bag.filter((it) => it.q !== 'gem' && slotsFor(it).includes(slot));
-  m.rows = m.inList ? cands.map((it) => ({ fn: () => { equip(M, it, slot); m.inList = false; } })).concat([{ fn: () => { unequip(M, slot); m.inList = false; } }]) : SLOTS.map((sl, i) => ({ fn: () => { m.inList = true; m.lsel = 0; m.sel = i; } }));
+  m.rows = m.inList ? cands.map((it) => ({ fn: () => { equip(M, it, slot); m.inList = false; } })).concat([{ fn: () => { unequip(M, slot); m.inList = false; } }]) : SLOTS.map((sl, i) => ({ fn: () => { m.inList = true; m.listWas = false; m.lsel = 0; m.listSel = 0; m.sel = i; } }));
   if (m.inList) { m.lsel = m.sel; }
   // the list of what could go there (beside the slots; in portrait, under them)
   const lx = R.x0 + colW + 6 * dpr, lw = R.pw - colW - 12 * dpr;
@@ -190,7 +190,9 @@ function drawEquip(m, R) {
     else text(M.eq[slot] ? '（卸下）' : '', listX + size, y + lh2 / 2, size * 0.85, '#c8b898', { kai: true });
     click(listX, y, listW, lh2, () => { if (m.inList && ls === i) { if (it) equip(M, it, slot); else unequip(M, slot); m.inList = false; } else { m.inList = true; m.listSel = i; } sfx.menu(); });
   });
-  if (m.inList) { if (hit.up) m.listSel = Math.max(0, ls - 1); if (hit.down) m.listSel = Math.min(cands.length, ls + 1); if (confirmHit()) { const it = cands[ls]; if (it) equip(M, it, slot); else unequip(M, slot); m.inList = false; } m.rows = []; if (back()) m.inList = false; }
+  // the press that opened the list must not also pick from it: the list answers keys only from the frame after it opened
+  const listReady = m.inList && m.listWas; m.listWas = m.inList;
+  if (m.inList) { if (listReady) { if (hit.up) m.listSel = Math.max(0, ls - 1); if (hit.down) m.listSel = Math.min(cands.length, ls + 1); if (confirmHit()) { const it = cands[ls]; if (it) equip(M, it, slot); else unequip(M, slot); m.inList = false; } } m.rows = []; if (back()) m.inList = false; }
   const show = selIt || M.eq[slot];
   if (show) drawTooltip(show, tipX, top, tipW, M, P ? listY - top - size * 2.2 : R.ph - size * 4);
   button('一鍵裝備', R.x0 + size, R.y0 + R.ph - size * 3.2, size * 7, size * 1.9, false, () => { const n = autoEquip(M); toast(n ? '換上了 ' + n + ' 件更好的' : '已是最好的了'); }, { size: size * 0.85 });
