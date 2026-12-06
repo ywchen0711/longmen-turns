@@ -12,6 +12,7 @@ import { G, S, groundAt, setPrep, leadId, trailAt, FOLLOW_GAP } from './game.js'
 import { paintTower, drawTowerBack, drawTowerLive, caveDark, FH } from './tower.js';
 import { MEMBERS } from './party.js';
 import { itemBlade } from './items.js';
+import { FOLK, drawFolk } from './folk.js';
 
 // ---- characters built on the hero sheet (cached by spec)
 const built = new Map();
@@ -230,7 +231,7 @@ function drawBow(g, fx, fy, drawn) {
   if (drawn) for (let i = -6; i < 12; i++) px(g, fx + i, fy, i > 9 ? '#d0d8e0' : '#8a6a4a');
 }
 // ---- townsfolk and passers-by are drawn by drawCivil below (the old code-drawn drawFolk bodies are retired)
-export function folkTop(spec) { return spec.civil ? civHeight(spec) + 7 + (spec.acc.some((a) => a[0] === 'strawhat' || a[0] === 'taoguan' || a[0] === 'crown') ? 3 : 0) - (spec.civil.stoop >= 2 ? 2 : 0) : 52; }
+export function folkTop(spec) { if (spec.sprite && FOLK[spec.sprite]) return FOLK[spec.sprite].tall + 7; return spec.civil ? civHeight(spec) + 7 + (spec.acc.some((a) => a[0] === 'strawhat' || a[0] === 'taoguan' || a[0] === 'crown') ? 3 : 0) - (spec.civil.stoop >= 2 ? 2 : 0) : 52; }
 function limb(g, x0, y0, x1, y1, w, col, edge) { // a sleeve: a thick pixel line with an outline
   const n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0)));
   for (let i = 0; i <= n; i++) { const x = lerp(x0, x1, i / n), y = lerp(y0, y1, i / n); R(g, x - w / 2 - 1, y - w / 2 - 1, w + 2, w + 2, edge); }
@@ -432,6 +433,7 @@ export function drawHuman(g, C, anim, frame, x, y, face, o = {}) {
   OG.clearRect(0, 0, OFF.width, OFF.height);
   const tt = o.t ?? G.time;
   const B = C.blade || {};
+  if (C.sprite && FOLK[C.sprite] && anim === 'idle') { drawFolk(OG, C.sprite, tt, o.walk ?? null, AX, AY); finishActor(g, x, y, face, o); return; }   // a hand-drawn townsfolk sheet (folk.js)
   if (C.civil && anim === 'idle') { drawCivil(OG, C, ((frame % 4) + 4) % 4, tt, o); finishActor(g, x, y, face, o); return; }
   if (anim === 'idle') {
     const f = ((frame % 4) + 4) % 4, bx = AX - 12, by = AY - 43;
@@ -698,7 +700,9 @@ function drawLight(g, T) {
 // a portrait of a hero-sheet character (for the picker, dialogue boxes and the HUD): the head and shoulders
 export function portraitOf(spec, key, size = 40) {
   return cached('portrait:' + (key || spec.id) + size + (OPT.smallEyes ? 'se' : ''), () => {
-    const C = charOf(spec, key), c = canvas(size, size), g = c.getContext('2d');
+    const c = canvas(size, size), g = c.getContext('2d');
+    if (spec.sprite && FOLK[spec.sprite]) { const S = FOLK[spec.sprite]; drawFolk(g, spec.sprite, 0, null, Math.round(size / 2), Math.round(size * 0.14) + S.tall + 1); return c; }   // a sheet's head and shoulders
+    const C = charOf(spec, key);
     const P = spec.unarmed ? null : POSES[spec.pose || 'down'];
     g.save(); g.translate(Math.round(size / 2 - 16), Math.round(size * 0.18 + 4));
     drawFigure(g, C, 0, 0, 0, P ? P.fist : [24, 20], P ? P.ang : 1.2, { a: 0, wholeFace: true, blade: false });

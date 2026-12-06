@@ -6,6 +6,7 @@ import { cleanHeroSheet } from './cast.js';
 
 const FILES = {
   icons: 'sprites/icons.png', hero: 'sprites/hero.png', shoulder: 'sprites/hero_shoulder.png', wolf: 'sprites/wolf.png', hound: 'sprites/hound.png',
+  folkFisher: 'sprites/folk/fisher.png', folkMonk: 'sprites/folk/monk.png', folkWoman: 'sprites/folk/woman.png', folkMerchant: 'sprites/folk/merchant.png',   // js/folk.js
   skyClouds: 'env/sky-clouds.png', skyMoon: 'env/sky-moon.png', crags: 'env/crags.png', clouds: 'env/clouds.png', graves: 'env/graves.png',
   houses: 'env/houses.png', props: 'env/props.png', tree: 'env/tree.png', cem: 'env/cem-objects.png',
   mdBg: 'env/md-bg.png', mdFar: 'env/md-montain-far.png', mdMtn: 'env/md-mountains.png', mdTrees: 'env/md-trees.png', mdFg: 'env/md-foreground-trees.png',

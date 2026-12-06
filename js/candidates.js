@@ -3,6 +3,7 @@
 // columns } added to or taken from the sheet by whole rows and columns; the head keeps the party's size, so the small
 // ones read as children. Height (feet to crown) is 43 + t + l; 奕叡 is 43.
 import { civ, HAIR, SKINS, HEAD, FANB, sh, BLADES } from './chars.js';
+import { FOLK } from './folk.js';
 
 const { SPEAR, STAFF, CLUB } = BLADES;
 const HAMMER = { len: 5, shaft: 11, w: 5, curve: 0, square: true, edge: '#9aa0aa', body: '#5a606a', back: '#3a4048', guard: '#5a606a', gw: 0, hilt: 3, grip: '#6a4a24' };
@@ -83,6 +84,9 @@ const NOCAPE = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 13, 14, 15, 16, 17, 18, 19, 20, 2
 const BARE = [2, 6, 8, 10, 14, 15, 16, 22, 23, 24, 28, 29, 33, 39, 48], SANDAL = [2, 6, 9, 14, 15, 16, 22, 23, 48];
 L.forEach(([, , sp], i) => { const n = i + 1, V = sp.civil; if (NOCAPE.includes(n)) V.nocape = true; if (BARE.includes(n)) V.bare = true; if (SANDAL.includes(n)) { V.sandal = true; V.shoe = '#c8a868'; } });
 L[47][2].civil.rags = '#8a7a5a';
+// four looks drawn from hand-drawn sheets instead (folk.js: ansimuz's Gothicvania Town NPCs re-dressed, CC0): 富商 → 商人,
+// 胖大嬸 → 村婦, 漁夫 → 漁翁, 魁梧武僧 → 和尚; they keep their number, role and gait label
+for (const [n, key] of [[12, 'merchant'], [13, 'woman'], [23, 'fisher'], [40, 'monk']]) L[n - 1][2].sprite = key;
 // each one's walk (render.js drawCivil with OPT.walkVariety): [speed px/s, stride, bob px, 's' a bob each step | 'h' every
 // other step, style]. Styles: bob, sway (a waddle), stagger, nod (the head dips, the body stays), march (stiff, arms
 // still), glide (no bob). The cycle covers stride*14/3 px of ground so the feet keep pace.
@@ -102,4 +106,4 @@ const STYLE = { sway: '搖擺', stagger: '踉蹌', nod: '點頭', march: '正步
 L.forEach(([, , sp], i) => { const [speed, stride, amp, rate, style] = GAIT[i + 1];
   const label = (speed < 16 ? '慢' : speed < 26 ? '中' : '快') + '・' + (STYLE[style] || (amp === 0 ? '不晃' : amp === 1 ? (rate === 'h' ? '緩晃' : '小晃') : '大晃'));
   sp.civil.gait = { speed, stride, amp, rate, style, period: Math.round(stride * 14 / 3), label }; });
-export const CANDIDATES = L.map(([role, build, spec], i) => ({ n: i + 1, role, build, spec, h: 43 + ((spec.civil.geo || {}).t || 0) + ((spec.civil.geo || {}).l || 0) }));
+export const CANDIDATES = L.map(([role, build, spec], i) => ({ n: i + 1, role, build, spec, h: spec.sprite ? FOLK[spec.sprite].tall : 43 + ((spec.civil.geo || {}).t || 0) + ((spec.civil.geo || {}).l || 0) }));

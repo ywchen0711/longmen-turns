@@ -135,3 +135,47 @@ loadArt().then(() => {
   const tick = (ms) => { const t = ms / 1000; for (const c of cards) drawCard(c.cv, c.who, t); requestAnimationFrame(tick); };
   requestAnimationFrame(tick);
 }).catch((e) => { document.getElementById('grid').textContent = '載入失敗：' + e.message; });
+// the hands compared: rows of the same people with each hand style, for review
+window.__galleryHands = (sc = 6, n = 7, styles = [[false, 'box', 'black'], [true, 'thin', 'soft'], [true, 'thin', 'thin']]) => {
+  const keep = [OPT.softHands, OPT.handStyle, OPT.armEdge], list = ALL().slice(2, 2 + n);
+  const rows = styles.map(([soft, hs, ae]) => { OPT.softHands = soft; OPT.handStyle = hs; OPT.armEdge = ae; return sheet(1, list, n, OPT.smallEyes, false); });
+  [OPT.softHands, OPT.handStyle, OPT.armEdge] = keep;
+  const a = rows[0], c = canvas(a.width * sc, rows.length * (a.height + 4) * sc), g = c.getContext('2d'); g.imageSmoothingEnabled = false;
+  g.fillStyle = '#f4e8c8'; g.fillRect(0, 0, c.width, c.height);
+  rows.forEach((r, i) => g.drawImage(r, 0, i * (a.height + 4) * sc, a.width * sc, a.height * sc));
+  return c.toDataURL();
+};
+// the same figures, with the hands' and arms' outlines drawn half a pixel thick (on a 2x canvas), for review:
+// top row as in the game, bottom row the fine outline
+window.__galleryFine = (sc = 5, idx = [3, 4, 6, 7, 8, 9]) => {
+  const keep = [OPT.softHands, OPT.handStyle, OPT.armEdge, OPT.markEdge];
+  OPT.softHands = false; OPT.handStyle = 'box'; OPT.armEdge = 'black';
+  const list = idx.map((i) => ALL()[i]);
+  const shot = (w) => { const b = canvas(CW, CH); drawWho(b.getContext('2d'), w, 0.4, null); return b.getContext('2d').getImageData(0, 0, CW, CH); };
+  const pairs = list.map((w) => { OPT.markEdge = null; const n = shot(w); OPT.markEdge = '#ff00ff'; const m = shot(w); return [n, m]; });
+  [OPT.softHands, OPT.handStyle, OPT.armEdge, OPT.markEdge] = keep;
+  const c = canvas(list.length * CW * 2, CH * 4 + 8), g = c.getContext('2d'); g.fillStyle = '#2a3242'; g.fillRect(0, 0, c.width, c.height);
+  g.fillStyle = '#f4e8c8'; g.fillRect(0, CH * 2, c.width, 8);
+  pairs.forEach(([n, m], k) => {
+    const A = g.createImageData(CW * 2, CH * 2), Bf = g.createImageData(CW * 2, CH * 2);
+    const at = (d, x, y) => (x < 0 || y < 0 || x >= CW || y >= CH) ? null : [d.data[(y * CW + x) * 4], d.data[(y * CW + x) * 4 + 1], d.data[(y * CW + x) * 4 + 2], d.data[(y * CW + x) * 4 + 3]];
+    const marked = (x, y) => { const p = at(m, x, y); return p && p[3] > 0 && p[0] === 255 && p[1] === 0 && p[2] === 255; };
+    const inner = (x, y) => { const p = at(n, x, y); return p && p[3] > 0 && !marked(x, y) ? p : null; };
+    for (let y = 0; y < CH; y++) for (let x = 0; x < CW; x++) { const p = at(n, x, y);
+      for (let sy = 0; sy < 2; sy++) for (let sx = 0; sx < 2; sx++) { let q = p;
+        if (marked(x, y)) { const L = inner(x - 1, y), Rr = inner(x + 1, y), T = inner(x, y - 1), Bm = inner(x, y + 1);
+          if (sx === 0 && L) q = L; else if (sx === 1 && Rr && !L) q = Rr;
+          else if (sy === 0 && T) q = T; else if (sy === 1 && Bm && !T) q = Bm; }
+        const o = ((y * 2 + sy) * CW * 2 + x * 2 + sx) * 4; for (let j = 0; j < 4; j++) { A.data[o + j] = p[j]; Bf.data[o + j] = q[j]; } } }
+    const ta = canvas(CW * 2, CH * 2), tb = canvas(CW * 2, CH * 2); ta.getContext('2d').putImageData(A, 0, 0); tb.getContext('2d').putImageData(Bf, 0, 0);
+    g.drawImage(ta, k * CW * 2, 0); g.drawImage(tb, k * CW * 2, CH * 2 + 8);
+  });
+  const big = canvas(c.width * sc / 2, c.height * sc / 2), bg = big.getContext('2d'); bg.imageSmoothingEnabled = false; bg.drawImage(c, 0, 0, big.width, big.height);
+  return big.toDataURL();
+};
+// the figures at 1x on a transparent strip (for trying finer-pixel versions offline)
+window.__galleryRaw = (idx = [0, 1, 3, 4, 6, 7, 8, 9]) => {
+  const list = idx.map((i) => ALL()[i]), c = canvas(list.length * CW, CH), g = c.getContext('2d');
+  list.forEach((w, k) => { const b = canvas(CW, CH); drawWho(b.getContext('2d'), w, 0.4, null); g.drawImage(b, k * CW, 0); });
+  return c.toDataURL();
+};

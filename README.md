@@ -142,6 +142,14 @@ the general and the 俠客 keep coats. Each named townsperson keeps his colours,
 closest candidate (`NGEO` in `js/chars.js`). Passers-by are drawn behind the named folk so they never cover a talk
 prompt. All sprites draw at whole pixels.
 
+Four looks are hand-drawn sheets instead: ansimuz's Gothicvania Town townsfolk (CC0), re-dressed pixel by pixel as 漁翁
+(斗笠, fish basket and rod), 和尚 (patched 袈裟 over a grey robe, prayer beads), 村婦 (bun and hairpin, 襦裙 with a sash)
+and 商人 (瓜皮帽, long robe under a 馬褂-like jacket, sash and purse), with the artist's own idle and walk frames
+(`assets/sprites/folk/`, `js/folk.js`). They stand in for candidates #23, #40, #13 and #12 and dress 大嬸 and 錢萬里;
+their walk cycle is driven by the ground covered, so the feet never slide. `python -P tools/trial_npcs.py
+<gothicvania-town PNG/sprites> [out] [--compare cur.png]` rebuilds the sheets (`--compare` also writes
+`shots/npc_trial.png` and `shots/npc_trial_walk.png`).
+
 ## Candidate gallery
 
 `gallery.html` shows 50 candidate townsfolk (`js/candidates.js`), animated standing or walking, beside 奕叡 and 奕碩 with a

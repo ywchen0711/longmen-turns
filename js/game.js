@@ -6,6 +6,7 @@ import { MAPS } from './world.js';
 import { buildTower, landOn, standing, ladderAt } from './tower.js';
 import { MEMBERS, newMember, memberStats, expNext } from './party.js';
 import { CANDIDATES } from './candidates.js';
+import { FOLK } from './folk.js';
 import { OPT } from './cast.js';
 import { makeItem, setUid, curUid, rand, BASES } from './items.js';
 import { sfx } from './audio.js';
@@ -170,10 +171,11 @@ export function updFollowers(dt) {
 }
 // ---- 路人: passers-by in towns, the 50 candidates (candidates.js) on the party's own figure (render.js drawCivil), each
 // town with the people who fit it. They walk a stretch of street, stop, look about, and one pair stands chatting. They
-// never block the way or a talk prompt (drawn behind, not solid).
+// never block the way or a talk prompt (drawn behind, not solid). 大嬸 (龍門村) and 錢萬里 (聽雨樓) wear the 村婦 and 商人
+// sheets (folk.js), so those looks (#13, #12) walk elsewhere, not beside their twins.
 export const TOWN_PASSERS = {
-  longmen: [2, 22, 15, 24, 1, 9, 13, 34, 38, 8, 6, 35],                // 龍門村: farmers, woodcutter, cowherd, hunter, children
-  tingyu: [11, 12, 46, 47, 49, 48, 10, 14, 17, 21, 20, 25],      // 聽雨樓・十字街: merchants, 胡商, storyteller, drunk, beggar
+  longmen: [2, 22, 15, 24, 1, 9, 34, 38, 8, 6, 35],                   // 龍門村: farmers, woodcutter, cowherd, hunter, children
+  tingyu: [11, 46, 47, 49, 48, 10, 13, 14, 17, 21, 20, 25],      // 聽雨樓・十字街: merchants, 胡商, storyteller, drunk, beggar
   hanjiang: [23, 16, 41, 50, 27, 19, 37, 18, 3, 7],                       // 寒江閣: fishermen and porters by the water, the 俠客
   shoupo: [39, 24, 22, 29, 16, 33, 15],                                // 瘦猴坡 by 黑風寨: a bandit lounging, hunters, escorts
   qianfo: [5, 40, 45, 26, 36, 34, 18, 35, 4],                             // 千佛寺: monks, the nun, a Daoist, pilgrims
@@ -189,7 +191,8 @@ export function spawnWalkers(M) {
   nums.forEach((n, i) => {
     const c = CANDIDATES[n - 1], x = 110 + (i + r() * 0.8) * (M.w - 260) / nums.length;
     const gt = gaitOf(c), jit = 0.9 + r() * 0.2;   // no two walk in lockstep
-    G.walkers.push({ n, spec: c.spec, key: 'cand:' + n, h: c.h, speed: gt ? gt.speed * jit : speedOf(c), period: gt ? gt.period : 14, ph0: r(), x, home: x, y: groundAt(x), face: r() < 0.5 ? 1 : -1, st: 'pause', t: r() * 3, walk: 0, tx: x, seed: i * 1.7 });
+    const fk = c.spec.sprite && FOLK[c.spec.sprite];   // a hand-drawn sheet: its own pace, one walk cycle per its cycle of ground
+    G.walkers.push({ n, spec: c.spec, key: 'cand:' + n, h: c.h, speed: fk ? fk.speed * jit : gt ? gt.speed * jit : speedOf(c), period: fk ? fk.cycle : gt ? gt.period : 14, ph0: r(), x, home: x, y: groundAt(x), face: r() < 0.5 ? 1 : -1, st: 'pause', t: r() * 3, walk: 0, tx: x, seed: i * 1.7 });
   });
   // one pair stands talking (two grown-ups with free hands)
   const ad = G.walkers.filter((w) => w.h >= 38 && !['carrypole', 'pole', 'umbrella'].includes(w.spec.civil.stance));

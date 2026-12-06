@@ -237,6 +237,8 @@ const civOf = (sp, k) => {
     stance: b.stance, salute: b.salute, belly: X.belly || 0, stoop: X.stoop || 0, seed: b.seed || 0, h: 30, sw: b.sw, geo: X.geo, nocape: !!X.nocape, bare: !!X.bare, kasaya: X.kasaya, apron: ap ? ap[1].c[0] : null };
 };
 for (const k in BODIES) civOf(NPC_CHARS[k], k);
+// 大嬸 and 錢萬里 wear the hand-drawn sheets of the looks they were built on (folk.js: 村婦, 商人)
+NPC_CHARS.f_dashen.sprite = 'woman'; NPC_CHARS.f_qian.sprite = 'merchant';
 
 // ---- the townsfolk look: the party's own figure (the ansimuz CC0 hero sheet, render.js drawCivil): the sheet's body and
 // head in the person's colours, the armour turned into a gown (torso and skirt), the cape into an outer coat or taken off,
