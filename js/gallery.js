@@ -8,11 +8,12 @@ import { OPT } from './cast.js';
 import { CANDIDATES } from './candidates.js';
 
 window.__booted = true;   // every module linked (the page's load guard stands down)
-const KEY = 'longmen-turns-gallery-picks', EYEKEY = 'longmen-turns-gallery-eyes', CW = 72, CH = 84, FEET = 76;
+const KEY = 'longmen-turns-gallery-picks', EYEKEY = 'longmen-turns-gallery-eyes', GAITKEY = 'longmen-turns-gallery-gait', CW = 72, CH = 84, FEET = 76;
 const load = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
 const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } };
 let picks = new Set(load(KEY, []));
 OPT.smallEyes = !!load(EYEKEY, true);
+OPT.walkVariety = !!load(GAITKEY, true);
 const save = () => store(KEY, [...picks].sort((a, b) => a - b));
 let walking = false;
 const scale = () => (innerWidth < 520 ? 2 : 3);
@@ -30,7 +31,8 @@ function drawWho(g, who, t, walk) {
 function drawCard(cv, who, t) {
   const g = cv.buf.getContext('2d');
   g.clearRect(0, 0, CW, CH); ruler(g);
-  drawWho(g, who, t, walking && !who.hero ? (t * 1.25 + who.n * 0.13) % 1 : null);
+  const gt = !who.hero && OPT.walkVariety && who.spec.civil.gait;
+  drawWho(g, who, t, walking && !who.hero ? (gt ? t * gt.speed / gt.period + who.n * 0.13 : t * 1.25 + who.n * 0.13) % 1 : null);
   const x = cv.getContext('2d'); x.imageSmoothingEnabled = false; x.clearRect(0, 0, cv.width, cv.height); x.drawImage(cv.buf, 0, 0, cv.width, cv.height);
 }
 const cards = [];
@@ -42,7 +44,7 @@ function build() {
     const el = document.createElement('div'); el.className = 'card' + (who.hero ? ' ref' : '') + (picks.has(who.n) ? ' sel' : '');
     const cv = document.createElement('canvas'); cv.width = CW * S; cv.height = CH * S; cv.style.width = CW * S + 'px'; cv.style.height = CH * S + 'px'; cv.buf = canvas(CW, CH);
     el.appendChild(cv);
-    el.insertAdjacentHTML('beforeend', `<div class="t">${who.hero ? '' : `<b>${who.n}</b>`}${label}</div><div class="b">${sub}</div>${who.hero ? '' : '<div class="chk"></div>'}`);
+    el.insertAdjacentHTML('beforeend', `<div class="t">${who.hero ? '' : `<b>${who.n}</b>`}${label}</div><div class="b">${sub}</div>${who.hero ? '' : `<div class="g">${who.spec.civil.gait.label}</div><div class="chk"></div>`}`);
     if (!who.hero) el.onclick = () => { picks.has(who.n) ? picks.delete(who.n) : picks.add(who.n); el.classList.toggle('sel', picks.has(who.n)); save(); show(); };
     grid.appendChild(el); cards.push({ cv, who });
   };
@@ -56,6 +58,9 @@ async function copyText(s) {
     const ta = document.createElement('textarea'); ta.value = s; document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e2) { /* */ } ta.remove(); return ok;
   }
 }
+const gaitBtn = document.getElementById('gait');
+const showGait = () => { gaitBtn.textContent = '步態：' + (OPT.walkVariety ? '多樣' : '統一'); gaitBtn.classList.toggle('on', OPT.walkVariety); document.body.classList.toggle('varied', OPT.walkVariety); };
+gaitBtn.onclick = () => { OPT.walkVariety = !OPT.walkVariety; store(GAITKEY, OPT.walkVariety); showGait(); };
 const eyeBtn = document.getElementById('eyes');
 const showEyes = () => { eyeBtn.textContent = '眼睛：' + (OPT.smallEyes ? '縮小' : '原本'); eyeBtn.classList.toggle('on', OPT.smallEyes); };
 eyeBtn.onclick = () => { OPT.smallEyes = !OPT.smallEyes; store(EYEKEY, OPT.smallEyes); showEyes(); };
@@ -88,11 +93,25 @@ window.__galleryWalkSheet = (sc = 3) => {   // every candidate at one point of t
 };
 // every candidate's walk, 8 frames each (two blocks of 25 rows), for checking the arms
 window.__galleryWalkCycles = (sc = 2) => {
+  const keepG = OPT.walkVariety; OPT.walkVariety = false;
   const N = 8, half = 25, c = canvas(CW * N * 2 + 40, half * CH), g = c.getContext('2d');
   g.fillStyle = '#1e2430'; g.fillRect(0, 0, c.width, c.height);
   CANDIDATES.forEach((w, i) => { const col = Math.floor(i / half), row = i % half, x0 = col * (CW * N + 40);
     for (let f = 0; f < N; f++) { const b = canvas(CW, CH), bg2 = b.getContext('2d'); ruler(bg2); drawWho(bg2, w, 0.4 + f * 0.1, f / N); g.drawImage(b, x0 + f * CW, row * CH); }
     g.fillStyle = '#f4e8c8'; g.font = '8px serif'; g.fillText(w.n + ' ' + w.role, x0 + 2, row * CH + 9); });
+  OPT.walkVariety = keepG;
+  const big = canvas(c.width * sc, c.height * sc), bg = big.getContext('2d'); bg.imageSmoothingEnabled = false; bg.drawImage(c, 0, 0, big.width, big.height);
+  return big.toDataURL();
+};
+// every candidate's walk in the varied gait over one cycle (8 frames), with its style label, for review
+window.__galleryWalkVariety = (sc = 2) => {
+  const keep = OPT.walkVariety; OPT.walkVariety = true;
+  const N = 8, half = 25, c = canvas(CW * N * 2 + 40, half * CH), g = c.getContext('2d');
+  g.fillStyle = '#1e2430'; g.fillRect(0, 0, c.width, c.height);
+  CANDIDATES.forEach((w, i) => { const col = Math.floor(i / half), row = i % half, x0 = col * (CW * N + 40);
+    for (let f = 0; f < N; f++) { const b = canvas(CW, CH), bg2 = b.getContext('2d'); ruler(bg2); drawWho(bg2, w, 0.4 + f * 0.1, f / N); g.drawImage(b, x0 + f * CW, row * CH); }
+    g.fillStyle = '#f4e8c8'; g.font = '8px serif'; g.fillText(w.n + ' ' + w.role + '  ' + w.spec.civil.gait.label, x0 + 2, row * CH + 9); });
+  OPT.walkVariety = keep;
   const big = canvas(c.width * sc, c.height * sc), bg = big.getContext('2d'); bg.imageSmoothingEnabled = false; bg.drawImage(c, 0, 0, big.width, big.height);
   return big.toDataURL();
 };
@@ -112,7 +131,7 @@ window.__galleryEyes = (sc = 3) => {
 };
 
 loadArt().then(() => {
-  lastS = scale(); build(); show(); showEyes(); window.__galleryReady = true;
+  lastS = scale(); build(); show(); showEyes(); showGait(); window.__galleryReady = true;
   const tick = (ms) => { const t = ms / 1000; for (const c of cards) drawCard(c.cv, c.who, t); requestAnimationFrame(tick); };
   requestAnimationFrame(tick);
 }).catch((e) => { document.getElementById('grid').textContent = '載入失敗：' + e.message; });

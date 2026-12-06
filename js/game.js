@@ -6,6 +6,7 @@ import { MAPS } from './world.js';
 import { buildTower, landOn, standing, ladderAt } from './tower.js';
 import { MEMBERS, newMember, memberStats, expNext } from './party.js';
 import { CANDIDATES } from './candidates.js';
+import { OPT } from './cast.js';
 import { makeItem, setUid, curUid, rand, BASES } from './items.js';
 import { sfx } from './audio.js';
 
@@ -179,13 +180,16 @@ export const TOWN_PASSERS = {
   mengfu: [43, 44, 42, 30, 31, 32, 28, 33, 36, 29, 26, 12],            // 武林盟府: officials, the noblewoman, guards, the general
 };
 const speedOf = (c) => (c.spec.civil.stoop ? 13 : c.h < 34 ? 30 : c.h > 50 ? 20 : 24);
+// the step cycle covers as much ground as the stride, so feet never slide: 14 px for the usual stride of 3
+const gaitOf = (c) => (OPT.walkVariety && c.spec.civil.gait) || null;
 export function spawnWalkers(M) {
   G.walkers = [];
   const nums = TOWN_PASSERS[M.id]; if (!nums) return;
   let seed = M.id.split('').reduce((a, c) => a * 31 + c.charCodeAt(0), 7) % 99991; const r = () => { seed = (seed * 16807) % 2147483647; return (seed % 10000) / 10000; };
   nums.forEach((n, i) => {
     const c = CANDIDATES[n - 1], x = 110 + (i + r() * 0.8) * (M.w - 260) / nums.length;
-    G.walkers.push({ n, spec: c.spec, key: 'cand:' + n, h: c.h, speed: speedOf(c), x, home: x, y: groundAt(x), face: r() < 0.5 ? 1 : -1, st: 'pause', t: r() * 3, walk: 0, tx: x, seed: i * 1.7 });
+    const gt = gaitOf(c), jit = 0.9 + r() * 0.2;   // no two walk in lockstep
+    G.walkers.push({ n, spec: c.spec, key: 'cand:' + n, h: c.h, speed: gt ? gt.speed * jit : speedOf(c), period: gt ? gt.period : 14, ph0: r(), x, home: x, y: groundAt(x), face: r() < 0.5 ? 1 : -1, st: 'pause', t: r() * 3, walk: 0, tx: x, seed: i * 1.7 });
   });
   // one pair stands talking (two grown-ups with free hands)
   const ad = G.walkers.filter((w) => w.h >= 38 && !['carrypole', 'pole', 'umbrella'].includes(w.spec.civil.stance));

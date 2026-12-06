@@ -83,4 +83,23 @@ const NOCAPE = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 13, 14, 15, 16, 17, 18, 19, 20, 2
 const BARE = [2, 6, 8, 10, 14, 15, 16, 22, 23, 24, 28, 29, 33, 39, 48], SANDAL = [2, 6, 9, 14, 15, 16, 22, 23, 48];
 L.forEach(([, , sp], i) => { const n = i + 1, V = sp.civil; if (NOCAPE.includes(n)) V.nocape = true; if (BARE.includes(n)) V.bare = true; if (SANDAL.includes(n)) { V.sandal = true; V.shoe = '#c8a868'; } });
 L[47][2].civil.rags = '#8a7a5a';
+// each one's walk (render.js drawCivil with OPT.walkVariety): [speed px/s, stride, bob px, 's' a bob each step | 'h' every
+// other step, style]. Styles: bob, sway (a waddle), stagger, nod (the head dips, the body stays), march (stiff, arms
+// still), glide (no bob). The cycle covers stride*14/3 px of ground so the feet keep pace.
+const GAIT = {
+  1: [30, 2, 2, 's', 'bob'], 2: [27, 3, 1, 's', 'bob'], 3: [30, 2, 2, 's', 'bob'], 4: [28, 2, 1, 's', 'bob'], 5: [20, 2, 0, 's', 'glide'],
+  6: [31, 3, 2, 's', 'bob'], 7: [22, 3, 1, 'h', 'bob'], 8: [28, 3, 1, 's', 'bob'], 9: [24, 3, 1, 's', 'bob'], 10: [14, 2, 1, 'h', 'sway'],
+  11: [13, 2, 1, 'h', 'sway'], 12: [13, 2, 0, 'h', 'sway'], 13: [17, 2, 1, 'h', 'sway'], 14: [22, 3, 1, 's', 'bob'], 15: [23, 3, 1, 's', 'bob'],
+  16: [29, 3, 1, 's', 'bob'], 17: [29, 3, 1, 's', 'bob'], 18: [17, 2, 0, 's', 'glide'], 19: [20, 3, 1, 'h', 'bob'], 20: [14, 2, 1, 's', 'nod'],
+  21: [21, 3, 1, 's', 'bob'], 22: [22, 4, 1, 's', 'bob'], 23: [21, 3, 1, 'h', 'bob'], 24: [29, 4, 1, 's', 'bob'], 25: [22, 4, 1, 'h', 'bob'],
+  26: [17, 3, 0, 's', 'glide'], 27: [29, 4, 0, 's', 'glide'], 28: [17, 3, 1, 'h', 'bob'], 29: [21, 3, 0, 's', 'march'], 30: [22, 3, 0, 's', 'march'],
+  31: [20, 3, 0, 's', 'march'], 32: [16, 3, 0, 's', 'march'], 33: [15, 3, 2, 'h', 'bob'], 34: [11, 2, 1, 's', 'nod'], 35: [11, 2, 1, 's', 'nod'],
+  36: [13, 3, 0, 's', 'glide'], 37: [13, 2, 1, 's', 'nod'], 38: [13, 2, 1, 'h', 'bob'], 39: [16, 4, 2, 'h', 'sway'], 40: [17, 3, 0, 's', 'glide'],
+  41: [19, 3, 0, 's', 'glide'], 42: [14, 2, 0, 's', 'glide'], 43: [13, 2, 0, 'h', 'sway'], 44: [20, 3, 1, 'h', 'bob'], 45: [17, 2, 0, 's', 'glide'],
+  46: [19, 3, 1, 'h', 'sway'], 47: [20, 3, 1, 's', 'bob'], 48: [11, 2, 1, 's', 'nod'], 49: [15, 3, 2, 's', 'stagger'], 50: [29, 4, 0, 's', 'glide'],
+};
+const STYLE = { sway: '搖擺', stagger: '踉蹌', nod: '點頭', march: '正步', glide: '飄然' };
+L.forEach(([, , sp], i) => { const [speed, stride, amp, rate, style] = GAIT[i + 1];
+  const label = (speed < 16 ? '慢' : speed < 26 ? '中' : '快') + '・' + (STYLE[style] || (amp === 0 ? '不晃' : amp === 1 ? (rate === 'h' ? '緩晃' : '小晃') : '大晃'));
+  sp.civil.gait = { speed, stride, amp, rate, style, period: Math.round(stride * 14 / 3), label }; });
 export const CANDIDATES = L.map(([role, build, spec], i) => ({ n: i + 1, role, build, spec, h: 43 + ((spec.civil.geo || {}).t || 0) + ((spec.civil.geo || {}).l || 0) }));

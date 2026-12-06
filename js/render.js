@@ -301,13 +301,19 @@ function civBody(C) {
 export function civHeight(spec) { const G0 = geoOf(spec.civil); return 43 + G0.t + G0.l; }
 function drawCivil(g, C, f, t, o) {
   const V = C.civil, Gm = geoOf(V), { body, head, FW, FH } = civBody(C), X0 = (x) => mapX(Gm, x), Y0 = (y) => mapY(Gm, y);
-  const walking = o.walk != null, ph = (o.walk || 0) * Math.PI * 2, sw = walking ? Math.round(Math.sin(ph) * 3) : 0;
+  // a walk of one's own (OPT.walkVariety, V.gait from candidates.js): stride, bob height, one bob a step or every other
+  // step, and a style — a waddle or a stagger from side to side, an old man's nod, a guard's march, a noble's glide
+  const GT = OPT.walkVariety && V.gait ? V.gait : null;
+  const walking = o.walk != null, ph = (o.walk || 0) * Math.PI * 2, sw = walking ? Math.round(Math.sin(ph) * (GT ? GT.stride : 3)) : 0;
   // a civilian walk: the free arm hangs and swings a little against the near leg (wide sleeves barely), the back arm the
   // other way; a hand busy with a prop, clasped, folded or praying stays put; the body rises as the legs pass
-  const robed = !V.short && !V.armour, kid = FH < 34, aw = walking ? Math.round(Math.sin(ph) * (robed ? 1 : 2)) : 0;
+  const robed = !V.short && !V.armour, kid = FH < 34, aw = walking && !(GT && GT.style === 'march') ? Math.round(Math.sin(ph) * (robed ? 1 : 2)) : 0;
   const st = walking ? (V.walk && V.walk !== 'swing' ? V.walk : HOLD_WALK.has(V.stance) ? V.stance : 'swing') : V.salute && o.near ? 'salute' : V.stance;
   const bAw = BOTH_HANDS.has(st) ? 0 : aw;
-  const bob = walking ? -Math.round(Math.abs(Math.cos(ph)) * (kid ? 2 : 1)) : 0, bx = AX - 12, by = AY - FH + bob, sk = C.pal.skin, OUTc = V.out, G4 = V.gown;
+  const wave = GT && GT.rate === 'h' ? (1 + Math.cos(ph)) / 2 : Math.abs(Math.cos(ph)), amp = GT ? (GT.style === 'nod' ? 0 : GT.amp) : kid ? 2 : 1;
+  const nod = walking && GT && GT.style === 'nod' ? Math.round((1 - wave) * GT.amp) : 0;
+  const swayX = walking && GT ? (GT.style === 'sway' ? Math.round(Math.sin(ph)) : GT.style === 'stagger' ? Math.round(Math.sin(ph) * 2) : 0) : 0;
+  const bob = walking ? -Math.round(wave * amp) : 0, bx = AX - 12 + swayX, by = AY - FH + bob, sk = C.pal.skin, OUTc = V.out, G4 = V.gown;
   const X = (x) => bx + X0(x), Y = (y) => by + Y0(y), [ex, ey] = IDLE_EYE[f], hdx = Math.round(Gm.w / 2);
   const hip = Y0(30), waist = V.ruqun ? 19 : 26;
   // the body frame; walking, the legs are drawn in code below the hip
@@ -418,9 +424,9 @@ function drawCivil(g, C, f, t, o) {
   }
   // the head
   const st2 = V.stoop >= 2 ? 2 : V.stoop || 0;
-  drawAcc(g, C, 'back', bx + ex + st2 + hdx, by + ey + st2, t, false);
-  g.drawImage(head, f * 30, 0, 30, 43, bx + st2 + hdx, by + st2, 30, 43);
-  drawAcc(g, C, 'head', bx + ex + st2 + hdx, by + ey + st2, t, false);
+  drawAcc(g, C, 'back', bx + ex + st2 + hdx, by + ey + st2 + nod, t, false);
+  g.drawImage(head, f * 30, 0, 30, 43, bx + st2 + hdx, by + st2 + nod, 30, 43);
+  drawAcc(g, C, 'head', bx + ex + st2 + hdx, by + ey + st2 + nod, t, false);
 }
 export function drawHuman(g, C, anim, frame, x, y, face, o = {}) {
   OG.clearRect(0, 0, OFF.width, OFF.height);
@@ -781,7 +787,7 @@ function drawWalkers(g, cam, t) {
   for (const w of G.walkers || []) {
     const sx = w.x - cam; if (sx < -40 || sx > VW + 40) continue;
     shadow(g, sx, w.y, 14 + ((w.spec.civil.geo || {}).w || 0), 0.3);
-    drawHuman(g, charOf(w.spec, w.key), 'idle', Math.floor((G.time + w.seed) * 5) % 4, sx, w.y, w.face, { t: G.time + w.seed, walk: w.st === 'walk' ? (w.walk / 14) % 1 : null, tint: tint ? [tint[0], tint[1] * 0.6] : null });
+    drawHuman(g, charOf(w.spec, w.key), 'idle', Math.floor((G.time + w.seed) * 5) % 4, sx, w.y, w.face, { t: G.time + w.seed, walk: w.st === 'walk' ? (w.walk / w.period + w.ph0) % 1 : null, tint: tint ? [tint[0], tint[1] * 0.6] : null });
     if (w.say) W('……', w.x + w.face * 6, w.y - w.h - 8, { size: 5, col: '#f4e8d0' });
   }
 }
