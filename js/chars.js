@@ -89,7 +89,7 @@ export const ESK = {
 // fraction (the story goes on).
 const VIL = Object.fromEntries([...HEROES, ...VILLAINS].map((v) => [v.id, v]));
 export const BOSSES = {
-  heixiong1: { v: 'heixiong', lv: 3, hp: 420, atk: 13, def: 4, spd: 8, moves: ['lungun', 'zhongquan', 'lungun'], music: 'boss2', exp: 90, gold: 80,
+  heixiong1: { v: 'heixiong', lv: 3, hp: 340, atk: 10, def: 3, spd: 8, moves: ['lungun', 'zhongquan', 'lungun'], music: 'boss2', exp: 90, gold: 80,
     ults: [{ name: '〔黑熊撼山〕', tgt: 'all', pow: 1.4, st: ['stun', 30, 1], tele: 1, brk: 0.12, tag: '全體・可防禦' }],
     phases: [{ at: 0.6, summon: ['louluo', 'louluo'], say: '臭小子！一起上！' }], end: { at: 0.3 }, line: ['小鬼，這顆球不錯嘛——', '交出來！'] },
   tie1: { v: 'tie', lv: 6, hp: 640, atk: 14, def: 8, spd: 10, moves: ['tiechi', 'tiesuo', 'zhongquan'], music: 'boss', exp: 150, gold: 120,

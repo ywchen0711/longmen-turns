@@ -280,8 +280,14 @@ function findPrompt() {
 function tryExit(side) {
   const M = G.map, to = M[side];
   if (!to) return;
-  if (side === 'right' && M.block && !S.flags[M.block]) { if (!G.exitWarned || G.time - G.exitWarned > 3) { G.exitWarned = G.time; ev('blocked'); } return; }
-  if (side === 'right' && M.event && !S.flags[M.event.flag]) { if (!G.exitWarned || G.time - G.exitWarned > 3) { G.exitWarned = G.time; ev('blocked'); } return; }
+  const warn = (msg) => { if (!G.exitWarned || G.time - G.exitWarned > 3) { G.exitWarned = G.time; ev('blocked', { msg }); } };
+  if (side === 'right' && M.block && !S.flags[M.block]) { warn(M.blockSay); return; }
+  if (side === 'right' && M.event && !S.flags[M.event.flag]) {
+    const E = M.event;
+    if (E.need && !S.flags[E.need]) { warn(E.needSay); return; }
+    if (!G.lock) { G.lock = true; ev('townBoss', { boss: E.boss, flag: E.flag }); }   // the story fight happens here rather than leaving the way shut
+    return;
+  }
   ev('travel', { to, entry: side === 'right' ? 'left' : 'right' });
 }
 // story fights in towns: walk past the spot once the story allows it
@@ -307,7 +313,7 @@ export function goalOf() {
   const E = M.event;
   if (E && !f[E.flag]) {
     if (E.need && !f[E.need]) { const who = { bai_told: 'bai', liu_refused: 'liu' }[E.need]; const n = who && G.npcs.find((k) => k.id === who); if (n) return { x: n.x, y: n.y, label: n.name }; }
-    else return { x: E.x, y: groundAt(E.x), label: '前方' };
+    return { x: E.x, y: groundAt(E.x), label: '前方' };
   }
   const door = (M.props || []).find((d) => d.t === 'towerDoor' && !f['boss_' + TOWER_BOSS[d.to]]);
   if (door && (!M.block || !f[M.block]) && (M.id !== 'shoupo' || door.to === (f.boss_heixiong2 ? 't_cave' : 't_watch'))) return { x: door.x, y: groundAt(door.x), label: door.label };

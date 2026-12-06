@@ -45,7 +45,7 @@ function newGame() {
     G.demo = false; UI.mode = 'play';
     loadMap('longmen', 'start');
     AU.music('prologue');
-    runScript(prologue(), {}, () => { AU.music(MAPS.longmen.music); tip('walk', '←→ 移動　K 跳　J 出手（先砍中敵人可先發制人）', '左搖桿／十字鍵移動　A 跳　X 出手', '左邊搖桿移動　「跳」「攻」在右邊'); toast('◆ 往村東走（→），跟著金色箭頭', 6); });
+    runScript(prologue(), {}, () => { AU.music(MAPS.longmen.music); persist(); tip('walk', '←→ 移動　K 跳　J 出手（先砍中敵人可先發制人）', '左搖桿／十字鍵移動　A 跳　X 出手', '左邊搖桿移動　「跳」「攻」在右邊'); toast('◆ 往村東走（→），跟著金色箭頭', 6); });
   });
 }
 function continueGame() {
@@ -152,7 +152,7 @@ function handleEvents() {
         break;
       }
       case 'travel': travel(e.to, e.entry, e.fast, e.x); break;
-      case 'blocked': toast(G.map.event && !S.flags[G.map.event.flag] ? '還有事情沒有了結。' : '前面的路，還走不得。'); break;
+      case 'blocked': toast(e.msg || '◆ ' + objective(), 4); break;
       case 'encounter': if (G.demo) { G.lock = false; break; } startFieldBattle(e.foe, e.first); break;
       case 'townBoss': runScript(bossScene(e.boss), {}, () => { G.lock = false; }); break;
       case 'move': showMove(e.name, { boss: e.boss, seal: e.seal, col: e.col, tag: e.tag, ult: e.ult, combo: e.combo }); AU.sfx.drum(e.ult || e.combo ? 0.9 : 0.5); break;

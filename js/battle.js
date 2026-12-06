@@ -167,7 +167,7 @@ function tick(u) {
   if (u.status.bleed && alive(u)) { const d = Math.max(1, Math.round(u.maxHp * 0.05 * (u.boss ? 0.35 : 1))); hurt(u, d, '#ff4a4a'); popT(u, '血 ' + d, '#ff4a4a'); }
 }
 // the player chose: called by the battle UI
-export function choose(action) { B.chosen = action; B.phase = 'acting'; B.menu = null; if (action.cmd) { B.lastCmd = B.lastCmd || {}; B.lastCmd[action.u.id] = ['attack', 'skill', 'defend', 'item', 'swap', 'flee'].indexOf(action.cmd); } }
+export function choose(action) { B.chosen = action; B.phase = 'acting'; B.menu = null; if (action.cmd && action.cmd !== 'flee') { B.lastCmd = B.lastCmd || {}; B.lastCmd[action.u.id] = Math.max(0, ['attack', 'skill', 'defend', 'item', 'swap'].indexOf(action.cmd)); } }   // a failed 逃跑 is not remembered as the next default
 
 // ---- damage
 function popT(u, text, col, big) { B.texts.push({ x: u.x + (rnd(B.t * 9) - 0.5) * 10, y: u.y - 46 * (u.scale || 1), text, col, t: 0, big }); }

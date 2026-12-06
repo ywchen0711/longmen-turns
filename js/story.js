@@ -67,7 +67,7 @@ export function questProgress(id) {
 export function objective() {
   const f = S.flags;
   if (f.cleared) return '天機已變，江湖任你行';
-  if (!f.boss1) return '往村東走（→），黑風寨的人來了';
+  if (!f.boss1) return '往村東走（→），黑風寨的人闖進村裡了';
   if (!S.visited.tingyu) return G.mapId === 'longmen' ? '往村東出口走（→），穿過竹林前往聽雨樓' : '一路往東（→），穿過竹林就是聽雨樓';
   if (!f.bai_told) return '在聽雨樓找說書的白先生（金色箭頭處），走近交談';
   if (!f.boss2) return '往聽雨樓東邊走（→）';
