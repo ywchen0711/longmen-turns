@@ -418,16 +418,16 @@ window.__jhCloseup = (key, sc = 6) => {
   const big = canvas(c.width * sc, c.height * sc), bg = big.getContext('2d'); bg.imageSmoothingEnabled = false; bg.drawImage(c, 0, 0, big.width, big.height);
   return big.toDataURL();
 };
-// every kind of passer-by: idle, then walking, facing both ways
-import { PASSERS } from './game.js';
-import { drawMV } from './mv.js';
+// every kind of passer-by beside 奕叡 and 奕碩: standing, and two steps of the walk
+import { makePasser, PASSER_KINDS as PK } from './chars.js';
 window.__jhPasserSheet = (sc = 4) => {
-  const kinds = Object.keys(PASSERS), cw = 40, c = canvas(cw * 4 * kinds.length / 2 + 10, 150), g = c.getContext('2d');
+  const kinds = Object.keys(PK), cw = 34, c = canvas(cw * (2 + kinds.length * 3) + 20, 76), g = c.getContext('2d');
   g.fillStyle = '#3a4250'; g.fillRect(0, 0, c.width, c.height);
-  let r = 0.37; const rnd2 = () => { r = (r * 9301 + 0.4929) % 1; return r; };
-  kinds.forEach((k, i) => { const P = PASSERS[k](rnd2), ox = (i % Math.ceil(kinds.length / 2)) * cw * 4 + 10, oy = i < Math.ceil(kinds.length / 2) ? 66 : 140;
-    drawMV(g, P.rec, 'idle', 0, ox + 18, oy, 1, { prop: P.prop }); drawMV(g, P.rec, 'walk', 2, ox + 18 + cw, oy, 1, { prop: P.prop }); drawMV(g, P.rec, 'walk', 4, ox + 18 + cw * 2, oy, -1, { prop: P.prop }); drawMV(g, P.rec, 'idle', 0, ox + 18 + cw * 3, oy, -1, { prop: P.prop });
-    g.fillStyle = '#f4e8c8'; g.font = '8px serif'; g.fillText(k, ox, oy + 8); });
+  let r0 = 0.41; const rr = () => { r0 = (r0 * 9301 + 0.4929) % 1; return r0; };
+  drawHuman(g, memberC('yirui'), 'idle', 0, 20, 66, 1, { hero: true, t: 0.3 }); drawHuman(g, memberC('yishuo'), 'idle', 1, 20 + cw, 66, 1, { hero: true, t: 0.6 });
+  kinds.forEach((k, i) => { const sp = makePasser(k, rr), C = charOf(sp, 'sheet:' + k), x0 = 20 + cw * (2 + i * 3);
+    drawHuman(g, C, 'idle', 0, x0, 66, 1, { t: 0.4 }); drawHuman(g, C, 'idle', 0, x0 + cw, 66, 1, { t: 0.4, walk: 0.25 }); drawHuman(g, C, 'idle', 0, x0 + cw * 2, 66, -1, { t: 0.4, walk: 0.75 });
+    g.fillStyle = '#f4e8c8'; g.font = '7px serif'; g.fillText(k, x0 - 10, 74); });
   const big = canvas(c.width * sc, c.height * sc), bg = big.getContext('2d'); bg.imageSmoothingEnabled = false; bg.drawImage(c, 0, 0, big.width, big.height);
   return big.toDataURL();
 };

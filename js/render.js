@@ -11,7 +11,6 @@ import { NPC_CHARS } from './chars.js';
 import { G, S, groundAt, setPrep, leadId, trailAt, FOLLOW_GAP } from './game.js';
 import { paintTower, drawTowerBack, drawTowerLive, caveDark, FH } from './tower.js';
 import { MEMBERS } from './party.js';
-import { drawMV, mvPortrait } from './mv.js';
 import { itemBlade } from './items.js';
 
 // ---- characters built on the hero sheet (cached by spec)
@@ -226,10 +225,11 @@ function hand(g, x, y, sk) { R(g, x - 1, y - 1, 3, 3, OUT); R(g, x - 1, y - 1, 2
 function drawFolk(g, C, f, t, o) {
   const b = C.build, P = C.pal, robe = P.cloak, under = P.cloth, sk = P.skin, belt = P.leather[0];
   const trim = (C.acc.find((a) => a[0] === 'collar') || [0, { c: [robe[0], belt] }])[1].c;
-  const salute = b.salute && o.near, stance = salute ? 'salute' : b.stance;
+  const walking = o.walk != null, ph = (o.walk || 0) * Math.PI * 2, swing = walking ? Math.round(Math.sin(ph) * 3) : 0;   // a walk loop for passers-by
+  const salute = b.salute && o.near && !walking, stance = walking ? (b.walk || 'walkarm') : salute ? 'salute' : b.stance;
   // the idle loop
   const breathe = Math.round(Math.sin(t * 2.2 + (b.seed || 0)) * 0.6);
-  const bounce = stance === 'fidget' ? -Math.round(Math.abs(Math.sin(t * 5 + (b.seed || 0))) * 2) : 0;
+  const bounce = walking ? -Math.round(Math.abs(Math.cos(ph))) : stance === 'fidget' ? -Math.round(Math.abs(Math.sin(t * 5 + (b.seed || 0))) * 2) : 0;
   const sway = stance === 'sway' ? Math.round(Math.sin(t * 1.3) * 1.2) : 0;
   const stoop = (b.stoop || 0) + (salute ? 2 : 0);
   const H = b.h, cx = AX + sway, foot = AY + bounce, neck = foot - H + breathe + (salute ? 1 : 0);
@@ -251,9 +251,9 @@ function drawFolk(g, C, f, t, o) {
   // legs and feet (短打: trousers with leg wraps; robes: only the shoes show)
   if (b.short) {
     const ly = waist + 3;
-    for (const lx of [cx - 3, cx + 1]) { R(g, lx - 1, ly, 4, foot - ly, OUT); R(g, lx, ly, 2, foot - ly - 1, under[1]); for (let y = foot - 6; y < foot - 1; y += 2) R(g, lx, y, 2, 1, under[2]); }
+    for (const lx of [cx - 3 - swing, cx + 1 + swing]) { R(g, lx - 1, ly, 4, foot - ly, OUT); R(g, lx, ly, 2, foot - ly - 1, under[1]); for (let y = foot - 6; y < foot - 1; y += 2) R(g, lx, y, 2, 1, under[2]); }
   }
-  R(g, cx - 4, foot - 1, 4, 1, OUT); R(g, cx + 1, foot - 1, 4, 1, OUT);
+  R(g, cx - 4 - swing, foot - 1, 4, 1, OUT); R(g, cx + 1 + swing, foot - 1, 4, 1, OUT);
   // the robe: outline, body, shading on the back, light on the front edge
   for (const r of rowsOf) if (r) R(g, r[1] - 1, r[0], r[2] - r[1] + 3, 1, OUT);
   R(g, cx + lean(neck + 1) - sw + 1, neck, sw * 2 - 1, 1, OUT);
@@ -275,14 +275,27 @@ function drawFolk(g, C, f, t, o) {
   const sF = [cx + lean(neck + 2) + sw - 1, neck + 3], sB = [cx + lean(neck + 2) - sw + 2, neck + 3], sl = robe[1], arm = (x0, y0, x1, y1) => limb(g, x0, y0, x1, y1, child ? 2 : 3, sl, OUT);
   const chest = [hx + 3, neck + 7], waistF = [cx + lean(waist) + sw + belly, waist + 1];
   const B = C.blade;
+  if (b.bundle) { const bx = cx + lean(neck + 4) - sw - 5, by2 = neck + 2; R(g, bx - 1, by2 - 1, 8, 9, OUT); R(g, bx, by2, 6, 7, b.bundle); R(g, bx, by2, 6, 1, '#f0e8d0'); R(g, bx + 2, by2 - 2, 2, 2, b.bundle); }   // a cloth bundle on the back
   switch (stance) {
+    case 'walkarm': { const hx2 = sF[0] - swing, hy2 = child ? waist - 1 : waist; arm(sF[0], sF[1], hx2, hy2); hand(g, hx2, hy2 + 1, sk); break; }
+    case 'carrypole': { // 扁擔 on the shoulder, a basket of goods at each end, swaying with the step
+      const py = neck + 1, k = Math.round(Math.sin(ph * 2) * 1);
+      for (let i = -17; i <= 17; i++) R(g, cx + i, py + Math.round(Math.abs(i) * 0.06), 1, 1, '#6a4a24');
+      for (const ex of [cx - 16, cx + 16]) { for (let i = 1; i < 10; i++) R(g, ex, py + i, 1, 1, '#c8a868'); R(g, ex - 5, py + 10 + k, 11, 8, OUT); R(g, ex - 4, py + 10 + k, 9, 7, '#b08a48'); R(g, ex - 4, py + 10 + k, 9, 1, '#d8b870'); for (let j = 0; j < 3; j++) R(g, ex - 3 + j * 3, py + 8 + k, 2, 2, ['#5aa040', '#e84a3a', '#e8c040'][j]); }
+      arm(sF[0], sF[1], sF[0] + 2, py + 1); hand(g, sF[0] + 2, py + 1, sk); break; }
+    case 'umbrella': { // an oil-paper umbrella held over the head
+      const hp5 = [hx + 3, neck + 5]; arm(sF[0], sF[1], hp5[0], hp5[1]);
+      for (let y = neck - 9; y < hp5[1]; y++) R(g, hp5[0] + 1, y, 1, 1, '#5a3a1a');
+      const uy = neck - 9, col = b.umbrella || '#c84a3a', ux = hp5[0] + 1 - 2;
+      for (let i = -11; i <= 11; i++) { const hgt = Math.round(8 * Math.sqrt(Math.max(0, 1 - (i / 11.5) ** 2))); R(g, ux + i, uy - hgt - 1, 1, 1, OUT); R(g, ux + i, uy - hgt, 1, hgt + 1, Math.abs(i) % 4 === 1 ? '#3a2a1a' : i < 0 ? col : shade(col, 0.15)); R(g, ux + i, uy + 1, 1, 1, OUT); }
+      R(g, ux - 1, uy - 10, 3, 2, '#3a2a1a'); hand(g, hp5[0], hp5[1], sk); break; }
     case 'behind': arm(sF[0], sF[1], sF[0] - 1, waist - 2); arm(sF[0] - 1, waist - 2, sF[0] - 4, waist); break;
     case 'fold': arm(sB[0] + 1, sB[1], sB[0] + 2, neck + 8); arm(sB[0] + 2, neck + 8, sF[0] + 2, neck + 8); arm(sF[0], sF[1], sF[0] + 2, neck + 8); break;
     case 'clasp': arm(sF[0], sF[1], waistF[0] - 1, waist - 1); hand(g, waistF[0] - 1, waist - 1, sk); hand(g, waistF[0], waist, sk); break;
     case 'salute': arm(sF[0], sF[1], chest[0] + 1, chest[1]); hand(g, chest[0] + 2, chest[1] - 1, sk); hand(g, chest[0] + 2, chest[1] + 1, sk); break;
     case 'pray': arm(sF[0], sF[1], chest[0] + 1, chest[1] + 1); R(g, chest[0] + 1, chest[1] - 3, 2, 5, OUT); R(g, chest[0] + 1, chest[1] - 2, 1, 4, sk[1]);
       if (bd) { const [b0, b1, big] = bd[1].c; for (let i = 0; i < 7; i++) px(g, chest[0] + 2 + Math.round(Math.sin(i * 0.9) * 1), chest[1] + 2 + i, i % 2 ? b1 : b0); px(g, chest[0] + 2, chest[1] + 9, big); } break;
-    case 'cane': { const hxy = [sF[0] + 4, waist + 1]; arm(sF[0], sF[1], hxy[0], hxy[1]); for (let y = hxy[1] - 2; y < foot; y++) px(g, hxy[0] + 1, y, '#6a4a24'); R(g, hxy[0], hxy[1] - 3, 3, 1, '#8a6234'); hand(g, hxy[0], hxy[1], sk); break; }
+    case 'cane': { const hxy = [sF[0] + 4 + Math.max(0, swing), waist + 1]; arm(sF[0], sF[1], hxy[0], hxy[1]); for (let y = hxy[1] - 2; y < foot; y++) px(g, hxy[0] + 1, y, '#6a4a24'); R(g, hxy[0], hxy[1] - 3, 3, 1, '#8a6234'); hand(g, hxy[0], hxy[1], sk); break; }
     case 'hilt': { const hp = [waistF[0] + 1, waist]; arm(sF[0], sF[1], hp[0], hp[1]); if (B && !C.unarmed) { drawBlade(g, hp[0] + 1, hp[1] + 1, Math.PI - 0.4, { ...B, len: Math.min(B.len, 24), w: 2, curve: 0, tassel: null, glow: null }, 1, -1, '#2a1a12', { a: t, noHilt: true }); drawBlade(g, hp[0] + 1, hp[1] + 1, Math.PI - 0.4, { ...B, len: 0 }, 1, -1, null, { a: t }); } hand(g, hp[0], hp[1], sk); break; }
     case 'fan': { const fp = [chest[0] + 2, chest[1] - 1], a = -Math.PI / 2 + 0.5 + Math.sin(t * 3) * 0.35; arm(sF[0], sF[1], fp[0], fp[1]); if (B) drawBlade(g, fp[0], fp[1], a, B, 1, -1, null, { open: 1, a: t }); hand(g, fp[0], fp[1], sk); break; }
     case 'pipe': { const pp = [hx + 5, ey + 4]; arm(sF[0], sF[1], sF[0] + 2, neck + 7); arm(sF[0] + 2, neck + 7, pp[0], pp[1] + 1); hand(g, pp[0], pp[1] + 1, sk); break; }
@@ -678,12 +691,12 @@ function drawGoal(g, q, cam, t) {
   W(q.label + (q.exit ? ' →' : ''), q.x - (q.exit ? 22 : 0), q.y - (q.exit ? 78 : 70), { size: 6, col: '#ffe6a0' });
 }
 function drawWalkers(g, cam, t) {
-  const tint = THEMES[G.map.theme] && THEMES[G.map.theme].npcTint;
+  const T = THEMES[G.map.theme], tint = T && T.npcTint;
   for (const w of G.walkers || []) {
     const sx = w.x - cam; if (sx < -40 || sx > VW + 40) continue;
-    shadow(g, sx, w.y, 14, 0.3);
-    drawMV(g, w.rec, w.st === 'walk' ? 'walk' : 'idle', Math.floor(w.walk / 5), sx, w.y, w.face, { prop: w.prop, tint: tint ? [tint[0], tint[1] * 0.7] : null });
-    if (w.say) W('……', w.x + w.face * 6, w.y - 52, { size: 5, col: '#f4e8d0' });
+    shadow(g, sx, w.y, w.spec.build.sw * 2 + 8, 0.3);
+    drawHuman(g, charOf(w.spec, w.key), 'idle', 0, sx, w.y, w.face, { t: G.time + w.seed, walk: w.st === 'walk' ? (w.walk / 22) % 1 : null, tint: tint ? [tint[0], tint[1] * 0.6] : null });
+    if (w.say) W('……', w.x + w.face * 6, w.y - w.spec.build.h - 18, { size: 5, col: '#f4e8d0' });
   }
 }
 // ---- one frame of the world (and, in a fight, the battle on top of it)

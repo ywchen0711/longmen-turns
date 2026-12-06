@@ -132,10 +132,11 @@ SectsOfLongmen's heroes; their builds and robes are this game's.
 
 ## Passers-by
 
-Every town has 路人 walking the street, stopping and looking about, and a pair chatting: ladies in robes with buns, porters
-with a 扁擔 and two baskets under a straw 斗笠, scholars, elders on canes, villagers with back baskets, monks at 千佛寺. They
-are MoikMellah's CC0 MV Platformer layers recoloured (`js/mv.js`), drawn behind the named folk so they never cover a talk
-prompt. All sprites draw at whole pixels (one pixel size on screen).
+Every town has 路人 walking the street, stopping and looking about, and a pair chatting: porters with a 扁擔 and two baskets
+under a straw 斗笠, ladies with oil-paper umbrellas, scholars with fans, elders on canes, villagers with back baskets,
+travellers with bundles, monks at 千佛寺 and children. They use the same parametric bodies and hero-sheet heads as the named
+townsfolk (`drawFolk` with a walk loop; kinds in `js/chars.js` `PASSER_KINDS`), drawn behind the named folk so they never
+cover a talk prompt. All sprites draw at whole pixels.
 
 ## Saves, layouts
 

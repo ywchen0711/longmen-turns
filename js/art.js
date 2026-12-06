@@ -13,8 +13,6 @@ const FILES = {
   foBack: 'env/fo-back-trees.png', foMid: 'env/fo-middle-trees.png', foFront: 'env/fo-front-trees.png', foLights: 'env/fo-lights.png',
   rpBack: 'env/rp-back.png', rpMid: 'env/rp-middle.png', rpNear: 'env/rp-near.png',
 };
-// MoikMellah's MV Platformer layers (CC0), for the passers-by and the masked foes (mv.js)
-for (const n of ["f_base_light", "f_base_medium", "f_base_pale", "f_hair_bob_black", "f_hair_buns_black", "f_hair_buns_brown", "f_hair_long_black", "f_hat_bandanna_gray", "f_hat_bandanna_red", "f_hat_floppy_brown", "f_outfit_robe_blue", "f_outfit_robe_brown", "f_outfit_robe_gray", "f_outfit_robe_red", "f_outfit_thief_brown", "m_base_dark", "m_base_light", "m_head_hair_dark00", "m_head_hair_dark01", "m_head_hair_light00", "m_head_hair_light01", "m_head_ninja_gray", "m_head_ninja_red", "m_outfit_lightarmor", "m_outfit_ninja_gray", "m_outfit_ninja_red"]) FILES['mv_' + n] = 'sprites/mv/' + n + '.png';
 export const IMG = {};
 export const ART = {};
 
