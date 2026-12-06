@@ -5,7 +5,7 @@ import { held, hit } from './input.js';
 import { MAPS } from './world.js';
 import { buildTower, landOn, standing, ladderAt } from './tower.js';
 import { MEMBERS, newMember, memberStats, expNext } from './party.js';
-import { makePasser, PASSER_KINDS } from './chars.js';
+import { CANDIDATES } from './candidates.js';
 import { makeItem, setUid, curUid, rand, BASES } from './items.js';
 import { sfx } from './audio.js';
 
@@ -167,24 +167,29 @@ export function updFollowers(dt) {
     else { f.anim = 'idle'; f.frame = Math.floor(G.time * 6 + i * 1.7) % 4; if (f.still > 0.25) f.face = p.face; }
   }
 }
-// ---- 路人: passers-by in towns, on the party's own hero-sheet figure (chars.js makePasser, render.js drawCivil). They walk a stretch
-// of street, stop, look about, and one pair stands chatting. They never block the way or a talk prompt (drawn behind,
-// not solid).
-const TOWN_PASSERS = { longmen: ['porter', 'lady', 'elder', 'villager', 'child', 'traveller'], tingyu: ['lady', 'porter', 'scholar', 'villager', 'elder', 'traveller', 'child'], hanjiang: ['villager', 'scholar', 'lady', 'traveller'],
-  shoupo: ['porter', 'villager', 'elder', 'traveller'], qianfo: ['monk', 'monk', 'elder', 'lady', 'traveller'], mengfu: ['scholar', 'porter', 'elder', 'lady', 'scholar', 'child'] };
-const SPEED = { porter: 24, lady: 24, scholar: 22, elder: 13, villager: 27, traveller: 28, monk: 18, child: 32 };
+// ---- 路人: passers-by in towns, the 50 candidates (candidates.js) on the party's own figure (render.js drawCivil), each
+// town with the people who fit it. They walk a stretch of street, stop, look about, and one pair stands chatting. They
+// never block the way or a talk prompt (drawn behind, not solid).
+export const TOWN_PASSERS = {
+  longmen: [2, 22, 15, 24, 1, 9, 13, 34, 38, 8, 6, 35],                // 龍門村: farmers, woodcutter, cowherd, hunter, children
+  tingyu: [11, 12, 46, 47, 49, 48, 10, 14, 17, 21, 20, 25],      // 聽雨樓・十字街: merchants, 胡商, storyteller, drunk, beggar
+  hanjiang: [23, 16, 41, 50, 27, 19, 37, 18, 3, 7],                       // 寒江閣: fishermen and porters by the water, the 俠客
+  shoupo: [39, 24, 22, 29, 16, 33, 15],                                // 瘦猴坡 by 黑風寨: a bandit lounging, hunters, escorts
+  qianfo: [5, 40, 45, 26, 36, 34, 18, 35, 4],                             // 千佛寺: monks, the nun, a Daoist, pilgrims
+  mengfu: [43, 44, 42, 30, 31, 32, 28, 33, 36, 29, 26, 12],            // 武林盟府: officials, the noblewoman, guards, the general
+};
+const speedOf = (c) => (c.spec.civil.stoop ? 13 : c.h < 34 ? 30 : c.h > 50 ? 20 : 24);
 export function spawnWalkers(M) {
   G.walkers = [];
-  const kinds = TOWN_PASSERS[M.id]; if (!kinds) return;
+  const nums = TOWN_PASSERS[M.id]; if (!nums) return;
   let seed = M.id.split('').reduce((a, c) => a * 31 + c.charCodeAt(0), 7) % 99991; const r = () => { seed = (seed * 16807) % 2147483647; return (seed % 10000) / 10000; };
-  const all = kinds.concat(kinds.slice(0, Math.max(0, 9 - kinds.length)));   // 6-12 a town, about one per screen
-  all.forEach((k, i) => {
-    const spec = makePasser(k, r), x = 110 + (i + r() * 0.8) * (M.w - 260) / all.length;
-    G.walkers.push({ kind: k, spec, key: 'passer:' + M.id + i, speed: SPEED[k], x, home: x, y: groundAt(x), face: r() < 0.5 ? 1 : -1, st: 'pause', t: r() * 3, walk: 0, tx: x, seed: i * 1.7 });
+  nums.forEach((n, i) => {
+    const c = CANDIDATES[n - 1], x = 110 + (i + r() * 0.8) * (M.w - 260) / nums.length;
+    G.walkers.push({ n, spec: c.spec, key: 'cand:' + n, h: c.h, speed: speedOf(c), x, home: x, y: groundAt(x), face: r() < 0.5 ? 1 : -1, st: 'pause', t: r() * 3, walk: 0, tx: x, seed: i * 1.7 });
   });
-  // one pair stands talking (two adults)
-  const ad = G.walkers.filter((w) => w.kind !== 'child' && w.kind !== 'porter');
-  if (ad.length >= 2) { const a = ad[ad.length - 1], b = ad[ad.length - 2]; b.x = a.x + 22; b.home = b.x; a.chat = b.chat = true; a.face = 1; b.face = -1; a.st = b.st = 'chat'; a.y = groundAt(a.x); b.y = groundAt(b.x); }
+  // one pair stands talking (two grown-ups with free hands)
+  const ad = G.walkers.filter((w) => w.h >= 38 && !['carrypole', 'pole', 'umbrella'].includes(w.spec.civil.stance));
+  if (ad.length >= 2) { const a = ad[ad.length - 1], b = ad[ad.length - 2]; b.x = a.x + 24; b.home = b.x; a.chat = b.chat = true; a.face = 1; b.face = -1; a.st = b.st = 'chat'; a.y = groundAt(a.x); b.y = groundAt(b.x); }
 }
 function updWalkers(dt) {
   const M = G.map;
@@ -401,4 +406,4 @@ export function step(dt) {
   G.cam = lerp(G.cam, tgt, Math.min(1, dt * 5));
   if (M.kind === 'tower') { const ty = clamp(G.p.y - 140, 0, M.h - VH); G.camY = lerp(G.camY, ty, Math.min(1, dt * 5)); }
 }
-export { MAPS, rand, PASSER_KINDS };
+export { MAPS, rand };

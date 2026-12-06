@@ -19,6 +19,9 @@ const ver = await page.evaluate(() => [...document.scripts].map((s) => s.src).jo
 const r = await page.evaluate(() => { window.__jhFreeze = true; const J = window.__jh; J.newGame(); J.talkThrough(); J.autoStep(900); J.encounterNow('louluo', 'party'); J.fightOut(); J.menu(1); J.render(); return { ...J.state(), counts: J.counts() }; });
 await page.screenshot({ path: 'shots/live.png' });
 console.log('served:', ver);
+// the published page must carry the same module versions as the code here (tools/stamp.mjs)
+const fsm = await import('fs'); const localMain = (fsm.readFileSync(new URL('../index.html', import.meta.url), 'utf8').match(/js\/main\.js\?v=[0-9a-f]+/) || [''])[0];
+console.log('stamp:', ver.includes(localMain) ? 'matches local (' + localMain + ')' : 'MISMATCH, local ' + localMain); if (!ver.includes(localMain)) errors.push('stamp mismatch');
 console.log('state:', JSON.stringify({ map: r.map, mode: r.mode, party: r.party, counts: r.counts }));
 console.log('failed requests:', failed.length ? failed : 'none');
 console.log('errors:', errors.length ? errors : 'none');

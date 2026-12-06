@@ -7,11 +7,12 @@ import { charOf, drawHuman, memberC } from './render.js';
 import { OPT } from './cast.js';
 import { CANDIDATES } from './candidates.js';
 
+window.__booted = true;   // every module linked (the page's load guard stands down)
 const KEY = 'longmen-turns-gallery-picks', EYEKEY = 'longmen-turns-gallery-eyes', CW = 72, CH = 84, FEET = 76;
 const load = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
 const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } };
 let picks = new Set(load(KEY, []));
-OPT.smallEyes = !!load(EYEKEY, false);
+OPT.smallEyes = !!load(EYEKEY, true);
 const save = () => store(KEY, [...picks].sort((a, b) => a - b));
 let walking = false;
 const scale = () => (innerWidth < 520 ? 2 : 3);

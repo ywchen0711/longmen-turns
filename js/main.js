@@ -6,7 +6,7 @@ import { held, hit, pollPad, bindPointer, endFrame, simHold, simPress, touch } f
 import * as AU from './audio.js';
 import { loadArt } from './art.js';
 import { G, S, setSave, newSave, loadMap, step, persist, loadSaved, toast, SAVE_KEY, join, healAll, leadId, encounter, spawnFoes, snapCam, floorAt } from './game.js';
-import { renderWorld, charOf, drawHuman, portraitOf, memberC } from './render.js';
+import { renderWorld, charOf, drawHuman, portraitOf, memberC, civHeight } from './render.js';
 import { MAPS, TOWNS, TOWERS } from './world.js';
 import { HEROES } from './cast.js';
 import { BOSSES, ETYPES, GRUNTS, NPC_CHARS, bossSpec } from './chars.js';
@@ -18,6 +18,7 @@ import { rollDrop, seedLoot, COUNTS, makeItem, UNI } from './items.js';
 import { MEMBERS } from './party.js';
 import { UI, bindView, resize, blit, overlayInput, drawOverlays, runScript, queueScript, advance, openMenu, showCols, drawTitle, updTitle, drawGameOver, updGameOver, drawEnding, drawLoading, showMove, updMoveCards, clearMoveCards, takeTaps } from './ui.js';
 
+window.__booted = true;   // every module linked (the page's load guard stands down)
 const view = document.getElementById('view');
 bindView(view); resize(); addEventListener('resize', resize);
 bindPointer(view);
@@ -391,7 +392,7 @@ window.__jhTrailAt = (d) => trailAt(d);
 window.__jhLayout = () => touch.buttons.map((b) => ({ b: b.b, x: b.x, y: b.y, r: b.r }));
 // every townsman on one sheet against a height ruler (the heroes' height in red), idle facing both ways, named
 window.__jhFolkSheet = (sc = 3) => {
-  const keys = Object.keys(NPC_CHARS).sort((a, b) => (NPC_CHARS[a].build ? NPC_CHARS[a].build.h : 30) - (NPC_CHARS[b].build ? NPC_CHARS[b].build.h : 30));
+  const keys = Object.keys(NPC_CHARS).sort((a, b) => civHeight(NPC_CHARS[a]) - civHeight(NPC_CHARS[b]));
   const cols = 8, cw = 60, chh = 74, rowsN = Math.ceil(keys.length / cols), c = canvas((cw * cols + 20) * sc, rowsN * chh * sc), g = c.getContext('2d');
   g.fillStyle = '#3a4250'; g.fillRect(0, 0, c.width, c.height); g.imageSmoothingEnabled = false;
   for (let r = 0; r < rowsN; r++) {
@@ -401,11 +402,10 @@ window.__jhFolkSheet = (sc = 3) => {
   }
   keys.forEach((k, i) => {
     const t = canvas(cw, chh), tg = t.getContext('2d');
-    drawHuman(tg, charOf(NPC_CHARS[k], k), 'idle', 0, cw / 2 - 12, 58, 1, { t: 0.6 + i * 0.37, near: false });
-    drawHuman(tg, charOf(NPC_CHARS[k], k), 'idle', 0, cw / 2 + 12, 58, -1, { t: 1.1 + i * 0.37, near: true });
+    drawHuman(tg, charOf(NPC_CHARS[k], k), 'idle', 0, cw / 2 - 2, 58, 1, { t: 0.6 + i * 0.37, near: false });
     const x = (20 + (i % cols) * cw) * sc, y = Math.floor(i / cols) * chh * sc; g.drawImage(t, x, y, cw * sc, chh * sc);
     g.fillStyle = '#f4e8c8'; g.font = `700 ${6 * sc}px JianghuMing, serif`; g.textAlign = 'center'; g.fillText(NPC_CHARS[k].name, x + cw * sc / 2, y + (chh - 5) * sc);
-    const B = NPC_CHARS[k].build; if (B) { g.fillStyle = '#a8b0c0'; g.font = `400 ${4 * sc}px JianghuMing, serif`; g.fillText(B.stance + (B.salute ? '・抱拳' : '') + ' h' + B.h, x + cw * sc / 2, y + (chh - 0.5) * sc); }
+    const V = NPC_CHARS[k].civil; g.fillStyle = '#a8b0c0'; g.font = `400 ${4 * sc}px JianghuMing, serif`; g.fillText(V.stance + (V.salute ? '・抱拳' : '') + ' h' + civHeight(NPC_CHARS[k]), x + cw * sc / 2, y + (chh - 0.5) * sc);
   });
   return c.toDataURL();
 };
@@ -415,21 +415,6 @@ window.__jhCloseup = (key, sc = 6) => {
   const cw = 50, ch = 64, n = 4, c = canvas(cw * n, ch), g = c.getContext('2d');
   g.fillStyle = '#2e3a4a'; g.fillRect(0, 0, c.width, c.height);
   for (let i = 0; i < n; i++) drawHuman(g, C, 'idle', i, i * cw + cw / 2, ch - 6, 1, { t: i * 0.4, near: i === 3, hero: !NPC_CHARS[key], scale: spec.scale || 1 });
-  const big = canvas(c.width * sc, c.height * sc), bg = big.getContext('2d'); bg.imageSmoothingEnabled = false; bg.drawImage(c, 0, 0, big.width, big.height);
-  return big.toDataURL();
-};
-// every kind of passer-by beside 奕叡 and 奕碩: standing, and two steps of the walk
-import { makePasser, PASSER_KINDS as PK } from './chars.js';
-window.__jhPasserSheet = (sc = 4) => {
-  const kinds = Object.keys(PK), named = ['f_bai_npc', 'f_zhanggui', 'f_dashen', 'f_wudadan'], cw = 34, c = canvas(cw * (2 + named.length + kinds.length * 3) + 20, 76), g = c.getContext('2d');
-  g.fillStyle = '#3a4250'; g.fillRect(0, 0, c.width, c.height);
-  let r0 = 0.41; const rr = () => { r0 = (r0 * 9301 + 0.4929) % 1; return r0; };
-  const label = (s2, x) => { g.fillStyle = '#f4e8c8'; g.font = '7px serif'; g.fillText(s2, x - 10, 74); };
-  drawHuman(g, memberC('yirui'), 'idle', 0, 20, 66, 1, { hero: true, t: 0.3 }); drawHuman(g, memberC('yishuo'), 'idle', 1, 20 + cw, 66, 1, { hero: true, t: 0.6 });
-  named.forEach((k, i) => { const x0 = 20 + cw * (2 + i); drawHuman(g, charOf(NPC_CHARS[k], k), 'idle', i % 4, x0, 66, 1, { t: 0.4 }); label(NPC_CHARS[k].name, x0); });
-  kinds.forEach((k, i) => { const sp = makePasser(k, rr), C = charOf(sp, 'sheet:' + k), x0 = 20 + cw * (2 + named.length + i * 3);
-    drawHuman(g, C, 'idle', 0, x0, 66, 1, { t: 0.4 }); drawHuman(g, C, 'idle', 0, x0 + cw, 66, 1, { t: 0.4, walk: 0.25 }); drawHuman(g, C, 'idle', 0, x0 + cw * 2, 66, -1, { t: 0.4, walk: 0.75 });
-    label(k, x0); });
   const big = canvas(c.width * sc, c.height * sc), bg = big.getContext('2d'); bg.imageSmoothingEnabled = false; bg.drawImage(c, 0, 0, big.width, big.height);
   return big.toDataURL();
 };

@@ -3,6 +3,9 @@
 // fills the stash and travels by the 江湖圖. Exits non-zero on a failure or any console error.
 //   node tools/smoke.mjs [god]
 import { launch } from './lib.mjs';
+import { stamped } from './stamp.mjs';
+// the release routine: module versions must match the code (node tools/stamp.mjs)
+if (!stamped('index.html') || !stamped('gallery.html')) { console.log('FAIL: module versions are stale; run node tools/stamp.mjs'); process.exit(1); }
 const god = process.argv[2] === 'god';
 const T = await launch({ w: 960, h: 540 });
 const { ev } = T;

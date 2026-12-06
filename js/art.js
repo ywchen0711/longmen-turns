@@ -6,7 +6,6 @@ import { cleanHeroSheet } from './cast.js';
 
 const FILES = {
   icons: 'sprites/icons.png', hero: 'sprites/hero.png', shoulder: 'sprites/hero_shoulder.png', wolf: 'sprites/wolf.png', hound: 'sprites/hound.png',
-  npcBearded: 'sprites/npc-bearded.png', npcHat: 'sprites/npc-hat-man.png', npcOld: 'sprites/npc-oldman.png', npcWoman: 'sprites/npc-woman.png',
   skyClouds: 'env/sky-clouds.png', skyMoon: 'env/sky-moon.png', crags: 'env/crags.png', clouds: 'env/clouds.png', graves: 'env/graves.png',
   houses: 'env/houses.png', props: 'env/props.png', tree: 'env/tree.png', cem: 'env/cem-objects.png',
   mdBg: 'env/md-bg.png', mdFar: 'env/md-montain-far.png', mdMtn: 'env/md-mountains.png', mdTrees: 'env/md-trees.png', mdFg: 'env/md-foreground-trees.png',
@@ -50,46 +49,11 @@ export function recolour(im, stops, gain = 1.25, sub = null, warm = null) {
 }
 export function cached(key, make) { if (!cache.has(key)) cache.set(key, make()); return cache.get(key); }
 // exact colour swaps (for the town folk's clothes)
-export function remapExact(im, map) {
-  const c = canvas(im.width, im.height), x = c.getContext('2d'); x.drawImage(im, 0, 0);
-  const d = x.getImageData(0, 0, c.width, c.height), p = d.data, M = new Map(Object.entries(map).map(([a, b]) => [parseInt(a, 16), hex(b)]));
-  for (let i = 0; i < p.length; i += 4) { if (!p[i + 3]) continue; const v = M.get((p[i] << 16) | (p[i + 1] << 8) | p[i + 2]); if (v) { p[i] = v[0]; p[i + 1] = v[1]; p[i + 2] = v[2]; } }
-  x.putImageData(d, 0, 0);
-  return c;
-}
 // a tint over everything (night, dusk): multiply-ish towards a colour, keeping alpha
 export function tint(im, col, k) {
   const c = canvas(im.width, im.height), x = c.getContext('2d'); x.drawImage(im, 0, 0);
   x.globalCompositeOperation = 'source-atop'; x.globalAlpha = k; x.fillStyle = col; x.fillRect(0, 0, c.width, c.height);
   return c;
-}
-
-// ---- the town folk: four sheets from gothicvania-town, their clothes recoloured to robes
-export const NPC_SHEETS = {
-  bearded: { img: 'npcBearded', w: 40, h: 47, idle: 5, walk: 6, wy: 47 },
-  hat: { img: 'npcHat', w: 39, h: 52, idle: 4, walk: 6, wy: 52 },
-  old: { img: 'npcOld', w: 34, h: 42, idle: 8, walk: 12, wy: 42 },
-  woman: { img: 'npcWoman', w: 37, h: 46, idle: 7, walk: 6, wy: 46 },
-};
-export const NPC_LOOKS = {
-  // the innkeeper's apron stays white; sleeves and trousers to indigo
-  keeper: ['bearded', { '421e2f': '#26304e', '572834': '#2e2a3a', '582935': '#2e2a3a' }],
-  butcher: ['bearded', { '421e2f': '#4a2e1e', '572834': '#3a3030', '582935': '#3a3030' }],
-  fisher: ['bearded', { '421e2f': '#2c4a5a', '572834': '#3a4450', '582935': '#3a4450', 'ffd9b9': '#d8cfb4', 'd1b59f': '#aea486' }],
-  youth: ['hat', { '421e2f': '#1c1c26', '983e1d': '#3a5a8a', '7d2214': '#263c62', '572834': '#2e3040' }],
-  youthG: ['hat', { '421e2f': '#1c1c26', '983e1d': '#4a7a4a', '7d2214': '#2e5432', '572834': '#3a3428' }],
-  youthB: ['hat', { '421e2f': '#2a1c14', '983e1d': '#8a6034', '7d2214': '#5e3e1e', '572834': '#3a2e26' }],
-  elder: ['old', { '810936': '#5a6478', '5a1236': '#3a4052' }],
-  elderB: ['old', { '810936': '#7a5a3a', '5a1236': '#4e3824' }],
-  elderR: ['old', { '810936': '#8a2a2a', '5a1236': '#5a1818' }],
-  lady: ['woman', { '810936': '#2e8a72', '5a1236': '#1c5a4a' }],
-  ladyB: ['woman', { '810936': '#3a5a9a', '5a1236': '#24386a' }],
-  ladyP: ['woman', { '810936': '#c0587a', '5a1236': '#7e3050' }],
-  ladyR: ['woman', { '810936': '#a01e2a', '5a1236': '#6a1018' }],
-  ladyW: ['woman', { '810936': '#8a96aa', '5a1236': '#5a6478' }],
-};
-export function npcSheet(look) {
-  return cached('npc:' + look, () => { const [s, map] = NPC_LOOKS[look]; return remapExact(IMG[NPC_SHEETS[s].img], map); });
 }
 
 // ---- the houses: the walls of the three gothicvania-town houses, recoloured, under a Chinese roof drawn in code

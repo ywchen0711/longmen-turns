@@ -208,26 +208,39 @@ const BODIES = {
   f_liu_folk: { h: 30, sw: 4, stance: 'hilt' }, f_kuchan_folk: { h: 30, sw: 6, belly: 2, stance: 'pray' }, f_leng_folk: { h: 32, sw: 6, stance: 'behind' },
 };
 for (const k in BODIES) NPC_CHARS[k].build = BODIES[k];
-// the grown-ups among them stand on the party's own figure too (render.js drawCivil), keeping their colours, stance,
-// belly and stoop; the children (h < 22) keep the small drawFolk body
-const civOf = (sp) => {
-  const b = sp.build, P = sp.pal, robe = P.cloak[1], col = (sp.acc.find((a) => a[0] === 'collar') || [0, { c: [sh(robe, 0.45), sh(robe, -0.45)] }])[1].c;
+// every one of them stands on the party's own figure (render.js drawCivil), keeping colours, stance and salute, with the
+// build of the closest of the 50 candidates (candidates.js): geo (torso rows, shin rows, breadth), belly, stoop; common
+// folk wear no cape, workers roll up their sleeves
+const NGEO = {
+  f_changfeng: { geo: { t: 2, l: 2, w: 1 } }, f_zhanggui: { geo: { t: 0, l: -2, w: 3 }, belly: 7, nocape: 1 },          // 胖掌櫃
+  f_xiaohu: { geo: { t: -7, l: -6, w: -3 }, nocape: 1 }, f_alian: { geo: { t: -8, l: -7, w: -3 }, nocape: 1 },          // 頑童, 小丫頭
+  f_abo: { geo: { t: 0, l: 0, w: 4 }, stoop: 1, nocape: 1, bare: 1 }, f_dashen: { geo: { t: -2, l: -4, w: 3 }, belly: 4, nocape: 1 },   // 鐵匠, 胖大嬸
+  f_xiaofan: { nocape: 1, bare: 1 }, f_shouhou: { geo: { t: 1, l: 2, w: -3 }, nocape: 1, bare: 1 },                      // 村夫, 瘦高
+  f_qian: { geo: { t: 1, l: -1, w: 5 }, belly: 8 }, f_wen: { geo: { t: 1, l: 1, w: -2 }, nocape: 1 },                   // 富商, 書生
+  f_jia: { geo: { t: 0, l: -1, w: 1 }, belly: 2, nocape: 1 }, f_hu: { stoop: 1, geo: { w: -1 }, nocape: 1 },               // 胡商, 算命先生
+  f_xiaolian: { geo: { t: -8, l: -7, w: -3 }, nocape: 1 }, f_yuweng: { geo: { t: -1, l: -1 }, stoop: 2, nocape: 1 },     // 小丫頭, 駝背老翁
+  f_wendui: { geo: { t: 3, l: 4, w: -2 }, nocape: 1 }, f_wudadan: { geo: { t: 2, l: 2, w: 5 }, nocape: 1, bare: 1 },      // 瘦高賬房, 搬運力士
+  f_niubao: { geo: { t: -3, l: -5, w: 3 }, belly: 5, nocape: 1, bare: 1 }, f_mojide: { geo: { t: -2, l: -2 }, stoop: 2, nocape: 1 },   // 矮胖廚子, 駝背老翁
+  f_aman: { geo: { t: -3, l: -2, w: -2 }, nocape: 1, bare: 1 }, f_liaokong: { geo: { t: -7, l: -7, w: -3 }, nocape: 1, kasaya: '#a8281e' },   // 少女, 小沙彌
+  f_jingci: { geo: { w: -1 }, nocape: 1 }, f_chu: { geo: { t: 3, l: 5, w: -1 } }, f_huo: { geo: { t: 3, l: 3, w: 3 } },   // 尼姑, 長腿遊俠, 將軍
+  f_tie_npc: { geo: { t: 1, l: 1, w: 1 } }, f_bai_npc: { geo: { w: 1 }, belly: 2, nocape: 1 }, f_liu_folk: { geo: { t: 1, l: 3, w: -2 } },   // 官, 說書人, 俠女
+  f_kuchan_folk: { geo: { t: 2, l: 2, w: 3 }, belly: 2 }, f_leng_folk: { geo: { t: 3, l: 3 } },
+};
+const civOf = (sp, k) => {
+  const b = sp.build, P = sp.pal, robe = P.cloak[1], col = (sp.acc.find((a) => a[0] === 'collar') || [0, { c: [sh(robe, 0.45), sh(robe, -0.45)] }])[1].c, X = NGEO[k] || {};
   const under = P.cloth[1], g = robe, c = sh(robe, -0.25), out = mixc('#140c10', g, 0.12), sash = col[1] || P.leather[0], trim = col[0];
   sp.pal = { ...P, cloak: [sh(c, 0.3), c, sh(c, -0.12)], metal: [sh(c, 0.5), sh(c, 0.22), c, sh(c, -0.3)], leather: [sash, sash], cloth: [out, g, sh(g, 0.3)] };
   sp.acc = sp.acc.map((a) => (a[0] === 'collar' ? ['collar', { c: [trim, null] }] : a));
   if (!sp.acc.some((a) => a[0] === 'collar')) sp.acc.push(['collar', { c: [trim, null] }]);
+  const ap = sp.acc.find((a) => a[0] === 'apron'); if (ap) sp.acc = sp.acc.filter((a) => a !== ap);   // aprons drawn to the figure's own height
   sp.civil = { gown: [sh(g, 0.42), sh(g, 0.2), g, sh(g, -0.28)], out, trim, sash, coat: c, short: !!b.short, legs: [sh(under, 0.2), under, sh(under, -0.35)], wraps: sh(under, 0.5),
-    stance: b.stance, salute: b.salute, belly: b.belly || 0, stoop: b.stoop || 0, seed: b.seed || 0, h: 30, sw: b.sw };
+    stance: b.stance, salute: b.salute, belly: X.belly || 0, stoop: X.stoop || 0, seed: b.seed || 0, h: 30, sw: b.sw, geo: X.geo, nocape: !!X.nocape, bare: !!X.bare, kasaya: X.kasaya, apron: ap ? ap[1].c[0] : null };
 };
-for (const k in BODIES) if (BODIES[k].h >= 24) civOf(NPC_CHARS[k]);
+for (const k in BODIES) civOf(NPC_CHARS[k], k);
 
-// ---- 路人: passers-by on the party's own figure (the ansimuz CC0 hero sheet, render.js drawCivil): the sheet's body and
-// head in the person's colours, the armour turned into a gown (torso and skirt), the cape into an outer coat, with hats,
-// hair and what each kind carries drawn on in code. Children keep the small drawFolk body. makePasser picks the colours
-// from a seeded stream.
-const PC = { gown: ['#c85a7a', '#3a8a7a', '#6a3a8a', '#b8862a', '#34407a', '#9a2a3a', '#4a7a3a', '#d87a5a'], short: ['#6a4428', '#34407a', '#4a5a3a', '#5a4a3a', '#7a3a2a'], scholar: ['#e8e4d8', '#7a9ab8', '#3a5a4a', '#a8b8c8'], elder: ['#6a5a4a', '#5a5a64', '#4a3a2a', '#3a4a5a'], umbrella: ['#c84a3a', '#3a6aa0', '#d8a838', '#4a8a5a'] };
-const pickOf = (r, a) => a[Math.floor(r() * a.length)];
-// gown: torso and skirt; coat: the cape and shoulder (an outer robe / 披風); sash; trim: collar, cuffs and hem
+// ---- the townsfolk look: the party's own figure (the ansimuz CC0 hero sheet, render.js drawCivil): the sheet's body and
+// head in the person's colours, the armour turned into a gown (torso and skirt), the cape into an outer coat or taken off,
+// with hats, hair and what each carries drawn on in code. The 50 looks are in candidates.js.
 export function civ(o) {
   const g = o.gown, c = o.coat || sh(o.gown, -0.25), out = mixc('#140c10', g, 0.12), sash = o.sash || sh(g, -0.5), trim = o.trim || sh(g, 0.55);
   return { name: '路人', noseFix: true, pose: 'down', unarmed: true, blade: o.blade,
@@ -240,14 +253,4 @@ export function civ(o) {
 }
 function mixc(a, b, k) { const A = parseInt(a.slice(1), 16), B = parseInt(b.slice(1), 16); return '#' + [16, 8, 0].map((s) => Math.round(((A >> s) & 255) * (1 - k) + ((B >> s) & 255) * k).toString(16).padStart(2, '0')).join(''); }
 export { HAIR, SKINS, HEAD, FANB, sh };
-export const PASSER_KINDS = {
-  porter: (r) => civ({ gown: pickOf(r, PC.short), coat: '#8a7a5a', short: true, legs: ['#c8b090', '#9a8468', '#5a4a3a'], head: HEAD.straw(HAIR.black), acc: [['stubble', { c: '#2a2018' }]], skin: SKINS.tan, walk: 'carrypole', stance: 'carrypole' }),
-  lady: (r) => { const g = pickOf(r, PC.gown); return civ({ gown: g, coat: sh(g, -0.3), trim: '#fff4e8', sash: sh(g, -0.45), head: HEAD.lady(HAIR.black, pickOf(r, ['#ffd060', '#e8f0ff']), r() < 0.5 ? ['#ff80b0', '#ffffff'] : null), skin: SKINS.fair, ...(r() < 0.5 ? { walk: 'umbrella', stance: 'umbrella', umbrella: pickOf(r, PC.umbrella) } : { stance: 'clasp' }) }); },
-  scholar: (r) => { const g = pickOf(r, PC.scholar); return civ({ gown: g, coat: sh(g, -0.22), trim: '#2a2a34', sash: '#2a2a34', head: HEAD.scholar(HAIR.black, ['#3a3a4a', '#1a1a24', '#0a0a10']), blade: { ...FANB('#f0e8d0'), len: 8 }, skin: SKINS.fair, walk: 'fan', stance: 'fan' }); },
-  elder: (r) => civ({ hair: HAIR.grey, gown: pickOf(r, PC.elder), coat: '#8a7a6a', head: HEAD.knot(HAIR.grey), acc: [['longbeard', { c: ['#e8e8ec', '#a8a8b0'] }]], walk: 'cane', stance: 'cane', stoop: 1 }),
-  villager: (r) => civ({ gown: pickOf(r, PC.short), coat: pickOf(r, ['#a89878', '#6a7a8a', '#8a6a4a']), short: true, legs: ['#5a6a8a', '#3a4a6a', '#24304a'], head: HEAD.wrap(HAIR.black, pickOf(r, [['#c84a3a', '#8a2a1a'], ['#3a6a8a', '#24485a'], ['#e8d8b0', '#a89878']])), acc: [['basket', { c: ['#c8a868', '#8a6a3a', '#6ac040'] }]], skin: SKINS.warm }),
-  traveller: (r) => civ({ gown: pickOf(r, ['#6a6a5a', '#4a5a6a', '#7a5a3a']), coat: '#5a4a3a', head: HEAD.straw(HAIR.brown), skin: SKINS.warm, bundle: pickOf(r, ['#3a6aa0', '#a03a3a', '#4a8a5a']) }),
-  monk: () => civ({ gown: '#d8902a', coat: '#a8281e', trim: '#ffd060', sash: '#a8281e', head: HEAD.monk(), acc: [['beads', { c: ['#3a1a10', '#6a3a1a', '#e0c060'] }]], skin: ['#ecc4a0', '#b8846a', '#7e5444'], stance: 'pray' }),
-  child: (r) => folk('路人', { robe: pickOf(r, ['#3a8ad8', '#e85a8a', '#4aa04a', '#e8a030']), under: '#fff0e0', head: r() < 0.5 ? HEAD.child(HAIR.black, '#e02a2a') : [['cap', { c: HAIR.black }], ['topknot', { c: [HAIR.black[0], HAIR.black[1]] }]], skin: SKINS.fair, build: { h: 17 + Math.floor(r() * 2), sw: 3, short: true, walk: 'walkarm', stance: 'fidget', seed: Math.floor(r() * 9) } }),
-};
-export function makePasser(kind, r) { return PASSER_KINDS[kind](r); }
+

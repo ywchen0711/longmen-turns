@@ -632,8 +632,8 @@ function fixNose(c, src, boxes, col) {
   }
 }
 // render options: smallEyes draws every hero-sheet face with a smaller eye (the dark pixel beside the eye and the back end
-// of the brow become skin), for the user to compare before it goes into the game
-export const OPT = { smallEyes: false };
+// of the brow become skin) — the user's choice, on everywhere
+export const OPT = { smallEyes: true };
 function smallEyes(dst, src) {
   const W = src.width, H = src.height, sg = (() => { const c = canvas(W, H), x = c.getContext('2d'); x.drawImage(src, 0, 0); return x.getImageData(0, 0, W, H).data; })();
   const x = dst.getContext('2d'), d = x.getImageData(0, 0, W, H), p = d.data;

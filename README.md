@@ -132,15 +132,15 @@ SectsOfLongmen's heroes; their builds and robes are this game's.
 
 ## Passers-by
 
-Every town has 路人 walking the street, stopping and looking about, and a pair chatting: porters with a 扁擔 and two baskets
-under a straw 斗笠, ladies with oil-paper umbrellas, scholars with fans, elders on canes, villagers with back baskets,
-travellers with bundles, monks at 千佛寺 and children. Grown-up passers-by and the grown-up named townsfolk stand on the
-party's own figure: the ansimuz CC0 hero sheet's idle frames in their colours, re-dressed in code (`js/render.js`
-`drawCivil`). The armour becomes a shaded gown with skirt, sash and hem trim, the cape becomes an outer coat (cut to a
-jacket for 短打), and hats, hair, sleeves, hands and props are drawn on, with a walk loop for the street. Each named
-townsperson keeps his colours, stance, belly and stoop. Children keep the small parametric body (`drawFolk`). Kinds are in
-`js/chars.js` `PASSER_KINDS`. Passers-by are drawn behind the named folk so they never cover a talk prompt. All sprites
-draw at whole pixels.
+Every town has 路人 walking the street, stopping and looking about, and a pair chatting. They are the 50 candidates the
+user chose (`js/candidates.js`), placed where they fit (`TOWN_PASSERS` in `js/game.js`): farmers, a woodcutter, a cowherd
+and children in 龍門村; merchants, a 胡商, a storyteller, a drunk and a beggar on 聽雨樓's street; fishermen by 寒江閣;
+monks and a nun at 千佛寺; officials, guards and the general at 武林盟府. All of them, and every named townsperson, stand
+on the party's own figure: the ansimuz CC0 hero sheet's idle frames in their colours, resized by whole rows and columns
+and re-dressed in code (`js/render.js` `drawCivil`). Common folk wear plain cloth without a cape; only the rich, officials,
+the general and the 俠客 keep coats. Each named townsperson keeps his colours, stance and salute, with the build of the
+closest candidate (`NGEO` in `js/chars.js`). Passers-by are drawn behind the named folk so they never cover a talk
+prompt. All sprites draw at whole pixels.
 
 ## Candidate gallery
 
@@ -148,12 +148,20 @@ draw at whole pixels.
 height ruler. Each is the party's figure with its own proportions (`geo`: torso rows, shin rows and breadth columns
 added or taken away by whole rows and columns; the head keeps its size). Click cards to pick, then 「複製選擇」 copies the
 numbers. Picks are kept in `localStorage`. Common folk wear no cape: the cape and back plate are erased from the sheet
-and the back arm and jacket drawn in code. 「眼睛：原本 / 縮小」 switches every face to a smaller eye, a render option
-(`OPT.smallEyes` in `js/cast.js`) not yet on in the game. `node tools/gallery.mjs` writes `shots/candidates50.png`
+and the back arm and jacket drawn in code. 「眼睛：原本 / 縮小」 compares the eyes; the smaller one (`OPT.smallEyes` in
+`js/cast.js`) is on in the game. `node tools/gallery.mjs` writes `shots/candidates50.png`
 and `shots/eyes_compare.png`.
 
 奕碩, the younger brother, stands 36 pixels to 奕叡's 43: whole rows are taken from the torso and shins of every
 frame of his sheet (`shrink` in `js/cast.js`, `shrinkChar` in `js/render.js`).
+
+## Releasing
+
+Run `node tools/stamp.mjs` before every commit that touches code: it versions each module by content hash in an import
+map in `index.html` and `gallery.html`, so a deploy never mixes fresh pages with cached modules (Pages caches files for
+10 minutes). The smoke test refuses to run on a stale stamp, and `live.mjs` checks the published stamp. If code still
+fails to load, the page shows a reload message instead of going blank. `node tools/stalecache.mjs <old-rev> .` replays
+a deploy against a browser holding the old version in its cache.
 
 ## Saves, layouts
 
