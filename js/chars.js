@@ -228,16 +228,18 @@ for (const k in BODIES) if (BODIES[k].h >= 24) civOf(NPC_CHARS[k]);
 const PC = { gown: ['#c85a7a', '#3a8a7a', '#6a3a8a', '#b8862a', '#34407a', '#9a2a3a', '#4a7a3a', '#d87a5a'], short: ['#6a4428', '#34407a', '#4a5a3a', '#5a4a3a', '#7a3a2a'], scholar: ['#e8e4d8', '#7a9ab8', '#3a5a4a', '#a8b8c8'], elder: ['#6a5a4a', '#5a5a64', '#4a3a2a', '#3a4a5a'], umbrella: ['#c84a3a', '#3a6aa0', '#d8a838', '#4a8a5a'] };
 const pickOf = (r, a) => a[Math.floor(r() * a.length)];
 // gown: torso and skirt; coat: the cape and shoulder (an outer robe / 披風); sash; trim: collar, cuffs and hem
-function civ(o) {
+export function civ(o) {
   const g = o.gown, c = o.coat || sh(o.gown, -0.25), out = mixc('#140c10', g, 0.12), sash = o.sash || sh(g, -0.5), trim = o.trim || sh(g, 0.55);
   return { name: '路人', noseFix: true, pose: 'down', unarmed: true, blade: o.blade,
-    pal: { hair: o.hair || HAIR.black, skin: o.skin || SKINS.warm, cloak: [sh(c, 0.3), c, sh(c, -0.12)], metal: [sh(c, 0.5), sh(c, 0.22), c, sh(c, -0.3)],
+    pal: { hair: o.hair || HAIR.black, skin: o.skin || SKINS.warm, cloak: [sh(c, 0.3), c, sh(c, -0.12)], metal: o.metal || [sh(c, 0.5), sh(c, 0.22), c, sh(c, -0.3)],
       leather: [sash, sash], cloth: [out, g, sh(g, 0.3)], eye: o.eye || '#2a1a14' },
     acc: [...o.head, ['collar', { c: [trim, null] }], ...(o.acc || [])],
     civil: { gown: [sh(g, 0.42), sh(g, 0.2), g, sh(g, -0.28)], out, trim, sash, coat: c, short: !!o.short, legs: o.legs || [sh(g, 0.25), g, sh(g, -0.3)], wraps: o.wraps || '#e8dcc0',
-      stance: o.stance || 'down', walk: o.walk || 'swing', stoop: o.stoop || 0, umbrella: o.umbrella, bundle: o.bundle, h: 30, sw: 6 } };
+      stance: o.stance || 'down', walk: o.walk || 'swing', stoop: o.stoop || 0, umbrella: o.umbrella, bundle: o.bundle, h: 30, sw: 6,
+      geo: o.geo, belly: o.belly || 0, armour: !!o.armour, ruqun: !!o.ruqun, skirt: o.skirt ? [sh(o.skirt, 0.42), sh(o.skirt, 0.2), o.skirt, sh(o.skirt, -0.28)] : null, kasaya: o.kasaya, badge: o.badge, gourd: o.gourd, apron: o.apron, shoe: o.shoe, goods: o.goods } };
 }
 function mixc(a, b, k) { const A = parseInt(a.slice(1), 16), B = parseInt(b.slice(1), 16); return '#' + [16, 8, 0].map((s) => Math.round(((A >> s) & 255) * (1 - k) + ((B >> s) & 255) * k).toString(16).padStart(2, '0')).join(''); }
+export { HAIR, SKINS, HEAD, FANB, sh };
 export const PASSER_KINDS = {
   porter: (r) => civ({ gown: pickOf(r, PC.short), coat: '#8a7a5a', short: true, legs: ['#c8b090', '#9a8468', '#5a4a3a'], head: HEAD.straw(HAIR.black), acc: [['stubble', { c: '#2a2018' }]], skin: SKINS.tan, walk: 'carrypole', stance: 'carrypole' }),
   lady: (r) => { const g = pickOf(r, PC.gown); return civ({ gown: g, coat: sh(g, -0.3), trim: '#fff4e8', sash: sh(g, -0.45), head: HEAD.lady(HAIR.black, pickOf(r, ['#ffd060', '#e8f0ff']), r() < 0.5 ? ['#ff80b0', '#ffffff'] : null), skin: SKINS.fair, ...(r() < 0.5 ? { walk: 'umbrella', stance: 'umbrella', umbrella: pickOf(r, PC.umbrella) } : { stance: 'clasp' }) }); },

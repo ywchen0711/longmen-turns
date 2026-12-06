@@ -215,7 +215,7 @@ function drawBow(g, fx, fy, drawn) {
 // the body below it is drawn in whole pixels from the palette. Facing right; mirrored by the caller.
 // build: { h: feet to chin, sw: half the shoulders, belly, stoop (head and shoulders forward), short (短打), stance, salute }
 const OUT = '#140c10';
-export function folkTop(spec) { return spec.civil ? 50 + (spec.acc.some((a) => a[0] === 'strawhat' || a[0] === 'taoguan' || a[0] === 'crown') ? 3 : 0) - (spec.civil.stoop >= 2 ? 2 : 0) : spec.build ? spec.build.h + 14 : 52; }
+export function folkTop(spec) { return spec.civil ? civHeight(spec) + 7 + (spec.acc.some((a) => a[0] === 'strawhat' || a[0] === 'taoguan' || a[0] === 'crown') ? 3 : 0) - (spec.civil.stoop >= 2 ? 2 : 0) : spec.build ? spec.build.h + 14 : 52; }
 function limb(g, x0, y0, x1, y1, w, col, edge) { // a sleeve: a thick pixel line with an outline
   const n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0)));
   for (let i = 0; i <= n; i++) { const x = lerp(x0, x1, i / n), y = lerp(y0, y1, i / n); R(g, x - w / 2 - 1, y - w / 2 - 1, w + 2, w + 2, edge); }
@@ -313,118 +313,153 @@ function drawFolk(g, C, f, t, o) {
 // armoured torso repainted as a gown and, for 短打, the cape taken off; then a skirt, sash, sleeve, hand, prop and head
 // drawn on in code. C.civil (chars.js civ) holds the ramps. Facing right, mirrored by the caller.
 const CAPE = new Set([0xed053e, 0x810936, 0x800735]), TORSO_LIT = new Set([0x573b60, 0x966495]), METAL = new Set([0xffcc61, 0xbc6c17, 0x983e1d, 0x8d470f]);
-let SHD = null;
+// proportions (V.geo): t / l rows added to (or taken from) the torso and the shins, w columns to the body's breadth. The
+// sheet is resampled by whole rows and columns only (rows and columns repeated or dropped, never scaled), so outlines
+// and shading stay one pixel; the head keeps its size.
+const SEG_Y = [[16, 28, 't'], [30, 41, 'l']], SEG_X = [11, 22];
+function geoOf(V) { const g = V.geo || {}; return { t: g.t || 0, l: g.l || 0, w: g.w || 0 }; }
+function segMap(a, b, n, i) { return n <= 1 ? a : a + Math.round(i * (b - 1 - a) / (n - 1)); }
+function mapY(G, y) { // old row -> new row
+  let off = 0;
+  for (const [a, b, k] of SEG_Y) { const n = b - a + G[k]; if (y < a) return y + off; if (y < b) return a + off + Math.round((y - a) * (n - 1) / (b - 1 - a)); off += n - (b - a); }
+  return y + off;
+}
+function mapX(G, x) { const [a, b] = SEG_X, n = b - a + G.w; return x < a ? x : x < b ? a + Math.round((x - a) * (n - 1) / (b - 1 - a)) : x + G.w; }
+function stretch(src, G) { // 4 frames 30x43 -> 4 frames (30+w) x (43+t+l)
+  const FW = 30 + G.w, FH = 43 + G.t + G.l, rowsOf = [], colsOf = [];
+  for (let y = 0, k = 0; y < 43;) { const sg = SEG_Y.find(([a]) => a === y); if (sg) { const [a, b, kk] = sg, n = b - a + G[kk]; for (let i = 0; i < n; i++) rowsOf.push(segMap(a, b, n, i)); y = b; } else rowsOf.push(y++); }
+  for (let x = 0; x < 30;) { if (x === SEG_X[0]) { const [a, b] = SEG_X, n = b - a + G.w; for (let i = 0; i < n; i++) colsOf.push(segMap(a, b, n, i)); x = b; } else colsOf.push(x++); }
+  const mid = canvas(FW * 4, 43), mg = mid.getContext('2d'), out = canvas(FW * 4, FH), og = out.getContext('2d');
+  for (let f = 0; f < 4; f++) colsOf.forEach((sx, j) => mg.drawImage(src, f * 30 + sx, 0, 1, 43, f * FW + j, 0, 1, 43));
+  rowsOf.forEach((sy, i) => og.drawImage(mid, 0, sy, FW * 4, 1, 0, i, FW * 4, 1));
+  return out;
+}
+let SHD0 = null;
 function civBody(C) {
   if (C._civ) return C._civ;
-  const V = C.civil, src = C.body, W = src.width, H = src.height, c = canvas(W, H), x = c.getContext('2d'); x.drawImage(src, 0, 0);
-  if (!SHD) { const t = canvas(W, H), tg = t.getContext('2d'); tg.drawImage(IMG.shoulder, 0, 0); SHD = tg.getImageData(0, 0, W, H).data; }
+  const V = C.civil, Gm = geoOf(V), FW = 30 + Gm.w, FH = 43 + Gm.t + Gm.l, X = (x) => mapX(Gm, x), Y = (y) => mapY(Gm, y);
+  if (!SHD0) { const t = canvas(120, 43); t.getContext('2d').drawImage(IMG.shoulder, 0, 0); SHD0 = t; }
+  const c = stretch(C.body, Gm), x = c.getContext('2d'), W = c.width, H = c.height, SH = stretch(SHD0, Gm).getContext('2d').getImageData(0, 0, W, H).data;
+  const head = Gm.w ? stretch(C.head, { t: Gm.t, l: Gm.l, w: 0 }) : C.head;   // the head keeps its width (shifted at draw time)
   const d = x.getImageData(0, 0, W, H), p = d.data;
-  const oc = (X, Y) => { if (X < 0 || Y < 0 || X >= W || Y >= H) return -1; const i = (Y * W + X) * 4; return SHD[i + 3] ? (SHD[i] << 16) | (SHD[i + 1] << 8) | SHD[i + 2] : -1; };
+  const oc = (X0, Y0) => { if (X0 < 0 || Y0 < 0 || X0 >= W || Y0 >= H) return -1; const i = (Y0 * W + X0) * 4; return SH[i + 3] ? (SH[i] << 16) | (SH[i + 1] << 8) | SH[i + 2] : -1; };
   const hx = (h) => { const n = parseInt(h.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
   const set = (i, col) => { const [r, g, b] = hx(col); p[i] = r; p[i + 1] = g; p[i + 2] = b; p[i + 3] = 255; };
-  const G4 = V.gown, L3 = V.legs, removed = new Uint8Array(W * H);
-  // 短打: the cape cut to a jacket's length at the hip (and nothing of it between the legs)
-  if (V.short) for (let Y = 0; Y < H; Y++) for (let X = 0; X < W; X++) { const lx = X % 30, o = oc(X, Y); if (CAPE.has(o) && Y >= 30) { removed[Y * W + X] = 1; p[(Y * W + X) * 4 + 3] = 0; } }
-  const gone = (X, Y) => { const lx = X % 30; if (X < 0 || Y < 0 || X >= W || Y >= H) return true; const i = Y * W + X; return removed[i] || !p[i * 4 + 3] || Math.abs((X % 30) - lx) > 0; };
-  for (let Y = 12; Y < H; Y++) for (let X = 0; X < W; X++) {
-    const lx = X % 30, i = (Y * W + X) * 4, o = oc(X, Y); if (!p[i + 3] || o < 0) continue;
-    if (lx < 9 && !(V.short && Y >= 30)) continue;
-    const edge = gone(X - 1, Y) || gone(X + 1, Y) || gone(X, Y - 1) || gone(X, Y + 1) || CAPE.has(oc(X - 1, Y)) && !V.short;
-    const leg = Y >= 30;
-    if (removed[Y * W + X - 1] || removed[Y * W + X + 1] || (Y > 0 && removed[(Y - 1) * W + X])) { set(i, V.out); continue; }   // a new edge where the cape was
+  const G4 = V.gown, L3 = V.legs, removed = new Uint8Array(W * H), hip = Y(30), top = Y(12);
+  if (V.short) for (let Y0 = hip; Y0 < H; Y0++) for (let X0 = 0; X0 < W; X0++) if (CAPE.has(oc(X0, Y0))) { removed[Y0 * W + X0] = 1; p[(Y0 * W + X0) * 4 + 3] = 0; }
+  const gone = (X0, Y0) => { if (X0 < 0 || Y0 < 0 || X0 >= W || Y0 >= H) return true; const i = Y0 * W + X0; return removed[i] || !p[i * 4 + 3]; };
+  if (!V.armour) for (let Y0 = top; Y0 < H; Y0++) for (let X0 = 0; X0 < W; X0++) {
+    const lx = X0 % FW, i = (Y0 * W + X0) * 4, o = oc(X0, Y0); if (!p[i + 3] || o < 0) continue;
+    if (lx < 9 && !(V.short && Y0 >= hip)) continue;
+    const leg = Y0 >= hip, edge = gone(X0 - 1, Y0) || gone(X0 + 1, Y0) || gone(X0, Y0 - 1) || gone(X0, Y0 + 1) || (CAPE.has(oc(X0 - 1, Y0)) && !V.short);
+    if (removed[Y0 * W + X0 - 1] || removed[Y0 * W + X0 + 1] || (Y0 > 0 && removed[(Y0 - 1) * W + X0])) { set(i, V.out); continue; }
     if (o === 0x130a1b && !edge) {
       if (leg) set(i, V.short ? L3[1] : G4[2]);
-      else { let k = 0; while (k < 4 && !gone(X - k - 1, Y) && !CAPE.has(oc(X - k - 1, Y))) k++; set(i, k <= 1 ? G4[3] : k >= 9 ? G4[1] : G4[2]); }
+      else { let k = 0; while (k < 4 && !gone(X0 - k - 1, Y0) && !CAPE.has(oc(X0 - k - 1, Y0))) k++; set(i, k <= 1 ? G4[3] : k >= 9 ? G4[1] : G4[2]); }
     } else if (TORSO_LIT.has(o)) set(i, leg ? (V.short ? L3[0] : G4[1]) : G4[0]);
     else if (METAL.has(o) && leg) set(i, V.short ? V.wraps : G4[2]);
-    else if (METAL.has(o) && lx >= 14 && Y >= 19) set(i, o === 0xffcc61 ? G4[0] : G4[2]);   // the belt's studs
+    else if (METAL.has(o) && lx >= 14 && Y0 >= Y(19)) set(i, o === 0xffcc61 ? G4[0] : G4[2]);
   }
   x.putImageData(d, 0, 0);
-  return (C._civ = c);
+  return (C._civ = { body: c, head, FW, FH });
 }
+// the height of a civil figure from feet to the top of the head (for name tags)
+export function civHeight(spec) { const G0 = geoOf(spec.civil); return 43 + G0.t + G0.l; }
 function drawCivil(g, C, f, t, o) {
-  const V = C.civil, walking = o.walk != null, ph = (o.walk || 0) * Math.PI * 2, sw = walking ? Math.round(Math.sin(ph) * 3) : 0;
-  const bob = walking ? -Math.round(Math.abs(Math.cos(ph))) : 0, bx = AX - 12, by = AY - 43 + bob, sk = C.pal.skin, OUTc = V.out, G4 = V.gown;
-  const body = civBody(C), [ex, ey] = IDLE_EYE[f];
+  const V = C.civil, Gm = geoOf(V), { body, head, FW, FH } = civBody(C), X0 = (x) => mapX(Gm, x), Y0 = (y) => mapY(Gm, y);
+  const walking = o.walk != null, ph = (o.walk || 0) * Math.PI * 2, sw = walking ? Math.round(Math.sin(ph) * 3) : 0;
+  const bob = walking ? -Math.round(Math.abs(Math.cos(ph))) : 0, bx = AX - 12, by = AY - FH + bob, sk = C.pal.skin, OUTc = V.out, G4 = V.gown;
+  const X = (x) => bx + X0(x), Y = (y) => by + Y0(y), [ex, ey] = IDLE_EYE[f], hdx = Math.round(Gm.w / 2);
+  const hip = Y0(30), waist = V.ruqun ? 19 : 26;
   // the body frame; walking, the legs are drawn in code below the hip
-  const cut = walking ? 30 : 43;
-  g.drawImage(body, f * 30, 0, 30, cut, bx, by, 30, cut);
-  if (walking && !V.short) g.drawImage(body, f * 30, 30, 9, 13, bx, by + 30, 9, 13);   // the coat's tail behind
-  // a bundle on the back
-  if (V.bundle) { const qx = bx + 1, qy = by + 12; R(g, qx - 1, qy - 1, 9, 10, OUTc); R(g, qx, qy, 7, 8, V.bundle); R(g, qx, qy, 7, 2, shade(V.bundle, 0.3)); R(g, qx + 1, qy + 6, 6, 2, shade(V.bundle, -0.3)); R(g, qx + 3, qy - 2, 2, 2, V.bundle); px(g, qx + 6, qy + 3, '#f0e8d0'); }
-  const shoe = (x0, y0) => { R(g, x0 - 1, y0 - 1, 6, 3, OUTc); R(g, x0, y0, 4, 1, '#3a2a24'); px(g, x0, y0, '#5a4a40'); };
-  if (V.short) {
+  const cut = walking ? hip : FH;
+  g.drawImage(body, f * FW, 0, FW, cut, bx, by, FW, cut);
+  if (walking && !V.short) g.drawImage(body, f * FW, hip, 9, FH - hip, bx, by + hip, 9, FH - hip);   // the coat's tail behind
+  if (V.bundle) { const qx = bx + 1, qy = Y(12); R(g, qx - 1, qy - 1, 9, 10, OUTc); R(g, qx, qy, 7, 8, V.bundle); R(g, qx, qy, 7, 2, shade(V.bundle, 0.3)); R(g, qx + 1, qy + 6, 6, 2, shade(V.bundle, -0.3)); R(g, qx + 3, qy - 2, 2, 2, V.bundle); px(g, qx + 6, qy + 3, '#f0e8d0'); }
+  const shoe = (x0, y0) => { R(g, x0 - 1, y0 - 1, 6, 3, OUTc); R(g, x0, y0, 4, 1, V.shoe || '#3a2a24'); px(g, x0, y0, shade(V.shoe || '#3a2a24', 0.25)); };
+  const feetY = by + FH - 1;
+  if (V.short || V.armour) {
     if (walking) for (const [hx0, fx0, back] of [[13, 12 - sw, 1], [17, 18 + sw, 0]]) {
-      const L3 = V.legs, a = bx + hx0, b = bx + fx0, top = by + 29, bot = by + 41;
+      const L3 = V.legs, a = X(hx0), b = X(fx0), top = Y(29), bot = feetY;
       limb(g, a, top, b, bot - 1, 3, back ? L3[2] : L3[1], OUTc);
       for (let y = bot - 5; y < bot - 1; y += 2) R(g, Math.round(lerp(a, b, (y - top) / (bot - top))) - 1, y, 3, 1, V.wraps);
       shoe(b - 1, bot);
     }
   } else {
-    // the gown's skirt from the sash to the shoes, flaring a little, swinging with the step
-    const y0 = 27, y1 = 41;
-    if (walking) { shoe(bx + 10 - sw, by + 42); shoe(bx + 18 + sw, by + 42); } else { shoe(bx + 10, by + 42); shoe(bx + 18, by + 42); }
-    for (let y = y0; y <= y1; y++) {
-      const k = (y - y0) / (y1 - y0), s2 = Math.round(sw * Math.max(0, y - 33) / 8 * 0.6);
-      const xl = bx + 9 - Math.floor(k * 2.4) + s2, xr = bx + 21 + Math.floor(k * 3.2) + s2, Y = by + y;
-      R(g, xl, Y, xr - xl + 1, 1, OUTc);
-      if (y === y1) continue;
-      R(g, xl + 1, Y, xr - xl - 1, 1, G4[2]);
-      R(g, xl + 1, Y, 2, 1, G4[3]); px(g, xr - 1, Y, G4[1]); if (y > y0 + 2) px(g, xr - 2, Y, G4[0]);
-      const f1 = xl + 5 + Math.round(k * 1), f2 = xl + 9 + Math.round(k * 2.5);
-      if (y > y0 + 3) { px(g, f1, Y, G4[3]); px(g, f1 + 1, Y, G4[1]); }
-      if (y > y0 + 6) { px(g, f2, Y, G4[3]); px(g, f2 + 1, Y, G4[1]); }
-      if (y >= y1 - 2) R(g, xl + 1, Y, xr - xl - 1, 1, y === y1 - 1 ? shade(V.trim, -0.25) : V.trim);
+    // the skirt from the sash to the shoes, flaring a little, swinging with the step (襦裙: from a high waist)
+    const y0 = Y(waist + 1), y1 = feetY - 1, K = V.skirt || G4;
+    if (walking) { shoe(X(10) - sw, feetY); shoe(X(18) + sw, feetY); } else { shoe(X(10), feetY); shoe(X(18), feetY); }
+    for (let Yy = y0; Yy <= y1; Yy++) {
+      const k = (Yy - y0) / Math.max(1, y1 - y0), s2 = Math.round(sw * Math.max(0, Yy - (y1 - 8)) / 8 * 0.6);
+      const xl = X(9) - Math.floor(k * 2.4) + s2, xr = X(21) + Math.floor(k * 3.2) + s2 + (V.belly >= 4 ? 1 : 0);
+      R(g, xl, Yy, xr - xl + 1, 1, OUTc);
+      if (Yy === y1) continue;
+      R(g, xl + 1, Yy, xr - xl - 1, 1, K[2]);
+      R(g, xl + 1, Yy, 2, 1, K[3]); px(g, xr - 1, Yy, K[1]); if (Yy > y0 + 2) px(g, xr - 2, Yy, K[0]);
+      const f1 = xl + 5 + Math.round(k * 1), f2 = xl + 9 + Math.round(k * 2.5) + Math.round(Gm.w * 0.5);
+      if (Yy > y0 + 3) { px(g, f1, Yy, K[3]); px(g, f1 + 1, Yy, K[1]); }
+      if (Yy > y0 + 6) { px(g, f2, Yy, K[3]); px(g, f2 + 1, Yy, K[1]); }
+      if (Yy >= y1 - 2) R(g, xl + 1, Yy, xr - xl - 1, 1, Yy === y1 - 1 ? shade(V.trim, -0.25) : V.trim);
     }
   }
+  // 袈裟: a patched mantle over one shoulder; 官服: a square badge on the chest
+  if (V.kasaya) { const c0 = V.kasaya; for (let i = 0; i <= 14; i++) { const x1 = X(11) + Math.round(i * (X0(21) - X0(11)) / 14), y1 = Y(13) + Math.round(i * (Y0(27) - Y0(13)) / 14); R(g, x1 - 2, y1, 5, 1, i % 5 === 0 ? shade(c0, 0.35) : c0); px(g, x1 - 2, y1, shade(c0, -0.35)); px(g, x1 + 3, y1, V.trim); } }
+  if (V.badge) { const qx = X(14), qy = Y(16); R(g, qx - 1, qy - 1, 8, 8, OUTc); R(g, qx, qy, 6, 6, V.badge); R(g, qx + 1, qy + 1, 4, 4, shade(V.badge, -0.2)); px(g, qx + 2, qy + 2, '#ffffff'); px(g, qx + 3, qy + 3, V.trim); }
   // a belly under the gown
   const bel = V.belly || 0;
-  if (bel >= 2) for (let y = 16; y <= 29; y++) { const d = (y - 23) / 7, e = Math.round(bel * 0.75 * Math.sqrt(Math.max(0, 1 - d * d))); if (e < 1) continue; const Y = by + y, x0 = bx + 19;
-    R(g, x0, Y, 3 + e, 1, OUTc); R(g, x0, Y, 2 + e, 1, G4[2]); if (y < 24) px(g, x0 + e, Y, G4[0]); else px(g, x0 + e, Y, G4[1]); if (y > 25) R(g, x0, Y, 2, 1, G4[3]); }
+  if (bel >= 2) { const c0 = Y0(23), r0 = Math.round((Y0(29) - Y0(16)) / 2);
+    for (let yy = c0 - r0; yy <= c0 + r0 + 1; yy++) { const d = (yy - c0) / (r0 + 1), e = Math.round(bel * 0.75 * Math.sqrt(Math.max(0, 1 - d * d))); if (e < 1) continue; const Yy = by + yy, x0 = X(19);
+      R(g, x0, Yy, 3 + e, 1, OUTc); R(g, x0, Yy, 2 + e, 1, G4[2]); if (yy < c0 + 1) px(g, x0 + e, Yy, G4[0]); else px(g, x0 + e, Yy, G4[1]); if (yy > c0 + 2) R(g, x0, Yy, 2, 1, G4[3]); } }
+  if (V.apron) { const ax = X(14), ay = Y(waist + 1), ah = feetY - 5 - ay; R(g, ax, ay, X(21) - ax + Math.round(bel * 0.7), ah, V.apron); R(g, ax, ay, X(21) - ax + Math.round(bel * 0.7), 1, shade(V.apron, -0.25)); R(g, ax, ay + ah - 1, X(21) - ax + Math.round(bel * 0.7), 1, shade(V.apron, -0.2)); }
   // the sash and its knot
-  R(g, bx + 21, by + 26, Math.round(bel * 0.7), 2, V.sash);
-  R(g, bx + 10, by + 26, 12, 2, V.sash); R(g, bx + 10, by + 26, 12, 1, shade(V.sash, 0.25)); R(g, bx + 9, by + 25, 1, 3, OUTc); px(g, bx + 22, by + 26, OUTc); px(g, bx + 22, by + 27, OUTc);
-  R(g, bx + 18, by + 27, 3, 2, V.sash); px(g, bx + 18, by + 29, V.sash); px(g, bx + 20, by + 29, V.sash); px(g, bx + 18, by + 30, shade(V.sash, -0.3)); px(g, bx + 20, by + 31, shade(V.sash, -0.3));
-  drawAcc(g, C, 'body', bx + ex, by + ey, t, false);
+  const sy = Y(waist), bw = Math.round(bel * 0.7);
+  R(g, X(10), sy, X(22) - X(10) + bw, 2, V.sash); R(g, X(10), sy, X(22) - X(10) + bw, 1, shade(V.sash, 0.25)); R(g, X(9), sy - 1, 1, 3, OUTc); px(g, X(22) + bw, sy, OUTc); px(g, X(22) + bw, sy + 1, OUTc);
+  const kx = X(18); R(g, kx, sy + 1, 3, 2, V.sash); px(g, kx, sy + 3, V.sash); px(g, kx + 2, sy + 3, V.sash); px(g, kx, sy + 4, shade(V.sash, -0.3)); px(g, kx + 2, sy + 5, shade(V.sash, -0.3));
+  if (V.gourd) { const gx = X(12), gy = sy + 2; R(g, gx - 1, gy - 1, 5, 4, OUTc); R(g, gx - 2, gy + 2, 7, 6, OUTc); R(g, gx, gy, 3, 3, V.gourd); R(g, gx - 1, gy + 3, 5, 4, V.gourd); px(g, gx, gy + 3, '#ffffff'); R(g, gx, gy - 2, 3, 1, '#c02020'); }
+  drawAcc(g, C, 'body', bx + ex + hdx, by + ey, t, false);
   // the arm for the stance (shoulder at 21,15), a sleeve of the coat with a cuff and a bare hand
-  const S0 = [bx + 20, by + 14], st = walking ? V.walk : V.salute && o.near ? 'salute' : V.stance, B = C.blade, bw = Math.round(bel * 0.7);
+  const S0 = [X(20), Y(14)], st = walking ? V.walk : V.salute && o.near ? 'salute' : V.stance, B = C.blade;
   const sleeve = (hx, hy) => { const mx = (S0[0] + hx) / 2 + 1, my = Math.max(S0[1] + 3, (S0[1] + hy) / 2 + 1); limb(g, S0[0], S0[1], mx, my, 3, V.coat, OUTc); limb(g, mx, my, hx, hy - 1, 3, V.coat, OUTc); R(g, hx - 1, hy - 2, 3, 1, V.trim); px(g, S0[0] - 1, S0[1] - 1, shade(V.coat, 0.3)); };
   const hand = (hx, hy) => { R(g, hx - 1, hy - 1, 3, 3, OUTc); R(g, hx - 1, hy - 1, 2, 2, sk[1]); px(g, hx - 1, hy - 1, sk[0]); };
+  const HW = Y(25), HC = Y(18);   // hand at the waist / at the chest
   switch (st) {
-    case 'fan': { const h = [bx + 25, by + 21], a = -0.75 + Math.sin(t * 3) * 0.25; sleeve(h[0], h[1]); if (B) drawBlade(g, h[0], h[1] - 1, a, B, 1, -1, null, { open: 1, a: t }); hand(h[0], h[1]); break; }
-    case 'cane': { const h = [bx + 26 + Math.max(0, sw), by + 24]; sleeve(h[0], h[1]); for (let y = h[1] - 2; y <= by + 42 - bob; y++) { px(g, h[0] + 1, y, '#6a4a24'); px(g, h[0] + 2, y, '#3a2a14'); } R(g, h[0] - 1, h[1] - 3, 4, 2, '#8a6234'); hand(h[0], h[1]); break; }
-    case 'umbrella': { const h = [bx + 24, by + 17]; sleeve(h[0], h[1]); const ux = h[0] - 1, uy = by - 6, col = V.umbrella || '#c84a3a';
+    case 'fan': { const h = [X(25), Y(21)], a = -0.75 + Math.sin(t * 3) * 0.25; sleeve(h[0], h[1]); if (B) drawBlade(g, h[0], h[1] - 1, a, B, 1, -1, null, { open: 1, a: t }); hand(h[0], h[1]); break; }
+    case 'cane': { const h = [X(26) + Math.max(0, sw), Y(24)]; sleeve(h[0], h[1]); for (let y = h[1] - 2; y <= feetY - bob; y++) { px(g, h[0] + 1, y, '#6a4a24'); px(g, h[0] + 2, y, '#3a2a14'); } R(g, h[0] - 1, h[1] - 3, 4, 2, '#8a6234'); hand(h[0], h[1]); break; }
+    case 'umbrella': { const h = [X(24), Y(17)]; sleeve(h[0], h[1]); const ux = h[0] - 1, uy = by - 6, col = V.umbrella || '#c84a3a';
       for (let y = uy; y < h[1]; y++) px(g, h[0], y, '#5a3a1a');
       for (let i = -12; i <= 12; i++) { const hg = Math.round(7 * Math.sqrt(Math.max(0, 1 - (i / 12.5) ** 2))); R(g, ux + i, uy - hg - 1, 1, hg + 3, OUTc); }
       for (let i = -11; i <= 11; i++) { const hg = Math.round(7 * Math.sqrt(Math.max(0, 1 - (i / 12.5) ** 2))); R(g, ux + i, uy - hg, 1, hg + 1, i % 4 === 0 ? shade(col, -0.35) : i < -3 ? shade(col, 0.25) : i > 5 ? shade(col, -0.18) : col); px(g, ux + i, uy + 1, i % 2 ? shade(col, -0.35) : OUTc); }
       R(g, ux - 1, uy - 9, 3, 2, '#3a2a1a'); hand(h[0], h[1]); break; }
-    case 'carrypole': { const py = by + 9, k = walking ? Math.round(Math.sin(ph * 2)) : 0, h = [bx + 23, py + 2];
-      for (let i = -20; i <= 20; i++) { R(g, bx + 15 + i, py + Math.round(Math.abs(i) * 0.05) - 1, 1, 3, OUTc); }
-      for (let i = -20; i <= 20; i++) { R(g, bx + 15 + i, py + Math.round(Math.abs(i) * 0.05), 1, 1, '#9a7038'); }
-      for (const ex2 of [bx - 4, bx + 34]) { for (let i = 1; i < 11; i++) px(g, ex2, py + i, '#d8c088');
-        const qy = py + 11 + k; R(g, ex2 - 6, qy - 1, 13, 10, OUTc); R(g, ex2 - 5, qy, 11, 8, '#b08a48'); for (let r2 = 2; r2 < 8; r2 += 2) R(g, ex2 - 5, qy + r2, 11, 1, '#8a6a34'); R(g, ex2 - 5, qy, 11, 1, '#e0c078');
-        for (let j = 0; j < 4; j++) { R(g, ex2 - 4 + j * 3, qy - 2, 2, 2, ['#5aa040', '#e84a3a', '#e8c040', '#8ad050'][j]); px(g, ex2 - 4 + j * 3, qy - 2, '#ffffff'); } }
+    case 'carrypole': { const py = Y(9), k = walking ? Math.round(Math.sin(ph * 2)) : 0, h = [X(23), py + 2], cxp = X(15), hang = Math.min(11, Math.max(6, feetY - py - 20));
+      for (let i = -20; i <= 20; i++) R(g, cxp + i, py + Math.round(Math.abs(i) * 0.05) - 1, 1, 3, OUTc);
+      for (let i = -20; i <= 20; i++) R(g, cxp + i, py + Math.round(Math.abs(i) * 0.05), 1, 1, '#9a7038');
+      for (const ex2 of [cxp - 19, cxp + 19]) { for (let i = 1; i < hang; i++) px(g, ex2, py + i, '#d8c088');
+        const qy = py + hang + k; R(g, ex2 - 6, qy - 1, 13, 10, OUTc); R(g, ex2 - 5, qy, 11, 8, '#b08a48'); for (let r2 = 2; r2 < 8; r2 += 2) R(g, ex2 - 5, qy + r2, 11, 1, '#8a6a34'); R(g, ex2 - 5, qy, 11, 1, '#e0c078');
+        for (let j = 0; j < 4; j++) { R(g, ex2 - 4 + j * 3, qy - 2, 2, 2, (V.goods || ['#5aa040', '#e84a3a', '#e8c040', '#8ad050'])[j]); px(g, ex2 - 4 + j * 3, qy - 2, '#ffffff'); } }
       sleeve(h[0], h[1]); hand(h[0], h[1]); break; }
-    case 'pray': { const h = [bx + 23, by + 18]; sleeve(h[0], h[1]); R(g, h[0] + 1, h[1] - 4, 3, 6, OUTc); R(g, h[0] + 2, h[1] - 3, 1, 4, sk[1]); px(g, h[0] + 2, h[1] - 3, sk[0]); break; }
-    case 'clasp': { const h = [bx + 23 + bw, by + 24]; sleeve(h[0], h[1]); hand(h[0], h[1]); hand(h[0] + 1, h[1] + 1); break; }
-    case 'salute': { const h = [bx + 25 + bw, by + 18]; sleeve(h[0], h[1]); hand(h[0] + 1, h[1] - 1); hand(h[0] + 1, h[1] + 1); break; }
-    case 'hilt': { const h = [bx + 24 + bw, by + 25]; sleeve(h[0], h[1]); if (B && !C.unarmed) { drawBlade(g, h[0] + 1, h[1] + 1, Math.PI - 0.4, { ...B, len: Math.min(B.len, 24), w: 2, curve: 0, tassel: null, glow: null }, 1, -1, '#2a1a12', { a: t, noHilt: true }); drawBlade(g, h[0] + 1, h[1] + 1, Math.PI - 0.4, { ...B, len: 0 }, 1, -1, null, { a: t }); } hand(h[0], h[1]); break; }
-    case 'abacus': { const h = [bx + 25 + bw, by + 25]; sleeve(h[0], h[1]); hand(h[0], h[1]); hand(bx + 19 + bw, by + 26); break; }
-    case 'hammer': { const p2 = (t * 1.2) % 1, up = p2 < 0.7 ? p2 / 0.7 : 1 - (p2 - 0.7) / 0.3, a = lerp(0.2, -2.2, up), h = [bx + 23, by + 19]; sleeve(h[0], h[1]); if (B) drawBlade(g, h[0], h[1], a, B, 1, -1, null, { a: t }); hand(h[0], h[1]);
+    case 'pray': { const h = [X(23), HC]; sleeve(h[0], h[1]); R(g, h[0] + 1, h[1] - 4, 3, 6, OUTc); R(g, h[0] + 2, h[1] - 3, 1, 4, sk[1]); px(g, h[0] + 2, h[1] - 3, sk[0]); break; }
+    case 'clasp': { const h = [X(23) + bw, Y(24)]; sleeve(h[0], h[1]); hand(h[0], h[1]); hand(h[0] + 1, h[1] + 1); break; }
+    case 'salute': { const h = [X(25) + bw, HC]; sleeve(h[0], h[1]); hand(h[0] + 1, h[1] - 1); hand(h[0] + 1, h[1] + 1); break; }
+    case 'hilt': { const h = [X(24) + bw, HW]; sleeve(h[0], h[1]); if (B && !C.unarmed) { drawBlade(g, h[0] + 1, h[1] + 1, Math.PI - 0.4, { ...B, len: Math.min(B.len, 24), w: 2, curve: 0, tassel: null, glow: null }, 1, -1, '#2a1a12', { a: t, noHilt: true }); drawBlade(g, h[0] + 1, h[1] + 1, Math.PI - 0.4, { ...B, len: 0 }, 1, -1, null, { a: t }); } hand(h[0], h[1]); break; }
+    case 'abacus': { const h = [X(25) + bw, HW]; sleeve(h[0], h[1]); const ax = X(18) + bw, ay = HW - 4; R(g, ax, ay, 10, 7, OUTc); R(g, ax + 1, ay + 1, 8, 5, '#5a3a1a'); for (let r = 0; r < 2; r++) for (let k = 0; k < 4; k++) px(g, ax + 2 + k * 2 + ((k === Math.floor(t * 3) % 4 && r === 0) ? 1 : 0), ay + 2 + r * 2, '#e8d8b0'); hand(h[0], h[1]); hand(ax, ay + 5); break; }
+    case 'hammer': { const p2 = (t * 1.2) % 1, up = p2 < 0.7 ? p2 / 0.7 : 1 - (p2 - 0.7) / 0.3, a = lerp(0.2, -2.2, up), h = [X(23), Y(19)]; sleeve(h[0], h[1]); if (B) drawBlade(g, h[0], h[1], a, B, 1, -1, null, { a: t }); hand(h[0], h[1]);
       if (p2 > 0.97 || p2 < 0.03) { px(g, h[0] + 12, h[1] + 4, '#ffe080'); px(g, h[0] + 13, h[1] + 2, '#ffffff'); } break; }
-    case 'wipe': { const h = [bx + 25 + bw + Math.round(Math.sin(t * 4) * 2), by + 23]; sleeve(h[0], h[1]); R(g, h[0] - 2, h[1] + 1, 5, 3, '#f4f0e4'); R(g, h[0] - 2, h[1] + 3, 5, 1, '#c8c0b0'); hand(h[0], h[1]); break; }
-    case 'hold': { const h = [bx + 25, by + 22]; sleeve(h[0], h[1]); if (B) drawBlade(g, h[0], h[1], -Math.PI / 2 + 0.12, B, 1, -1, null, { a: t }); hand(h[0], h[1]); break; }
-    case 'pole': { const h = [bx + 25, by + 21]; for (let i = 0; i <= 60; i++) { const x2 = lerp(bx + 13, bx + 40, i / 60), y2 = lerp(by + 42, by - 14, i / 60); px(g, x2, y2, i > 50 ? '#c8b070' : '#8a7a3a'); } sleeve(h[0], h[1]); hand(h[0], h[1]); break; }
-    case 'fold': { sleeve(bx + 24, by + 20); limb(g, bx + 24, by + 20, bx + 14, by + 19, 3, V.coat, OUTc); R(g, bx + 13, by + 18, 3, 3, OUTc); R(g, bx + 13, by + 18, 2, 2, sk[1]); R(g, bx + 22, by + 19, 3, 1, V.trim); break; }
-    case 'behind': { const mx = S0[0] - 1, my = S0[1] + 6; limb(g, S0[0], S0[1], mx, my, 3, V.coat, OUTc); limb(g, mx, my, bx + 15, by + 24, 3, V.coat, OUTc); px(g, S0[0] - 1, S0[1] - 1, shade(V.coat, 0.3)); break; }
-    case 'fidget': { const h = [bx + 24 + Math.round(Math.sin(t * 5 + V.seed) * 2), by + 25]; sleeve(h[0], h[1]); if (B && !C.unarmed) drawBlade(g, h[0], h[1] + 1, 0.9, B, 1, -1, null, { a: t }); hand(h[0], h[1]); break; }
-    case 'swing': default: { const h = [bx + 23 - Math.round(sw * 0.9), by + 25]; sleeve(h[0], h[1]); hand(h[0], h[1]); break; }
+    case 'wipe': { const h = [X(25) + bw + Math.round(Math.sin(t * 4) * 2), Y(23)]; sleeve(h[0], h[1]); R(g, h[0] - 2, h[1] + 1, 5, 3, '#f4f0e4'); R(g, h[0] - 2, h[1] + 3, 5, 1, '#c8c0b0'); hand(h[0], h[1]); break; }
+    case 'hold': { const h = [X(25), Y(22)]; sleeve(h[0], h[1]); if (B) drawBlade(g, h[0], h[1], -Math.PI / 2 + 0.12, B, 1, -1, null, { a: t }); hand(h[0], h[1]); break; }
+    case 'shoulder': { const h = [X(24), Y(17)]; sleeve(h[0], h[1]); if (B) drawBlade(g, h[0], h[1], -Math.PI + 0.55, B, 1, -1, null, { a: t }); hand(h[0], h[1]); break; }
+    case 'scroll': { const h = [X(25), Y(21)]; sleeve(h[0], h[1]); R(g, h[0] - 1, h[1] - 6, 4, 12, OUTc); R(g, h[0], h[1] - 5, 2, 10, '#f0e4c4'); px(g, h[0], h[1] - 5, '#ffffff'); R(g, h[0] - 1, h[1] - 6, 4, 1, '#8a2a1a'); R(g, h[0] - 1, h[1] + 5, 4, 1, '#8a2a1a'); hand(h[0], h[1]); break; }
+    case 'basket': { const h = [X(25) + bw, Y(23)]; sleeve(h[0], h[1]); const qx = h[0] - 3, qy = h[1] + 1; R(g, qx - 1, qy - 1, 10, 7, OUTc); R(g, qx, qy, 8, 5, '#c8a868'); R(g, qx, qy + 2, 8, 1, '#8a6a3a'); for (let j = 0; j < 3; j++) R(g, qx + 1 + j * 2, qy - 2, 2, 2, ['#f0f0e0', '#e84a3a', '#f0f0e0'][j]); pline(g, qx, qy, h[0], h[1] - 2, '#8a6a3a'); hand(h[0], h[1]); break; }
+    case 'pole': { const h = [X(25), Y(21)]; for (let i = 0; i <= 60; i++) { const x2 = lerp(X(13), X(40), i / 60), y2 = lerp(feetY, by - 14, i / 60); px(g, x2, y2, i > 50 ? '#c8b070' : '#8a7a3a'); } sleeve(h[0], h[1]); hand(h[0], h[1]); break; }
+    case 'fold': { sleeve(X(24), Y(20)); limb(g, X(24), Y(20), X(14), Y(19), 3, V.coat, OUTc); R(g, X(13), Y(18), 3, 3, OUTc); R(g, X(13), Y(18), 2, 2, sk[1]); R(g, X(22), Y(19), 3, 1, V.trim); break; }
+    case 'behind': { const mx = S0[0] - 1, my = S0[1] + 6; limb(g, S0[0], S0[1], mx, my, 3, V.coat, OUTc); limb(g, mx, my, X(15), HW - 1, 3, V.coat, OUTc); px(g, S0[0] - 1, S0[1] - 1, shade(V.coat, 0.3)); break; }
+    case 'fidget': { const h = [X(24) + Math.round(Math.sin(t * 5 + (V.seed || 0)) * 2), HW]; sleeve(h[0], h[1]); if (B && !C.unarmed) drawBlade(g, h[0], h[1] + 1, 0.9, B, 1, -1, null, { a: t }); hand(h[0], h[1]); break; }
+    case 'swing': default: { const h = [X(23) - Math.round(sw * 0.9), HW]; sleeve(h[0], h[1]); if (st === 'swing' && B && B.shaft && !C.unarmed) drawBlade(g, h[0], h[1], -Math.PI / 2 + 0.12, B, 1, -1, null, { a: t }); hand(h[0], h[1]); break; }
   }
   // the head
   const st2 = V.stoop >= 2 ? 2 : V.stoop || 0;
-  drawAcc(g, C, 'back', bx + ex + st2, by + ey + st2, t, false);
-  g.drawImage(C.head, f * 30, 0, 30, 43, bx + st2, by + st2, 30, 43);
-  drawAcc(g, C, 'head', bx + ex + st2, by + ey + st2, t, false);
+  drawAcc(g, C, 'back', bx + ex + st2 + hdx, by + ey + st2, t, false);
+  g.drawImage(head, f * 30, 0, 30, 43, bx + st2 + hdx, by + st2, 30, 43);
+  drawAcc(g, C, 'head', bx + ex + st2 + hdx, by + ey + st2, t, false);
 }
 export function drawHuman(g, C, anim, frame, x, y, face, o = {}) {
   OG.clearRect(0, 0, OFF.width, OFF.height);

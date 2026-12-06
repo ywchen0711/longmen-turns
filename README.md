@@ -142,6 +142,13 @@ townsperson keeps his colours, stance, belly and stoop. Children keep the small 
 `js/chars.js` `PASSER_KINDS`. Passers-by are drawn behind the named folk so they never cover a talk prompt. All sprites
 draw at whole pixels.
 
+## Candidate gallery
+
+`gallery.html` shows 50 candidate townsfolk (`js/candidates.js`), animated standing or walking, beside 奕叡 and 奕碩 with a
+height ruler. Each is the party's figure with its own proportions (`geo`: torso rows, shin rows and breadth columns
+added or taken away by whole rows and columns; the head keeps its size). Click cards to pick, then 「複製選擇」 copies the
+numbers. Picks are kept in `localStorage`. `node tools/gallery.mjs` writes `shots/candidates50.png`.
+
 ## Saves, layouts
 
 Saves go to `localStorage` under `longmen-turns-v1` (entering a place, resting at an inn). Layouts are checked at 1280×720
