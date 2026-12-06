@@ -3,16 +3,17 @@
 // here with any number of stops), the houses are the gothicvania-town houses' walls under a Chinese roof drawn in code.
 import { canvas, hex, rgb, clamp, rnd, rng, R, px, shade, mix } from './util.js';
 import { cleanHeroSheet } from './cast.js';
+import { FOLK_LOOKS } from './folk_looks.js';
 
 const FILES = {
   icons: 'sprites/icons.png', hero: 'sprites/hero.png', shoulder: 'sprites/hero_shoulder.png', wolf: 'sprites/wolf.png', hound: 'sprites/hound.png',
-  folkFisher: 'sprites/folk/fisher.png', folkMonk: 'sprites/folk/monk.png', folkWoman: 'sprites/folk/woman.png', folkMerchant: 'sprites/folk/merchant.png',   // js/folk.js
   skyClouds: 'env/sky-clouds.png', skyMoon: 'env/sky-moon.png', crags: 'env/crags.png', clouds: 'env/clouds.png', graves: 'env/graves.png',
   houses: 'env/houses.png', props: 'env/props.png', tree: 'env/tree.png', cem: 'env/cem-objects.png',
   mdBg: 'env/md-bg.png', mdFar: 'env/md-montain-far.png', mdMtn: 'env/md-mountains.png', mdTrees: 'env/md-trees.png', mdFg: 'env/md-foreground-trees.png',
   foBack: 'env/fo-back-trees.png', foMid: 'env/fo-middle-trees.png', foFront: 'env/fo-front-trees.png', foLights: 'env/fo-lights.png',
   rpBack: 'env/rp-back.png', rpMid: 'env/rp-middle.png', rpNear: 'env/rp-near.png',
 };
+for (const k in FOLK_LOOKS) FILES['folk_' + k] = 'sprites/folk/' + k + '.png';   // the townsfolk sheets (folk.js)
 export const IMG = {};
 export const ART = {};
 

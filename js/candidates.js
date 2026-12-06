@@ -84,9 +84,14 @@ const NOCAPE = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 13, 14, 15, 16, 17, 18, 19, 20, 2
 const BARE = [2, 6, 8, 10, 14, 15, 16, 22, 23, 24, 28, 29, 33, 39, 48], SANDAL = [2, 6, 9, 14, 15, 16, 22, 23, 48];
 L.forEach(([, , sp], i) => { const n = i + 1, V = sp.civil; if (NOCAPE.includes(n)) V.nocape = true; if (BARE.includes(n)) V.bare = true; if (SANDAL.includes(n)) { V.sandal = true; V.shoe = '#c8a868'; } });
 L[47][2].civil.rags = '#8a7a5a';
-// four looks drawn from hand-drawn sheets instead (folk.js: ansimuz's Gothicvania Town NPCs re-dressed, CC0): 富商 → 商人,
-// 胖大嬸 → 村婦, 漁夫 → 漁翁, 魁梧武僧 → 和尚; they keep their number, role and gait label
-for (const [n, key] of [[12, 'merchant'], [13, 'woman'], [23, 'fisher'], [40, 'monk']]) L[n - 1][2].sprite = key;
+// every one is drawn from a hand-drawn sheet (folk.js: ansimuz's Gothicvania Town NPCs re-dressed, CC0; the looks in
+// tools/folk_npcs.py); the code-drawn spec above stays as the fallback and for the gallery's numbers and gait labels
+const LOOK = [null, 'boy2', 'cowherd', 'girl', 'pageboy', 'novice2', 'rogue', 'teapicker', 'apprentice', 'herbboy', 'cook',
+  'shopkeep', 'merchant', 'villager', 'bunseller', 'farmer', 'porter', 'waiter', 'umbrella', 'scholar', 'seer',
+  'herbalist', 'woodcutter', 'fisher', 'hunter', 'clerk', 'taoist', 'xia', 'smith', 'escort', 'yayi',
+  'guard', 'general', 'strongman', 'oldman', 'oldwoman', 'elderm', 'oldscholar', 'flowerwoman', 'bandit', 'monk',
+  'dancer', 'noble', 'official', 'advisor', 'nun', 'hushang', 'storyteller', 'beggar', 'drunk', 'xianv'];
+L.forEach(([, , sp], i) => { sp.sprite = LOOK[i + 1]; });
 // each one's walk (render.js drawCivil with OPT.walkVariety): [speed px/s, stride, bob px, 's' a bob each step | 'h' every
 // other step, style]. Styles: bob, sway (a waddle), stagger, nod (the head dips, the body stays), march (stiff, arms
 // still), glide (no bob). The cycle covers stride*14/3 px of ground so the feet keep pace.

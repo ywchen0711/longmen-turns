@@ -135,20 +135,19 @@ SectsOfLongmen's heroes; their builds and robes are this game's.
 Every town has 路人 walking the street, stopping and looking about, and a pair chatting. They are the 50 candidates the
 user chose (`js/candidates.js`), placed where they fit (`TOWN_PASSERS` in `js/game.js`): farmers, a woodcutter, a cowherd
 and children in 龍門村; merchants, a 胡商, a storyteller, a drunk and a beggar on 聽雨樓's street; fishermen by 寒江閣;
-monks and a nun at 千佛寺; officials, guards and the general at 武林盟府. All of them, and every named townsperson, stand
-on the party's own figure: the ansimuz CC0 hero sheet's idle frames in their colours, resized by whole rows and columns
-and re-dressed in code (`js/render.js` `drawCivil`). Common folk wear plain cloth without a cape; only the rich, officials,
-the general and the 俠客 keep coats. Each named townsperson keeps his colours, stance and salute, with the build of the
-closest candidate (`NGEO` in `js/chars.js`). Passers-by are drawn behind the named folk so they never cover a talk
-prompt. All sprites draw at whole pixels.
+monks and a nun at 千佛寺; officials, guards and the general at 武林盟府. Passers-by are drawn behind the named folk so
+they never cover a talk prompt. All sprites draw at whole pixels. (The older code-drawn figure on the party's hero sheet,
+`js/render.js` `drawCivil` with the builds in `js/candidates.js` and `NGEO` in `js/chars.js`, remains as a fallback.)
 
-Four looks are hand-drawn sheets instead: ansimuz's Gothicvania Town townsfolk (CC0), re-dressed pixel by pixel as 漁翁
-(斗笠, fish basket and rod), 和尚 (patched 袈裟 over a grey robe, prayer beads), 村婦 (bun and hairpin, 襦裙 with a sash)
-and 商人 (瓜皮帽, long robe under a 馬褂-like jacket, sash and purse), with the artist's own idle and walk frames
-(`assets/sprites/folk/`, `js/folk.js`). They stand in for candidates #23, #40, #13 and #12 and dress 大嬸 and 錢萬里;
-their walk cycle is driven by the ground covered, so the feet never slide. `python -P tools/trial_npcs.py
-<gothicvania-town PNG/sprites> [out] [--compare cur.png]` rebuilds the sheets (`--compare` also writes
-`shots/npc_trial.png` and `shots/npc_trial_walk.png`).
+All of them are drawn from hand-drawn sheets: ansimuz's Gothicvania Town townsfolk (CC0, four bodies: slim man, stout
+man, old man, woman, each with its own idle and walk frames), re-dressed pixel by pixel into 64 looks (`LOOKS` in
+`tools/folk_npcs.py`): 斗笠, 方巾, 瓜皮帽, 頭巾, 髮髻, 烏紗帽, buns, hoods; cross-collar robes, 馬褂-like jackets, 短打,
+襦裙, 袈裟; sashes, swords, baskets, firewood, bundles; children made by taking whole rows out of the torso and shins.
+`js/folk.js` draws them (the walk frame from the ground covered, so the feet never slide); each candidate's look is
+`LOOK` in `js/candidates.js`, each named townsperson's `NPC_LOOK` in `js/chars.js`, and no look walks in a town where a
+named townsperson wears it. 鐵無私, 白先生, 柳寒煙, 苦禪 and 冷笑天 keep the hero-sheet figure (they fight on it).
+`python -P tools/folk_npcs.py <gothicvania-town PNG/sprites> [--review hero.png]` rebuilds the sheets and
+`js/folk_looks.js` (`--review`: `shots/folk_all.png`, `shots/folk_walk.png`).
 
 ## Candidate gallery
 

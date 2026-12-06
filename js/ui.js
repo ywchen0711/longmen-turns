@@ -391,7 +391,7 @@ export function updGameOver(t) {
 }
 const CREDITS = [
   ['龍門雙奕・天機行', 'Longmen Twins: The Road to Tianji'], ['', ''], ['人物與故事', 'Characters and story'], ['《龍門雙奕》・武林積木：龍門江湖', '奕叡、奕碩、柳寒煙、苦禪、冷笑天、白先生……'], ['', ''],
-  ['美術', 'Art'], ['Luis Zuno (@ansimuz)', 'Gothicvania 系列與山林背景（CC0）'], ['7Soul1 (Henrique Lazarini)', 'RPG 圖示（CC0／CC-BY 3.0）'], ['造型', 'Sprites'], ['以 ansimuz 的哥德劍士為底', '換色並以程式畫上髮冠、面具、足球與兵器'], ['ansimuz《Gothicvania Town》的鎮民', '逐格改畫為漁翁、和尚、村婦、商人（CC0）'], ['', ''],
+  ['美術', 'Art'], ['Luis Zuno (@ansimuz)', 'Gothicvania 系列與山林背景（CC0）'], ['7Soul1 (Henrique Lazarini)', 'RPG 圖示（CC0／CC-BY 3.0）'], ['造型', 'Sprites'], ['以 ansimuz 的哥德劍士為底', '換色並以程式畫上髮冠、面具、足球與兵器'], ['ansimuz《Gothicvania Town》的鎮民', '逐格改畫為全部配角與路人（CC0）'], ['', ''],
   ['音樂', 'Music'], ['Kevin MacLeod (incompetech.com)', 'CC-BY 4.0'], ['Hitctrl・el-corleo・FoxSynergy・peastman・Machine', 'CC-BY 3.0'], ['migfus20・spenceryk99 (Spencer Y.K.)', 'CC-BY 4.0'], ['Jonathan Shaw (InspectorJ, www.jshaw.co.uk)', 'CC-BY 3.0'],
   ['Tsorthan Grove・TAD・Emma_MA', 'CC0'], ['字型', 'Font'], ['源雲明體 GenWanMin2 TW（ButTaiwan）', 'SIL OFL 1.1'], ['', ''], ['完整名單見 CREDITS.md', ''], ['', ''], ['雙奕出，天機變', '感謝遊玩'],
 ];

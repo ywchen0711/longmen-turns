@@ -237,8 +237,13 @@ const civOf = (sp, k) => {
     stance: b.stance, salute: b.salute, belly: X.belly || 0, stoop: X.stoop || 0, seed: b.seed || 0, h: 30, sw: b.sw, geo: X.geo, nocape: !!X.nocape, bare: !!X.bare, kasaya: X.kasaya, apron: ap ? ap[1].c[0] : null };
 };
 for (const k in BODIES) civOf(NPC_CHARS[k], k);
-// 大嬸 and 錢萬里 wear the hand-drawn sheets of the looks they were built on (folk.js: 村婦, 商人)
-NPC_CHARS.f_dashen.sprite = 'woman'; NPC_CHARS.f_qian.sprite = 'merchant';
+// the named townsfolk wear hand-drawn sheets (folk.js; looks in tools/folk_npcs.py). Not 鐵無私, 白先生, 柳寒煙, 苦禪 and
+// 冷笑天: they are the same people as the fighters on the hero sheet, so they keep that figure for continuity
+const NPC_LOOK = { f_changfeng: 'changfeng', f_zhanggui: 'shopkeep', f_xiaohu: 'boy', f_alian: 'girl', f_abo: 'smithold', f_dashen: 'villager',
+  f_xiaofan: 'peddler', f_shouhou: 'rogue', f_qian: 'merchant', f_wen: 'innkeeper', f_jia: 'trader', f_hu: 'seer', f_xiaolian: 'girl2',
+  f_yuweng: 'onearm', f_wendui: 'poet', f_wudadan: 'smith', f_niubao: 'cook', f_mojide: 'oldwoman', f_aman: 'aman', f_liaokong: 'novice',
+  f_jingci: 'abbess', f_chu: 'chu', f_huo: 'huo' };
+for (const k in NPC_LOOK) NPC_CHARS[k].sprite = NPC_LOOK[k];
 
 // ---- the townsfolk look: the party's own figure (the ansimuz CC0 hero sheet, render.js drawCivil): the sheet's body and
 // head in the person's colours, the armour turned into a gown (torso and skirt), the cape into an outer coat or taken off,

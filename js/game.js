@@ -171,15 +171,15 @@ export function updFollowers(dt) {
 }
 // ---- 路人: passers-by in towns, the 50 candidates (candidates.js) on the party's own figure (render.js drawCivil), each
 // town with the people who fit it. They walk a stretch of street, stop, look about, and one pair stands chatting. They
-// never block the way or a talk prompt (drawn behind, not solid). 大嬸 (龍門村) and 錢萬里 (聽雨樓) wear the 村婦 and 商人
-// sheets (folk.js), so those looks (#13, #12) walk elsewhere, not beside their twins.
+// never block the way or a talk prompt (drawn behind, not solid). No look walks in a town where a named townsperson
+// wears the same sheet (folk.js): #20 (胡半仙's), #12 (錢萬里's) are placed elsewhere.
 export const TOWN_PASSERS = {
-  longmen: [2, 22, 15, 24, 1, 9, 34, 38, 8, 6, 35],                   // 龍門村: farmers, woodcutter, cowherd, hunter, children
-  tingyu: [11, 46, 47, 49, 48, 10, 13, 14, 17, 21, 20, 25],      // 聽雨樓・十字街: merchants, 胡商, storyteller, drunk, beggar
-  hanjiang: [23, 16, 41, 50, 27, 19, 37, 18, 3, 7],                       // 寒江閣: fishermen and porters by the water, the 俠客
-  shoupo: [39, 24, 22, 29, 16, 33, 15],                                // 瘦猴坡 by 黑風寨: a bandit lounging, hunters, escorts
-  qianfo: [5, 40, 45, 26, 36, 34, 18, 35, 4],                             // 千佛寺: monks, the nun, a Daoist, pilgrims
-  mengfu: [43, 44, 42, 30, 31, 32, 28, 33, 36, 29, 26, 12],            // 武林盟府: officials, the noblewoman, guards, the general
+  longmen: [2, 22, 15, 24, 1, 9, 34, 38, 8, 6, 35],               // 龍門村: farmers, woodcutter, cowherd, hunter, children
+  tingyu: [11, 46, 47, 49, 48, 10, 13, 14, 17, 21, 25],           // 聽雨樓・十字街: merchants, 胡商, storyteller, drunk, beggar
+  hanjiang: [23, 16, 41, 50, 27, 19, 37, 18, 3, 7, 12, 20],       // 寒江閣: fishermen and porters by the water, the 俠客
+  shoupo: [39, 24, 22, 29, 16, 33, 15],                           // 瘦猴坡 by 黑風寨: a bandit lounging, hunters, escorts
+  qianfo: [5, 40, 45, 26, 36, 34, 18, 35, 4],                     // 千佛寺: monks, the nun, a Daoist, pilgrims
+  mengfu: [43, 44, 42, 30, 31, 32, 28, 33, 36, 29, 26],           // 武林盟府: officials, the noblewoman, guards, the general
 };
 const speedOf = (c) => (c.spec.civil.stoop ? 13 : c.h < 34 ? 30 : c.h > 50 ? 20 : 24);
 // the step cycle covers as much ground as the stride, so feet never slide: 14 px for the usual stride of 3
