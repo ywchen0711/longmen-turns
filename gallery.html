@@ -12,6 +12,7 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Noto S
 header { position: sticky; top: 0; z-index: 2; background: #161b24ee; padding: 10px 16px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; border-bottom: 1px solid var(--line); }
 h1 { font-size: 18px; margin: 0 12px 0 0; font-weight: 700; }
 button { font: inherit; font-size: 15px; padding: 7px 12px; border-radius: 6px; border: 1px solid #5a6474; background: #343e4e; color: var(--ink); cursor: pointer; }
+.sw { color: #8ac8ff; font-size: 15px; margin-right: 8px; }
 button.on { background: var(--pick); color: #1e1608; border-color: var(--pick); }
 #picked { color: var(--pick); font-size: 14px; flex-basis: 100%; min-height: 1.2em; }
 main { padding: 12px 16px 40px; display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--cw), 1fr)); gap: 10px; }
@@ -31,6 +32,7 @@ main { padding: 12px 16px 40px; display: grid; grid-template-columns: repeat(aut
 <body>
 <header>
   <h1>天機行・人物候選 50</h1>
+  <a class="sw" href="gallery_hd.html">切換：高像素版 →</a>
   <button id="walk">走路</button>
   <button id="copy">複製選擇</button>
   <button id="clear">全部清除</button>
@@ -38,6 +40,6 @@ main { padding: 12px 16px 40px; display: grid; grid-template-columns: repeat(aut
 </header>
 <p class="note">點卡片選取。紅線是奕叡的身高；細線每 5 像素。全部角色都畫在主角同一套像素圖上，只增減整列整欄，不縮放。</p>
 <main id="grid"></main>
-<script type="module" src="js/gallery.js?v=1"></script>
+<script type="module" src="js/gallery.js?v=2"></script>
 </body>
 </html>

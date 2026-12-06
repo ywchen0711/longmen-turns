@@ -236,7 +236,7 @@ export function civ(o) {
     acc: [...o.head, ['collar', { c: [trim, null] }], ...(o.acc || [])],
     civil: { gown: [sh(g, 0.42), sh(g, 0.2), g, sh(g, -0.28)], out, trim, sash, coat: c, short: !!o.short, legs: o.legs || [sh(g, 0.25), g, sh(g, -0.3)], wraps: o.wraps || '#e8dcc0',
       stance: o.stance || 'down', walk: o.walk || 'swing', stoop: o.stoop || 0, umbrella: o.umbrella, bundle: o.bundle, h: 30, sw: 6,
-      geo: o.geo, belly: o.belly || 0, armour: !!o.armour, ruqun: !!o.ruqun, skirt: o.skirt ? [sh(o.skirt, 0.42), sh(o.skirt, 0.2), o.skirt, sh(o.skirt, -0.28)] : null, kasaya: o.kasaya, badge: o.badge, gourd: o.gourd, apron: o.apron, shoe: o.shoe, goods: o.goods } };
+      geo: o.geo, belly: o.belly || 0, armour: !!o.armour, ruqun: !!o.ruqun, skirt: o.skirt ? [sh(o.skirt, 0.42), sh(o.skirt, 0.2), o.skirt, sh(o.skirt, -0.28)] : null, kasaya: o.kasaya, badge: o.badge, gourd: o.gourd, apron: o.apron, shoe: o.shoe, goods: o.goods, nocape: !!o.nocape, bare: !!o.bare, rags: o.rags, sandal: !!o.sandal } };
 }
 function mixc(a, b, k) { const A = parseInt(a.slice(1), 16), B = parseInt(b.slice(1), 16); return '#' + [16, 8, 0].map((s) => Math.round(((A >> s) & 255) * (1 - k) + ((B >> s) & 255) * k).toString(16).padStart(2, '0')).join(''); }
 export { HAIR, SKINS, HEAD, FANB, sh };

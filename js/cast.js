@@ -475,6 +475,7 @@ const ACC = {
   mole: { layer: 'head', face: true, draw(g, x, y, o) { px(g, x + 3, y + 3, o.c); } },
   tassel: { layer: 'body', draw(g, x, y, o, a) { for (let i = 0; i < 4; i++) px(g, x - 6 + Math.sin(a * 3 + i) * 0.4, y + 18 + i, o.c); } },
   scar: { layer: 'head', face: true, draw(g, x, y, o) { for (let i = 0; i < 8; i++) px(g, x - 2 + i * 0.6, y - 3 + i, o.c); } },
+  smile: { layer: 'head', face: true, draw(g, x, y, o) { R(g, x, y + 3, 2, 1, o.c); px(g, x - 1, y + 2, o.c); } },   // a cheerful mouth
   moustache: { layer: 'head', face: true, draw(g, x, y, o) { R(g, x, y + 2, 4, 1, o.c); px(g, x - 1, y + 3, o.c); px(g, x + 4, y + 3, o.c); } },
   whitelock: { layer: 'head', draw(g, x, y, o) { for (let i = 0; i < 12; i++) px(g, x - 3 - (i > 6 ? 1 : 0), y - 8 + i, o.c); } },
   halfmask: { layer: 'head', face: true, draw(g, x, y, o, a, sil) { const [L, M, D] = o.c;
@@ -508,7 +509,7 @@ export const HEROES = [
     acc: [['ponytail', { c: BLK, len: 13, ribbon: '#c8ccd4' }], ['cap', { c: BLK }], ['headband', { c: ['#2f6fd0', '#1a4a9a'], len: 9 }], ['tassel', { c: '#3ab08a' }]],
     blade: { len: 30, w: 2, curve: 4, edge: '#dfe6ee', body: '#9aa8b8', guard: '#c8a040', gw: 2, hilt: 5, grip: '#2a1a16', wrap: '#a8302a', pommel: '#c8ccd4', glow: '#5ad8ff' },
     qi: { dark: '#0a3a6a', mid: '#3ab8ff', outer: '#1a6aff', light: '#e8fbff', spark: '#ffffff', flash: '#6ad0ff' }, seal: '叡', noseFix: true }),
-  H({ id: 'yishuo', pose: 'ball', name: '奕碩', title: '旋風少俠', look: '朱紅短衫交領白衣金邊，繫哥哥的靛藍腰帶；刺蝟黑髮、紅頭帶，嘴角一顆痣；腳下一顆足球', scale: 0.86,
+  H({ id: 'yishuo', pose: 'ball', shrink: [4, 3], name: '奕碩', title: '旋風少俠', look: '朱紅短衫交領白衣金邊，繫哥哥的靛藍腰帶；刺蝟黑髮、紅頭帶，嘴角一顆痣；腳下一顆足球', scale: 0.86,
     pal: { hair: BLK, skin: SK1, cloak: ['#ff7a5a', '#d8462a', '#a8301a'], metal: ['#ffffff', '#f4f0e6', '#f2c23a', '#c89a20'], leather: ['#26335e', '#26335e'], cloth: ['#141a30', '#26335e', '#f2eee4'], eye: '#1a1420' },
     acc: [['spiky', { c: BLK }], ['headband', { c: ['#d82a2a', '#8a1a1a'], len: 8 }], ['mole', { c: '#3a2420' }], ['blush', { c: '#f0a090' }]],
     blade: { ball: true, r: 3, c: ['#f6f4ee', '#c8c4b8', '#16141a'] }, unarmedPose: true,

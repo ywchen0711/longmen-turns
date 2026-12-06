@@ -147,7 +147,13 @@ draw at whole pixels.
 `gallery.html` shows 50 candidate townsfolk (`js/candidates.js`), animated standing or walking, beside 奕叡 and 奕碩 with a
 height ruler. Each is the party's figure with its own proportions (`geo`: torso rows, shin rows and breadth columns
 added or taken away by whole rows and columns; the head keeps its size). Click cards to pick, then 「複製選擇」 copies the
-numbers. Picks are kept in `localStorage`. `node tools/gallery.mjs` writes `shots/candidates50.png`.
+numbers. Picks are kept in `localStorage`. Common folk wear no cape: the cape and back plate are erased from the sheet
+and the back arm and jacket drawn in code. `gallery_hd.html` shows 20 of them plus the brothers at about twice the pixel
+density, drawn procedurally in `js/hd.js` (nothing upscaled); the two pages link to each other.
+`node tools/gallery.mjs` writes `shots/candidates50.png` and `shots/candidates_hd.png`.
+
+奕碩, the younger brother, stands 36 pixels to 奕叡's 43: whole rows are taken from the torso and shins of every
+frame of his sheet (`shrink` in `js/cast.js`, `shrinkChar` in `js/render.js`).
 
 ## Saves, layouts
 
