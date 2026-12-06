@@ -45,7 +45,7 @@ function newGame() {
     G.demo = false; UI.mode = 'play';
     loadMap('longmen', 'start');
     AU.music('prologue');
-    runScript(prologue(), {}, () => { AU.music(MAPS.longmen.music); toast(touch.on ? '搖桿移動・跳・攻（先出手可先發制人）・靠近人時按「談」' : '←→ 移動　K 跳　J 出手（先砍中敵人可先發制人）　E/↑ 交談　Esc 選單', 6); });
+    runScript(prologue(), {}, () => { AU.music(MAPS.longmen.music); tip('walk', '←→ 移動　K 跳　J 出手（先砍中敵人可先發制人）', '左搖桿／十字鍵移動　A 跳　X 出手', '左邊搖桿移動　「跳」「攻」在右邊'); toast('◆ 往村東走（→），跟著金色箭頭', 6); });
   });
 }
 function continueGame() {
@@ -59,6 +59,18 @@ function continueGame() {
 }
 function travel(to, entry, fast, x) { fadeThen(() => { loadMap(to, entry, x ?? null); }, fast ? 0.45 : 0.25); }
 
+// ---- first-time hints, in the words of the device in hand
+import { lastDevice } from './input.js';
+function tip(id, key, pad, tch) { if (G.demo || S.flags['tip_' + id]) return; S.flags['tip_' + id] = true; toast(touch.on ? tch : lastDevice === 'pad' ? pad : key, 6); }
+function checkTips() {
+  if (G.demo || UI.mode !== 'play' || G.battle || UI.dlg) return;
+  const q = G.goal, p = G.p;
+  if (G.prompt && G.prompt.kind === 'npc') tip('talk', '走近的人頭上有提示：按 ↑ 或 E 交談', '靠近人時按 RB 交談', '靠近人時按右下的「談」');
+  if (q && q.exit && Math.abs(q.x - p.x) < VW * 0.6) tip('exit', '出口在右邊：一直往右走到盡頭就會離開（→）', '出口在右邊：一直往右走到盡頭就會離開', '出口在右邊：搖桿推向右，走到盡頭就會離開');
+  if (q && q.ladder) tip('climb', '站在梯子・繩索前按 ↑ 攀爬，↓ 往下', '站在梯子前推 ↑ 攀爬，↓ 往下', '站在梯子前把搖桿推向上攀爬');
+  if (G.prompt && G.prompt.kind === 'tower') tip('door', '按 ↑ 或 E 進去', '按 RB 進去', '按「談」進去');
+  if (S.flags.boss1 && G.mapId !== 'longmen') tip('map', 'Esc 開選單（裝備・武學・任務），M 開江湖圖', 'Start 開選單，Back 開江湖圖', '上方「☰」開選單與江湖圖');
+}
 // ---- the encounter: freeze the field, ink spreads from the spot, a sword flash splits it, the battle is there
 function snapshotField() { renderWorld(BG); SG.clearRect(0, 0, VW, VH); SG.drawImage(buf, 0, 0); }
 function battleLine() { const y = G.p ? G.p.y - (G.camY || 0) : 184; return clamp(Math.round(y), 150, 200); }
@@ -90,7 +102,7 @@ UI.onFight = (f, resume) => {
 function finishBattle() {
   const B = endBattle(); G.battle = null;
   const res = B.res, o = B.o;
-  G.p.st = 'normal'; G.p.vx = 0; G.lock = false; G.safeT = 1.6;
+  G.p.st = 'normal'; G.p.vx = 0; G.lock = false; G.safeT = 1.6; G.nudgeT = 0;
   if (res === 'lose') { for (const id of S.roster) S.party[id].hp = Math.max(0, S.party[id].hp); UI.mode = 'gameover'; goT = 0; UI.goSel = 0; AU.music('gameover', false); battleDone = null; UI.dlg = null; return; }
   if (res === 'win' || res === 'yield') { for (const id of S.roster) if (S.party[id].hp <= 0) S.party[id].hp = 1; if (o.fieldFoe) { o.fieldFoe.dead = true; G.foes = G.foes.filter((f) => f !== o.fieldFoe); } }
   if (res === 'flee' && o.fieldFoe) { o.fieldFoe.x += (o.fieldFoe.x > G.p.x ? 60 : -60); o.fieldFoe.st = 'patrol'; G.safeT = 2.4; }
@@ -152,6 +164,7 @@ function handleEvents() {
       case 'finale': showCols(finaleLines(), '風刀合璧'); toast('風刀合璧！不耗內力，威力倍增', 4); break;
       case 'battleEnd': break;
       case 'joined': AU.sfx.level(); break;
+      case 'nudge': toast('◆ ' + objective() + '　（跟著金色箭頭走）', 5); break;
       case 'say': toast(e.text); break;
       case 'rest': persist(); toast('好好睡了一覺。氣血內力全滿，已存檔。', 2.6); AU.sfx.heal(); break;
       case 'script': queueScript(e.steps); break;
@@ -208,6 +221,7 @@ function stepBattle(dt) {
   { const B0 = battle(); if (B0 && B0.auto && B0.phase === 'command' && B0.menu) choose(B0.auto(B0.menu.u)); }
   { const B1 = battle(), k = (G.battleSpeed || 1) * (B1 && B1.fast ? 2 : 1); for (let i = 0; i < k; i++) updBattle(dt); }
   updMoveCards(dt);
+  for (const t of G.toasts) t.t += dt; G.toasts = G.toasts.filter((t) => t.t < t.dur);   // toasts age in battle too
   const B = battle();
   if (B && B.phase === 'end' && (!B.result || B.resultDone || G.autoBattle)) finishBattle();
 }
@@ -240,6 +254,7 @@ function tick(dt) {
   else if (UI.mode === 'ending') { endT += dt; G.time += dt; if (endT > 6 && (hit.ok || hit.atk || hit.talk || touch.taps.length) && endDone) fadeThen(toTitle); }
   else G.time += dt;
   handleEvents();
+  checkTips();
   render(dt);
   if (!stepped || UI.mode !== 'play') endFrame();
 }
@@ -304,7 +319,7 @@ window.__jh = {
   _next() { advance(); handleEvents(); },
   talk(id) { const n = G.npcs.find((k) => k.id === id); if (!n) return false; G.p.x = n.x - 14; runScript(npcTalk(n), { npc: n }); return true; },
   tp(id, x = null, entry = 'start') { UI.mode = 'play'; G.demo = false; loadMap(id, entry, x); handleEvents(); return this.state(); },
-  newGame() { setSave(newSave()); join('yirui', 1); join('yishuo', 1); G.beaten = {}; G.demo = false; UI.mode = 'play'; loadMap('longmen', 'start'); handleEvents(); runScript(prologue()); return this.state(); },
+  newGame() { setSave(newSave()); join('yirui', 1); join('yishuo', 1); G.beaten = {}; G.demo = false; UI.mode = 'play'; loadMap('longmen', 'start'); handleEvents(); runScript(prologue(), {}, () => { tip('walk', '←→ 移動　K 跳　J 出手（先砍中敵人可先發制人）', '左搖桿／十字鍵移動　A 跳　X 出手', '左邊搖桿移動　「跳」「攻」在右邊'); toast('◆ 往村東走（→），跟著金色箭頭', 6); }); return this.state(); },
   gold(n) { S.gold += n; }, join(id) { join(id); },
   level(n) { for (const id of S.roster) { const m = S.party[id]; while (m.lv < n) { m.lv++; } } healAll(); },
   autoBattle(on = true) { G.autoBattle = on; const B = battle(); if (B) B.auto = on ? autoAction : null; },
@@ -372,3 +387,32 @@ window.__jh = {
   seed(n) { seedLoot(n); },
 };
 window.__jhLayout = () => touch.buttons.map((b) => ({ b: b.b, x: b.x, y: b.y, r: b.r }));
+// every townsman on one sheet against a height ruler (the heroes' height in red), idle facing both ways, named
+window.__jhFolkSheet = (sc = 3) => {
+  const keys = Object.keys(NPC_CHARS).sort((a, b) => (NPC_CHARS[a].build ? NPC_CHARS[a].build.h : 30) - (NPC_CHARS[b].build ? NPC_CHARS[b].build.h : 30));
+  const cols = 8, cw = 60, chh = 74, rowsN = Math.ceil(keys.length / cols), c = canvas((cw * cols + 20) * sc, rowsN * chh * sc), g = c.getContext('2d');
+  g.fillStyle = '#3a4250'; g.fillRect(0, 0, c.width, c.height); g.imageSmoothingEnabled = false;
+  for (let r = 0; r < rowsN; r++) {
+    const base = (r * chh + 58) * sc;
+    for (let h = 0; h <= 50; h += 5) { g.fillStyle = h % 10 ? '#6a7484' : '#9aa4b4'; g.fillRect(4 * sc, base - h * sc, (h % 10 ? 4 : 8) * sc, sc); g.fillRect(14 * sc, base - h * sc, (cw * cols + 6) * sc, 0.34 * sc); }
+    g.fillStyle = '#c04040'; g.fillRect(14 * sc, base - 43 * sc, (cw * cols + 6) * sc, sc * 0.5);
+  }
+  keys.forEach((k, i) => {
+    const t = canvas(cw, chh), tg = t.getContext('2d');
+    drawHuman(tg, charOf(NPC_CHARS[k], k), 'idle', 0, cw / 2 - 12, 58, 1, { t: 0.6 + i * 0.37, near: false });
+    drawHuman(tg, charOf(NPC_CHARS[k], k), 'idle', 0, cw / 2 + 12, 58, -1, { t: 1.1 + i * 0.37, near: true });
+    const x = (20 + (i % cols) * cw) * sc, y = Math.floor(i / cols) * chh * sc; g.drawImage(t, x, y, cw * sc, chh * sc);
+    g.fillStyle = '#f4e8c8'; g.font = `700 ${6 * sc}px JianghuMing, serif`; g.textAlign = 'center'; g.fillText(NPC_CHARS[k].name, x + cw * sc / 2, y + (chh - 5) * sc);
+    const B = NPC_CHARS[k].build; if (B) { g.fillStyle = '#a8b0c0'; g.font = `400 ${4 * sc}px JianghuMing, serif`; g.fillText(B.stance + (B.salute ? '・抱拳' : '') + ' h' + B.h, x + cw * sc / 2, y + (chh - 0.5) * sc); }
+  });
+  return c.toDataURL();
+};
+// a close-up of one townsman (key) or party member (id) at several moments of his idle loop
+window.__jhCloseup = (key, sc = 6) => {
+  const spec = NPC_CHARS[key] || HEROES.find((h) => h.id === key), C = NPC_CHARS[key] ? charOf(spec, key) : memberC(key);
+  const cw = 50, ch = 64, n = 4, c = canvas(cw * n, ch), g = c.getContext('2d');
+  g.fillStyle = '#2e3a4a'; g.fillRect(0, 0, c.width, c.height);
+  for (let i = 0; i < n; i++) drawHuman(g, C, 'idle', i, i * cw + cw / 2, ch - 6, 1, { t: i * 0.4, near: i === 3, hero: !NPC_CHARS[key], scale: spec.scale || 1 });
+  const big = canvas(c.width * sc, c.height * sc), bg = big.getContext('2d'); bg.imageSmoothingEnabled = false; bg.drawImage(c, 0, 0, big.width, big.height);
+  return big.toDataURL();
+};

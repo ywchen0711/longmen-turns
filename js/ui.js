@@ -126,7 +126,24 @@ function drawHUD() {
   text(M.sub || '', ox + VW * s - m, oy + m + fs(9, 16) * 1.45, fs(4.5, 11), '#c8b48a', { align: 'right', kai: true });
   const ob = objective();
   if (ob) text('◆ ' + ob, ox + VW * s - m, oy + m + fs(9, 16) * 2.2, fs(5, 11), '#ffe0a0', { align: 'right', kai: true });
+  drawGoalArrow();
   drawToasts();
+}
+// when the goal is off screen: an arrow at the edge of the scene pointing to it, with its name
+function drawGoalArrow() {
+  const q = G.goal; if (!q || G.demo) return;
+  const sx = q.x - (G.camDrawn ?? G.cam), sy = q.y - (G.camYDrawn || 0);
+  const off = sx < 0 ? -1 : sx > VW ? 1 : 0, offY = G.map.kind === 'tower' ? (sy < 20 ? -1 : sy > VH ? 1 : 0) : 0;
+  if (!off && !offY) return;
+  const k = 0.5 + 0.5 * Math.sin(G.time * 5), size = fs(7, 14);
+  let x = off > 0 ? ox + VW * s - size * 1.4 : off < 0 ? ox + size * 1.4 : ox + clamp(sx, 20, VW - 20) * s, y = offY < 0 ? oy + size * 4.5 : offY > 0 ? oy + VH * s - size * 1.6 : oy + VH * s * 0.55;
+  const ang = offY ? (offY < 0 ? -Math.PI / 2 : Math.PI / 2) : off > 0 ? 0 : Math.PI;
+  V.save(); V.translate(x + Math.cos(ang) * k * size * 0.3, y + Math.sin(ang) * k * size * 0.3); V.rotate(ang);
+  V.fillStyle = 'rgba(10,6,4,0.7)'; V.beginPath(); V.arc(0, 0, size * 1.05, 0, Math.PI * 2); V.fill();
+  V.fillStyle = '#ffe080'; V.beginPath(); V.moveTo(size * 0.7, 0); V.lineTo(-size * 0.4, -size * 0.55); V.lineTo(-size * 0.15, 0); V.lineTo(-size * 0.4, size * 0.55); V.closePath(); V.fill();
+  V.restore();
+  const lw = textW(q.label, size * 0.8, { kai: true, bold: true });
+  text(q.label, clamp(x - (off > 0 ? lw / 2 + size * 1.2 : off < 0 ? -lw / 2 - size * 1.2 : 0), lw / 2 + 4 * dpr, W - lw / 2 - 4 * dpr), y + (offY ? (offY < 0 ? size * 1.6 : -size * 1.6) : 0), size * 0.8, '#ffe6a0', { align: 'center', kai: true, bold: true });
 }
 export function drawToasts() {
   G.toasts.forEach((t, i) => {

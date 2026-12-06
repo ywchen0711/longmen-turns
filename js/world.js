@@ -149,7 +149,7 @@ export const MAPS = {
       { t: 'paifang', x: 420, text: '龍門村' }, { t: 'house', kind: 'hall', x: 500, roof: 'roof', sign: '悅來客棧', use: 'inn' }, { t: 'well', x: 760 },
       { t: 'house', kind: 'cottage', x: 830, roof: 'roof2', sign: '雜貨', use: 'shop' }, { t: 'tree', x: 1080 },
       { t: 'house', kind: 'shop', x: 1150, roof: 'roof', sign: '龍門刀坊', use: 'smith' }, { t: 'cart', x: 1420 }, { t: 'house', kind: 'hut', x: 1480, roof: 'roof2' },
-      { t: 'flag', x: 1700, col: '#e8dcc0', text: '鞠' }, { t: 'sign', x: 1820, text: '竹林' },
+      { t: 'flag', x: 1700, col: '#e8dcc0', text: '鞠' }, { t: 'sign', x: 1800, text: '往聽雨樓' },
     ],
     npcs: [{ id: 'innkeeper', hero: 'f_zhanggui', name: '掌櫃', door: true }, { id: 'shopkeeper', hero: 'f_xiaofan', name: '小販', door: true }, { id: 'smith', hero: 'f_abo', name: '阿伯', door: true },
       { id: 'xiaohu', hero: 'f_xiaohu', name: '小虎', x: 1640 }, { id: 'alian', hero: 'f_alian', name: '阿蓮', x: 1760, face: -1 }, { id: 'dashen', hero: 'f_dashen', name: '大嬸', x: 720 }],

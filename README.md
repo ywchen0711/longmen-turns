@@ -26,6 +26,14 @@ Play: serve the folder over HTTP and open `index.html` (ES modules do not load f
 | Menu (隊伍 裝備 行囊 武學 任務 江湖圖 系統) | Esc / Tab · M opens the map | Start / Back | ☰ |
 | In menus and battle: choose, confirm, back | arrows, J / Enter, Esc / Backspace | d-pad, A, B | tap (tap a fighter to target it) |
 
+## Finding the way
+
+The HUD objective says where to go and which way (「往村東出口走（→），穿過竹林前往聽雨樓」). A gold marker sits on the goal
+(chevrons and a glow at an exit, a bobbing arrow over a person or a fight, a lit ladder in a tower) and an arrow at the
+screen edge points to it when it is out of view. The first time you walk, meet someone, reach an exit, a tower door or a
+ladder, a short hint names the key for the keyboard, the gamepad or touch. 大嬸, 小虎 and 阿蓮 tell you the way out of 龍門村,
+lingering 45 seconds brings a reminder, and the 江湖圖 rings the next stop.
+
 ## Encounters and battles
 
 - **Foes walk the field.** Touch one and the screen freezes, ink spreads from the spot and a sword flash splits it: the
@@ -136,6 +144,8 @@ Plain HTML, canvas and ES modules, no build step.
   `js/game.js` the field; `js/story.js` every line; `js/cast.js` / `js/chars.js` the cast; `js/render.js` drawing.
 - `node tools/smoke.mjs` plays the whole game to the ending (battles with skills, items, 合擊 and equipment, all five
   towers, shops, inn, smith, 賭石, stash) and fails on any console error. `node tools/smoke.mjs god` keeps the party alive.
+- `node tools/npcs.mjs [key ...]` draws every townsperson against a height ruler (`shots/npcs.png`) and close-ups;
+  `node tools/guide.mjs [WxH]` shoots the opening, the village exit, the party formation and a ladder climb.
 - `node tools/shots.mjs [WxH]` takes every screenshot worth checking into `shots/`; `tools/thumb.mjs` makes `thumb.jpg`.
 - `python tools/fonts.py <folder with GenWanMin2TW-R.otf and -SB.otf>` re-subsets the font after text changes.
 

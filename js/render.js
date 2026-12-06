@@ -3,6 +3,7 @@
 import { VW, VH, GROUND, clamp, lerp, rnd, canvas, R, px, crescent, shade, mix, pline } from './util.js';
 import { IMG, ART, recolour, cached, buildHouse, prop, bigTree, cem, groundTile, npcSheet, NPC_SHEETS, NPC_LOOKS, tint, paintRoof } from './art.js';
 import * as PR from './props.js';
+import { drawBall as drawBallC } from './cast.js';
 import { A, BEAST } from './anim.js';
 import { THEMES } from './world.js';
 import { POSES, drawBlade, drawAcc, drawFigure, IDLE_EYE, HEADO, buildChar, HEROES } from './cast.js';
@@ -269,7 +270,8 @@ function drawFolk(g, C, f, t, o) {
   const ap = C.acc.find((a) => a[0] === 'apron'); if (ap) { const [M, D] = ap[1].c; R(g, cx + 1, waist + 2, sw + belly, foot - waist - 5, M); R(g, cx + 1, waist + 2, sw + belly, 1, D); }
   const bd = C.acc.find((a) => a[0] === 'beads');
   // the arms for the stance
-  const sF = [cx + lean(neck + 2) + sw - 1, neck + 3], sB = [cx + lean(neck + 2) - sw + 2, neck + 3], sl = robe[1], arm = (x0, y0, x1, y1) => limb(g, x0, y0, x1, y1, 3, sl, OUT);
+  const child = H < 22;   // a child: thin short arms that end at the hip
+  const sF = [cx + lean(neck + 2) + sw - 1, neck + 3], sB = [cx + lean(neck + 2) - sw + 2, neck + 3], sl = robe[1], arm = (x0, y0, x1, y1) => limb(g, x0, y0, x1, y1, child ? 2 : 3, sl, OUT);
   const chest = [hx + 3, neck + 7], waistF = [cx + lean(waist) + sw + belly, waist + 1];
   const B = C.blade;
   switch (stance) {
@@ -292,7 +294,10 @@ function drawFolk(g, C, f, t, o) {
     case 'hold': { const hp4 = [waistF[0] + 1, waist - 2]; arm(sF[0], sF[1], hp4[0], hp4[1]);
       if (B && B.bow) { for (let i = -9; i <= 9; i++) px(g, hp4[0] + 3 - (i * i) / 27, hp4[1] + i, i % 4 === 0 ? '#8a6234' : '#5a3a1a'); pline(g, hp4[0], hp4[1] - 9, hp4[0], hp4[1] + 9, '#d8d0c0'); }
       else if (B) drawBlade(g, hp4[0], hp4[1], -Math.PI / 2 + 0.12, B, 1, -1, null, { a: t }); hand(g, hp4[0], hp4[1], sk); break; }
-    case 'fidget': { const s2 = Math.sin(t * 5 + (b.seed || 0)); arm(sF[0], sF[1], sF[0] + 1 + Math.round(s2 * 2), waist + 1); hand(g, sF[0] + 1 + Math.round(s2 * 2), waist + 2, sk); if (B && !C.unarmed) drawBlade(g, sF[0] + 1 + Math.round(s2 * 2), waist + 2, 0.9, B, 1, -1, null, { a: t }); break; }
+    case 'fidget': { const s2 = Math.sin(t * 5 + (b.seed || 0)), hy = child ? waist - 1 : waist + 1, hx = sF[0] + (child ? 0 : 1) + Math.round(s2 * (child ? 1 : 2));
+      arm(sF[0], sF[1], hx, hy); hand(g, hx, hy + 1, sk);
+      if (B && B.ball) { const up = Math.abs(Math.sin(t * 3.2 + (b.seed || 0))); drawBallC(g, cx + 6, foot - 3 - Math.round(up * 7), { ...B, r: child ? 2 : 3 }, 1, null, { spin: t * 2 }); }   // keepy-uppy at his feet
+      else if (B && !C.unarmed) drawBlade(g, hx, hy + 1, 0.9, child ? { ...B, len: Math.min(B.len || 12, 14) } : B, 1, -1, null, { a: t }); break; }
     case 'sway': default: arm(sF[0], sF[1], sF[0] + 1, waist + 1); hand(g, sF[0] + 1, waist + 2, sk); break;
   }
   // the head: his own head pixels, tilted a little for 冉七, and what he wears on it
@@ -639,10 +644,12 @@ function drawParty(g) {
   const p = G.p; if (!p) return;
   const ids = S.active.length ? S.active : ['yirui'];
   for (let i = ids.length - 1; i >= 1; i--) { // followers on the trail
-    const tr = G.trail[Math.min(G.trail.length - 1, i * 14)]; if (!tr) continue;
-    const C = memberC(ids[i]);
-    shadow(g, tr.x - G.cam, tr.y, 14, 0.25);
-    drawHuman(g, C, tr.anim === 'attack' ? 'idle' : tr.anim, tr.frame, tr.x - G.cam, tr.y, tr.face, { hero: true, scale: HERO_BY[ids[i]].scale || 1 });
+    const tr = G.trail[Math.min(G.trail.length - 1, i * 11)]; if (!tr) continue;
+    const C = memberC(ids[i]), moving = p.moving && p.st !== 'slash';
+    // walking: the leader's own steps a little later; standing: idle, facing where he faces
+    const anim = moving ? (tr.anim === 'attack' ? 'idle' : tr.anim) : 'idle', frame = moving ? tr.frame : Math.floor(G.time * 6 + i * 1.7) % 4;
+    if (!tr.climb) shadow(g, tr.x - G.cam, tr.y, 14, 0.25);
+    drawHuman(g, C, anim, frame, tr.x - G.cam, tr.y, moving || tr.climb ? tr.face : p.face, { hero: true, scale: HERO_BY[ids[i]].scale || 1, t: G.time + i });
   }
   const C = memberC(ids[0]);
   shadow(g, p.x - G.cam, p.y, 18);
@@ -654,6 +661,24 @@ import { battle, HERO } from './battle.js';
 import { STATUS } from './party.js';
 import { drawBall } from './cast.js';
 
+// ---- where to go: a glowing exit with chevrons, a bobbing arrow over the goal, a lit ladder
+function drawGoal(g, q, cam, t) {
+  const x = Math.round(q.x - cam), y = q.y, k = 0.5 + 0.5 * Math.sin(t * 4);
+  if (x < -20 || x > VW + 20) return;
+  g.globalCompositeOperation = 'lighter';
+  if (q.exit) {
+    const gr = g.createLinearGradient(x - 40, 0, x + 6, 0); gr.addColorStop(0, 'rgba(255,210,120,0)'); gr.addColorStop(1, `rgba(255,210,120,${0.25 + 0.2 * k})`);
+    g.fillStyle = gr; g.fillRect(x - 40, y - 70, 46, 70);
+    for (let i = 0; i < 3; i++) { const cx = x - 34 + i * 10 + Math.round(k * 3); g.globalAlpha = 0.5 + 0.5 * ((i + t * 2) % 3) / 3; for (let j = 0; j < 5; j++) { px(g, cx + j, y - 30 - 5 + j, '#ffe6a0'); px(g, cx + j, y - 30 + 5 - j, '#ffe6a0'); } }
+    g.globalAlpha = 1;
+  } else if (q.ladder) {
+    g.globalAlpha = 0.25 + 0.25 * k; g.fillStyle = '#ffe080'; g.fillRect(x - 9, Math.min(y, y) - 100, 18, 100); g.globalAlpha = 1;
+  } else {
+    const by = y - 62 - Math.round(k * 4); g.fillStyle = '#ffe080'; for (let i = 0; i < 5; i++) g.fillRect(x - 4 + i, by + i, 9 - i * 2, 1);
+  }
+  g.globalCompositeOperation = 'source-over';
+  W(q.label + (q.exit ? ' →' : ''), q.x - (q.exit ? 22 : 0), q.y - (q.exit ? 78 : 70), { size: 6, col: '#ffe6a0' });
+}
 // ---- one frame of the world (and, in a fight, the battle on top of it)
 export function renderWorld(g) {
   const M = G.map, t = G.time, Bt = battle();
@@ -681,6 +706,7 @@ export function renderWorld(g) {
     for (const p of M.props || []) if (p.t === 'bridge') { const br = PR.archBridge(p.w, 22, ['#1a2232', '#2e3a50', '#4e5e7a']); g.drawImage(br.cv, Math.round(p.x - cam), GROUND - 28); }
     g.save();
   }
+  if (!Bt && G.goal && !G.demo) drawGoal(g, G.goal, cam, t);
   if (!Bt || Bt.phase === 'gone') {
     drawNpcs(g, M.kind === 'tower' ? {} : THEMES[M.theme], cam, t);
     drawChests(g, t);

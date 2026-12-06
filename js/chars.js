@@ -150,7 +150,7 @@ function folk(name, o) {
 const HAMMER = { len: 5, shaft: 11, w: 5, curve: 0, square: true, edge: '#9aa0aa', body: '#5a606a', back: '#3a4048', guard: '#5a606a', gw: 0, hilt: 3, grip: '#6a4a24' };
 const WHISK = { len: 10, shaft: 6, w: 3, wave: 0.6, edge: '#ffffff', body: '#e8e4dc', guard: '#c8a040', gw: 1, hilt: 3, grip: '#8a6234' };
 const SWORD = (t) => ({ len: 32, w: 2, curve: 0, edge: '#f0f4f8', body: '#8a96a4', guard: '#c8a040', gw: 2, hilt: 5, grip: '#3a2010', tassel: t || '#c02020' });
-const FANB = (c) => ({ fan: true, len: 13, spread: 2.4, rib: '#6a4a24', ribL: '#8a6a3a', silk: [c, sh(c, 0.3)], rim: '#ffffff', motif: '#2a2a3a', pin: '#ffd060' });
+const FANB = (c) => ({ fan: true, len: 10, spread: 2.4, rib: '#6a4a24', ribL: '#8a6a3a', silk: [c, sh(c, 0.3)], rim: '#ffffff', motif: '#2a2a3a', pin: '#ffd060' });
 const BALL = { ball: true, r: 3, c: ['#f6f4ee', '#c8c4b8', '#16141a'] };
 const ROD = { len: 0, shaft: 30, w: 1, curve: 0, edge: '#c8b070', body: '#8a7a3a', guard: '#c8b070', gw: 0, hilt: 6, grip: '#5a4a2a', pommel: '#8a7a3a' };
 const RULER = { len: 22, w: 3, curve: 0, square: true, edge: '#9aa0aa', body: '#5a5e66', guard: '#2a2a30', gw: 1, hilt: 4, grip: '#1a1a1e' };
@@ -160,7 +160,7 @@ export const NPC_CHARS = {
   f_changfeng: folk('奕長風', { robe: '#2a4a52', under: '#e8e4d8', trim: '#c8a040', sash: '#26335e', hair: ['#5a5450', '#3a3430', '#2a2420'], head: [['cap', { c: ['#5a5450', '#3a3430', '#2a2420'] }], ['crown', { c: ['#ffe080', '#d8a838', '#8a6a20'] }]], acc: [['beard', { c: ['#4a4440', '#2a2420'] }]], blade: { len: 30, w: 2, curve: 4, edge: '#dfe6ee', body: '#9aa8b8', guard: '#c8a040', gw: 2, hilt: 5, grip: '#2a1a16', wrap: '#a8302a' }, skin: SKINS.fair }),
   f_zhanggui: folk('掌櫃', { robe: '#8a6a3a', under: '#e8dcc0', head: HEAD.wrap(HAIR.black, ['#c8a040', '#8a6a20']), acc: [['apron', { c: ['#f0ece0', '#c8c0b0'] }], ['abacus', { c: ['#6a3a1a', '#e8d8b0'] }]] }),
   f_xiaohu: folk('小虎', { robe: '#3a8ad8', under: '#e8f0ff', head: [['cap', { c: HAIR.black }], ['spiky', { c: HAIR.black }]], blade: BALL, skin: SKINS.warm }),
-  f_alian: folk('阿蓮', { robe: '#e85a8a', under: '#fff0f4', head: [['cap', { c: HAIR.black }], ['ponytail', { c: HAIR.black, len: 8, ribbon: '#ff5a7a' }]], skin: SKINS.fair }),
+  f_alian: folk('阿蓮', { robe: '#e85a8a', under: '#fff0f4', head: [['cap', { c: HAIR.black }], ['ponytail', { c: HAIR.black, len: 6 }]], acc: [['flower', { c: ['#ff5a7a', '#ffe0e8'] }]], skin: SKINS.fair }),
   f_abo: folk('阿伯', { robe: '#6a5038', under: '#c8b090', head: HEAD.monk(), acc: [['stubble', { c: '#6a6a70' }], ['apron', { c: ['#4a3a2a', '#2a2018'] }]], blade: HAMMER, skin: SKINS.tan, robeCollar: false }),
   f_dashen: folk('大嬸', { robe: '#c86a7a', under: '#ffe8ec', head: HEAD.lady(HAIR.black, '#ffd060'), acc: [['apron', { c: ['#f8f0e8', '#d8c8c0'] }]], skin: SKINS.fair }),
   f_xiaofan: folk('小販', { robe: '#4a6a3a', under: '#c8d0b0', head: [['cap', { c: HAIR.black }], ['kerchief', { c: ['#8a6a3a', '#5a4020'] }]], acc: [['basket', { c: ['#c8a868', '#8a6a3a', '#e84a3a'] }]] }),
@@ -177,7 +177,7 @@ export const NPC_CHARS = {
   // 瘦猴坡 (by 黑風寨)
   f_wudadan: folk('武大膽', { robe: '#5a4a3a', under: '#b89878', head: HEAD.wrap(HAIR.black, ['#a02020', '#6a1010']), acc: [['beard', { c: ['#2a2420', '#141210'] }], ['apron', { c: ['#4a3a2a', '#2a2018'] }]], blade: HAMMER, skin: SKINS.tan, robeCollar: false }),
   f_niubao: folk('牛飽飽', { robe: '#c87a3a', under: '#f0e0c0', head: HEAD.wrap(HAIR.black, ['#f0ece0', '#c8c0b0']), acc: [['apron', { c: ['#f0ece0', '#c8c0b0'] }]] }),
-  f_mojide: folk('莫記得', { hair: HAIR.grey, robe: '#5a4a6a', trim: '#c8b8e0', head: HEAD.wrap(HAIR.grey, ['#2a2a3a', '#14141e']), acc: [['goatee', { c: ['#c8c8d0', '#8a8a92'] }], ['basket', { c: ['#8a5a2a', '#5a3a1a', '#c08a4a'], box: '#40c060' }]] }),
+  f_mojide: folk('莫記得', { hair: HAIR.grey, robe: '#5a4a6a', trim: '#c8b8e0', blade: { len: 0, shaft: 26, w: 2, curve: 0, edge: '#8a6234', body: '#6a4a24', guard: '#8a6234', gw: 1, hilt: 3, grip: '#6a4a24', pommel: '#c8a040' }, head: HEAD.wrap(HAIR.grey, ['#2a2a3a', '#14141e']), acc: [['goatee', { c: ['#c8c8d0', '#8a8a92'] }], ['basket', { c: ['#8a5a2a', '#5a3a1a', '#c08a4a'], box: '#40c060' }]] }),
   f_aman: folk('阿蠻', { robe: '#3a7a4a', under: '#e8c868', trim: '#e8c868', head: [['longhair', { c: HAIR.black, len: 12 }], ['cap', { c: HAIR.black }], ['headband', { c: ['#e8c868', '#a02020'], len: 5 }]], acc: [['warpaint', { c: '#c02020' }]], blade: { len: 14, w: 2, curve: 5, edge: '#f0f0e0', body: '#a0a090', guard: '#5a3a1a', gw: 1, hilt: 4, grip: '#3a2a1a' }, skin: SKINS.tan }),
   // 千佛寺
   f_liaokong: folk('了空', { robe: '#d8902a', under: '#a8281e', trim: '#ffd060', sash: '#a8281e', head: HEAD.monk(), acc: [['beads', { c: ['#3a1a10', '#6a3a1a', '#e0c060'] }]], skin: ['#ecc4a0', '#b8846a', '#7e5444'] }),
@@ -196,15 +196,15 @@ export const NPC_CHARS = {
 // short (短打), stance, salute (抱拳 when the hero is near)
 const BODIES = {
   f_changfeng: { h: 31, sw: 6, stance: 'hilt', salute: true },
-  f_zhanggui: { h: 28, sw: 7, belly: 4, stance: 'abacus' },
+  f_zhanggui: { h: 26, sw: 7, belly: 5, stance: 'abacus' },
   f_xiaohu: { h: 18, sw: 3, stance: 'fidget', short: true, seed: 2 }, f_alian: { h: 17, sw: 3, stance: 'fidget', short: true, seed: 5 },
-  f_abo: { h: 27, sw: 6, stoop: 2, stance: 'hammer', short: true }, f_dashen: { h: 27, sw: 5, belly: 2, stance: 'wipe' }, f_xiaofan: { h: 29, sw: 5, stance: 'clasp', short: true },
+  f_abo: { h: 27, sw: 7, stoop: 2, stance: 'hammer', short: true }, f_dashen: { h: 27, sw: 5, belly: 2, stance: 'wipe' }, f_xiaofan: { h: 29, sw: 5, stance: 'clasp', short: true },
   f_shouhou: { h: 30, sw: 3, stance: 'fidget', short: true, seed: 7 }, f_qian: { h: 28, sw: 8, belly: 5, stance: 'abacus' }, f_wen: { h: 30, sw: 4, stance: 'abacus' },
-  f_jia: { h: 29, sw: 5, stance: 'clasp' }, f_hu: { h: 29, sw: 4, stoop: 1, stance: 'hold' },
-  f_xiaolian: { h: 17, sw: 3, stance: 'fidget', short: true, seed: 3 }, f_yuweng: { h: 28, sw: 4, stoop: 2, stance: 'pole' }, f_wendui: { h: 31, sw: 4, stance: 'fan' },
-  f_wudadan: { h: 33, sw: 7, belly: 2, stance: 'hammer', short: true }, f_niubao: { h: 29, sw: 8, belly: 6, stance: 'wipe' }, f_mojide: { h: 28, sw: 4, stoop: 1, stance: 'behind' }, f_aman: { h: 27, sw: 4, stance: 'hold', short: true },
+  f_jia: { h: 29, sw: 5, stance: 'clasp' }, f_hu: { h: 27, sw: 4, stoop: 2, stance: 'hold' },
+  f_xiaolian: { h: 17, sw: 3, stance: 'fidget', short: true, seed: 3 }, f_yuweng: { h: 28, sw: 4, stoop: 2, stance: 'pole' }, f_wendui: { h: 32, sw: 3, stance: 'fan' },
+  f_wudadan: { h: 33, sw: 8, belly: 2, stance: 'hammer', short: true }, f_niubao: { h: 29, sw: 8, belly: 6, stance: 'wipe' }, f_mojide: { h: 25, sw: 4, stoop: 3, stance: 'cane' }, f_aman: { h: 27, sw: 4, stance: 'fold', short: true },
   f_liaokong: { h: 22, sw: 4, stance: 'pray' }, f_jingci: { h: 28, sw: 4, stance: 'pray' }, f_chu: { h: 32, sw: 5, stance: 'hilt', salute: true },
   f_huo: { h: 32, sw: 6, stance: 'fold', salute: true }, f_tie_npc: { h: 31, sw: 6, stance: 'behind' }, f_bai_npc: { h: 30, sw: 4, stance: 'fan' },
-  f_liu_folk: { h: 30, sw: 4, stance: 'hold' }, f_kuchan_folk: { h: 30, sw: 6, belly: 2, stance: 'pray' }, f_leng_folk: { h: 32, sw: 6, stance: 'behind' },
+  f_liu_folk: { h: 30, sw: 4, stance: 'hilt' }, f_kuchan_folk: { h: 30, sw: 6, belly: 2, stance: 'pray' }, f_leng_folk: { h: 32, sw: 6, stance: 'behind' },
 };
 for (const k in BODIES) NPC_CHARS[k].build = BODIES[k];

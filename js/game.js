@@ -87,7 +87,9 @@ export function loadMap(id, entry = 'start', x = null) {
   G.p = makePlayer(sx, sy);
   if (old && entry !== 'start' && entry !== 'rest' && x == null) G.p.face = old.face;
   if (entry === 'right') G.p.face = -1;
-  G.foes = []; G.fx = []; G.texts = []; G.lock = false; G.trail = []; G.safeT = 1.2;
+  G.foes = []; G.fx = []; G.texts = []; G.lock = false; G.safeT = 1.2; G.toasts = []; G.nudgeT = 0;
+  // followers start in a line behind the leader
+  G.trail = []; for (let k = 0; k < 60; k++) { const tx = clamp(sx - G.p.face * 2 * k, 10, (M.w || VW) - 10); G.trail.push({ x: tx, y: sy, face: G.p.face, anim: 'idle', frame: 0, climb: false }); }
   G.npcs = (M.npcs || []).map((n) => makeNpc(n, M)).filter(Boolean);
   spawnFoes();
   G.chests = [];
@@ -200,13 +202,15 @@ function updatePlayer(p, dt) {
 function animPlayer(p) {
   let anim = 'idle', frame = Math.floor(p.at * 6) % 4;
   if (p.st === 'slash') { anim = 'attack'; frame = Math.min(5, Math.floor(p.t * 22)); }
-  else if (p.st === 'climb') { anim = 'jump'; frame = 3 + (Math.floor(p.y / 6) % 2); }
+  else if (p.st === 'climb') { anim = 'idle'; frame = Math.floor(p.y / 5) % 4; }   // hands on the rungs: the upright pose, swaying as he climbs
   else if (!p.ground) { anim = 'jump'; frame = p.vy < -200 ? 0 : p.vy < -60 ? 1 : p.vy < 60 ? 2 : p.vy < 200 ? 3 : 4; }
   else if (Math.abs(p.vx) > 20) { anim = 'run'; frame = Math.floor(p.at * 16) % 12; }
   p.anim = anim; p.frame = frame;
   // the followers walk the leader's trail
-  G.trail.unshift({ x: p.x, y: p.y, face: p.face, anim, frame, climb: p.st === 'climb' });
-  if (G.trail.length > 60) G.trail.length = 60;
+  // the trail only grows when the leader moves, so followers keep their spacing when he stands still
+  const last = G.trail[0];
+  p.moving = !last || Math.hypot(p.x - last.x, p.y - last.y) >= 2;
+  if (p.moving) { G.trail.unshift({ x: p.x, y: p.y, face: p.face, anim, frame, climb: p.st === 'climb' }); if (G.trail.length > 60) G.trail.length = 60; }
 }
 
 // ---- foes on the field: they pace near home, chase when they see you on their level, and a touch is a battle
@@ -276,6 +280,28 @@ function checkEvent() {
   if (G.p.x > E.x) { G.lock = true; ev('townBoss', { boss: E.boss, flag: E.flag }); }
 }
 
+// ---- where to go next on this map (the HUD arrow, the marker on the field, the autopilot's hint)
+const TOWER_BOSS = { t_baolong: 'leng', t_watch: 'heixiong2', t_cave: 'tu', t_pagoda: 'daoba', t_falls: 'bai' };
+export function goalOf() {
+  const M = G.map, p = G.p, f = S.flags;
+  if (!M || !p) return null;
+  if (M.kind === 'tower') {
+    if (f['boss_' + M.bossT.id]) return { x: M.exitT.x, y: M.exitT.y, label: M.dir === 'down' ? '出洞' : '下塔' };
+    const fi = M.floorY.findIndex((y) => Math.abs(y - p.y) < 3); if (fi < 0) return G.goal;
+    if (M.floorY[fi] === M.bossT.y) return { x: M.bossT.x, y: M.bossT.y, label: '首領' };
+    const L = M.dir === 'up' ? M.ladders.find((l) => l.floor === fi) : M.ladders.find((l) => l.floor === fi - 1);
+    return L ? { x: L.x, y: M.dir === 'up' ? L.bot : L.top, label: M.dir === 'up' ? '↑ 往上' : '↓ 往下', ladder: true } : null;
+  }
+  const E = M.event;
+  if (E && !f[E.flag]) {
+    if (E.need && !f[E.need]) { const who = { bai_told: 'bai', liu_refused: 'liu' }[E.need]; const n = who && G.npcs.find((k) => k.id === who); if (n) return { x: n.x, y: n.y, label: n.name }; }
+    else return { x: E.x, y: groundAt(E.x), label: '前方' };
+  }
+  const door = (M.props || []).find((d) => d.t === 'towerDoor' && !f['boss_' + TOWER_BOSS[d.to]]);
+  if (door && (!M.block || !f[M.block]) && (M.id !== 'shoupo' || door.to === (f.boss_heixiong2 ? 't_cave' : 't_watch'))) return { x: door.x, y: groundAt(door.x), label: door.label };
+  if (M.right && !(M.block && !f[M.block])) return { x: M.w - 6, y: groundAt(M.w - 6), label: '往' + MAPS[M.right].name, exit: true };
+  return null;
+}
 // ---- one step of the field
 export function step(dt) {
   G.time += dt; S.time += dt; G.safeT = Math.max(0, G.safeT - dt);
@@ -290,6 +316,10 @@ export function step(dt) {
   G.fx = G.fx.filter((f) => f.t < (f.life || 1));
   checkEvent();
   findPrompt();
+  G.goal = goalOf();
+  // a nudge when someone lingers without getting anywhere
+  G.nudgeT = (G.nudgeT || 0) + dt;
+  if (G.nudgeT > 45 && !G.lock && !G.demo) { G.nudgeT = -45; ev('nudge'); }
   G.shake = Math.max(0, G.shake - dt * 12); G.flash = Math.max(0, G.flash - dt * 3);
   const M = G.map, W = M.w || VW;
   const tgt = clamp(G.p.x - VW / 2 + G.p.face * 24, 0, Math.max(0, W - VW));

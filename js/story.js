@@ -67,20 +67,20 @@ export function questProgress(id) {
 export function objective() {
   const f = S.flags;
   if (f.cleared) return '天機已變，江湖任你行';
-  if (!f.boss1) return '往村東走，黑風寨的人來了';
-  if (!S.visited.tingyu) return '穿過竹林，去聽雨樓找白先生';
-  if (!f.bai_told) return '在聽雨樓找說書的白先生';
-  if (!f.boss2) return '往聽雨樓東邊走';
-  if (!S.visited.hanjiang) return '沿寒江岸去寒江閣';
-  if (!f.liu_refused) return '見寒江閣主柳寒煙';
-  if (!f.boss3) return '小蓮出事了，往湖心走';
-  if (!f.boss_leng) return S.visited.t_baolong ? '登上暴龍崖頂' : '赤岩荒道盡頭，登暴龍崖';
-  if (!f.boss_heixiong2) return S.visited.shoupo ? '上黑風寨寨樓，奪回青龍鑰' : '往黑風寨山腳的瘦猴坡';
-  if (!f.boss_tu) return '下黑風洞，找放毒鏢的人';
-  if (!S.visited.qianfo) return '穿過古戰場，前往千佛寺';
-  if (!f.boss_daoba) return '登千佛塔';
-  if (!f.boss_tie2) return S.visited.mengfu ? '天牢在盟府東邊' : '前往武林盟府';
-  if (!f.boss_bai) return S.visited.t_falls ? '攀上天機瀑布' : '龍門後山，天機瀑布';
+  if (!f.boss1) return '往村東走（→），黑風寨的人來了';
+  if (!S.visited.tingyu) return G.mapId === 'longmen' ? '往村東出口走（→），穿過竹林前往聽雨樓' : '一路往東（→），穿過竹林就是聽雨樓';
+  if (!f.bai_told) return '在聽雨樓找說書的白先生（金色箭頭處），走近交談';
+  if (!f.boss2) return '往聽雨樓東邊走（→）';
+  if (!S.visited.hanjiang) return '出十字街往東（→），沿寒江岸去寒江閣';
+  if (!f.liu_refused) return '到湖心見寒江閣主柳寒煙（→）';
+  if (!f.boss3) return '小蓮出事了，往湖心走（→）';
+  if (!f.boss_leng) return S.visited.t_baolong ? '登上暴龍崖頂（梯子・繩索前按 ↑ 攀爬）' : '往東（→）到赤岩荒道盡頭，登暴龍崖';
+  if (!f.boss_heixiong2) return S.visited.shoupo ? '上黑風寨寨樓（→），奪回青龍鑰' : '往東（→）去黑風寨山腳的瘦猴坡';
+  if (!f.boss_tu) return '下黑風洞（→），找放毒鏢的人';
+  if (!S.visited.qianfo) return '往東（→）穿過古戰場，前往千佛寺';
+  if (!f.boss_daoba) return '登千佛塔（→）';
+  if (!f.boss_tie2) return S.visited.mengfu ? '天牢在盟府東邊（→）' : '往東（→）前往武林盟府';
+  if (!f.boss_bai) return S.visited.t_falls ? '攀上天機瀑布' : '往東（→）到龍門後山的天機瀑布';
   return '';
 }
 
@@ -154,6 +154,7 @@ export function ending() {
 }
 
 // ---- entering a place for the first time
+export const NEXT_DEST = () => { const f = S.flags; return !f.boss1 ? 'longmen' : !f.boss2 ? 'tingyu' : !f.boss3 ? 'hanjiang' : !f.boss_leng ? 't_baolong' : !f.boss_tu ? 'shoupo' : !f.boss_daoba ? 'qianfo' : !f.boss_tie2 ? 'mengfu' : 't_falls'; };
 export function onEnter(id) {
   const f = S.flags, seen = f['seen_' + id]; f['seen_' + id] = true;
   if (seen) return null;
@@ -273,15 +274,16 @@ export function npcTalk(n) {
     }
     // 龍門村
     case 'dashen':
+      if (f.boss1 && !S.visited.tingyu && !f.dashen_hint) return [npc('孩子，要去聽雨樓？出了村東頭——一直往右走到底——穿過竹林就是。'), npc('路上小心黑風寨的人。'), flag('dashen_hint')];
       if (!q.hairpin) return [npc('我那支玉簪，被黑風寨的嘍囉搶了，往竹林那邊跑了……'), { choice: [['我們替你拿回來', [startQ('hairpin')]], ['……', []]] }];
       if (q.hairpin === 'active') { const [k, nn] = questProgress('hairpin'); if (k >= nn) return [npc('是我的簪子！好孩子……這副護身符，是我在廟裡求的，給你們。'), gear('平安符'), money(40), doneQ('hairpin')]; return [npc('竹林裡的嘍囉，打退 ' + k + ' / ' + nn + ' 個了。')]; }
       return [npc('奕莊主是好人。你們要好好的。')];
     case 'xiaohu':
       if (q.haws === 'active' && !f.haws_hu) return [npc('糖葫蘆！謝謝哥哥！'), flag('haws_hu'), ...hawsDone()];
-      return [npc(f.boss1 ? '奕碩哥哥，等你回來，我們再比一場！' : '奕碩哥哥，來踢球！')];
+      return [npc(f.boss1 ? (S.visited.tingyu ? '奕碩哥哥，等你回來，我們再比一場！' : '聽雨樓？村子東頭那塊木牌後面就是竹林，穿過去就到了！') : '奕碩哥哥，來踢球！')];
     case 'alian':
       if (q.haws === 'active' && !f.haws_lian) return [npc('給我的？……酸酸甜甜的。'), flag('haws_lian'), ...hawsDone()];
-      return [npc('我也要學旋風球！')];
+      return [npc(S.visited.tingyu ? '我也要學旋風球！' : '往右走到底就出村了！竹林後面是十字街。')];
     // 聽雨樓
     case 'shouhou':
       if (!q.bun) return [MONKEY('嘿嘿……兩位少俠，有、有沒有吃的？我瘦猴三天沒吃東西了。'), { choice: [['給他一個牛肉包子', [act(() => {}), ...bunSteps()]], ['沒有', [MONKEY('……那、那算了。')]]] }];

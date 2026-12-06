@@ -8,7 +8,7 @@ import { MAPS, MAP_POS, TOWNS } from './world.js';
 import { MEMBERS, SKILLS, COMBOS, memberStats, statsWith, setCounts, skillsOf, skillTier, TIER_NAME, MASTERY, expNext, nextSkill } from './party.js';
 import { SLOTS, SLOT_NAME, slotKind, BASES, WCLASS, QUALITY, AFFIX, UNI, SET, GEMS, gemStat, statLine, itemStats, itemName, itemCol, itemIcon, itemKind, itemValue,
   upgradeCost, socketCost, reforgeCost, unsocketCost, canUpgrade, canSocket, canReforge, reforge, canCombine, makeGem, gambleCost, gamble, shopStock, seedLoot, rand } from './items.js';
-import { ITEMS, SHOPS, QUESTS, questProgress, KEY_ITEMS, objective, shopGreeting } from './story.js';
+import { ITEMS, SHOPS, QUESTS, questProgress, KEY_ITEMS, objective, shopGreeting, NEXT_DEST } from './story.js';
 import { UI, V, W, H, s, ox, oy, dpr, u, fs, F, panel, text, wrap, bar, button, click, icon, drawImg, portrait, memberPortrait, confirmHit, textW, drawMenuFrame, menuBox, TABS, canTravel } from './ui.js';
 import { drawHuman, memberC } from './render.js';
 import { canvas } from './util.js';
@@ -245,6 +245,7 @@ function drawMap(m, R) {
   V.fillStyle = '#d8c8a0'; V.fillRect(x, y, w, h);
   V.strokeStyle = 'rgba(120,30,20,0.6)'; V.setLineDash([3 * dpr, 3 * dpr]); V.beginPath();
   ['longmen', 'tingyu', 'hanjiang', 't_baolong', 'shoupo', 'qianfo', 'mengfu', 't_falls'].forEach((t, i) => { const [a, b] = MAP_POS[t]; if (i === 0) V.moveTo(x + a * w, y + b * h); else V.lineTo(x + a * w, y + b * h); }); V.stroke(); V.setLineDash([]);
+  { const nd = NEXT_DEST(), [a, b] = MAP_POS[nd], k = 0.5 + 0.5 * Math.sin(G.time * 4), X = x + a * w, Y = y + b * h; V.strokeStyle = '#c01818'; V.lineWidth = 2 * dpr; V.beginPath(); V.arc(X, Y, Math.max(8 * dpr, w * 0.04) * (1 + k * 0.4), 0, Math.PI * 2); V.stroke(); text('下一站：' + MAPS[nd].name, X, Y - size * 1.4, size * 0.8, '#a01010', { align: 'center', kai: true, bold: true, shadow: false }); }
   for (const t of Object.keys(MAP_POS)) { const [a, b] = MAP_POS[t], vis = S.visited[t], here = t === G.mapId; V.fillStyle = vis ? (here ? '#c01818' : '#5a1a10') : 'rgba(80,60,40,0.4)'; V.beginPath(); V.arc(x + a * w, y + b * h, Math.max(4 * dpr, w * 0.02), 0, Math.PI * 2); V.fill(); if (vis) text(MAPS[t].name, x + a * w, y + b * h + size * 1.1, size * 0.8, '#2a1408', { align: 'center', kai: true, bold: true, shadow: false }); }
   const towns = TOWNS.filter((t) => S.visited[t]), rh = size * 2;
   text(canTravel() ? '江湖圖：點選前往' : '只能在城鎮中使用江湖圖', R.x0 + size, R.y0 + size, size * 0.85, '#e8c890', { kai: true });
