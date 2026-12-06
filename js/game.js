@@ -1,0 +1,299 @@
+// The field: walking, jumping and climbing through towns, roads and towers; the foes you can see (touch one and the
+// battle starts on the spot); chests, doors, exits and the save. The battle itself lives in battle.js.
+import { VW, VH, GROUND, clamp, lerp, rnd } from './util.js';
+import { held, hit } from './input.js';
+import { MAPS } from './world.js';
+import { buildTower, landOn, standing, ladderAt } from './tower.js';
+import { MEMBERS, newMember, memberStats, expNext } from './party.js';
+import { makeItem, setUid, curUid, rand, BASES } from './items.js';
+import { sfx } from './audio.js';
+
+// ---- saved progress
+export const SAVE_KEY = 'longmen-turns-v1';
+export function newSave() {
+  const s = { v: 1, party: {}, roster: [], active: [], items: { med: 4, qiPill: 2, antidote: 1, revive: 1, bun: 2 }, bag: [], stash: [], gold: 60,
+    flags: {}, quests: {}, kills: {}, visited: { longmen: true }, map: 'longmen', x: 300, time: 0, keys: {}, keyItems: {}, uid: 1, shopSeed: {} };
+  return s;
+}
+export let S = newSave();
+export function setSave(s) { S = s; if (s.uid) setUid(s.uid); }
+export function join(id, lv) {
+  if (S.party[id]) return;
+  const avg = S.roster.length ? Math.round(S.roster.reduce((a, k) => a + S.party[k].lv, 0) / S.roster.length) : 1;
+  const m = newMember(id, Math.max(lv || 1, avg));
+  // what each one brings
+  const START = { yirui: ['blade0', 'body0'], yishuo: ['ball0', 'boots0'], liu: ['sword2', 'body2', 'head1'], kuchan: ['staff3', 'body3', 'amulet1'], leng: ['spear4', 'body4', 'gloves3'] }[id] || [];
+  for (const b of START) { const it = makeItem(b, 'n', m.lv); const k = BASES[b].kind; m.eq[k === 'ring' ? 'ring1' : k] = it; }
+  const st = memberStats(m); m.hp = st.maxHp; m.qi = st.maxQi;
+  S.party[id] = m; S.roster.push(id); if (S.active.length < 3) S.active.push(id);
+}
+export const leadId = () => S.active[0] || S.roster[0] || 'yirui';
+export function persist() { if (G.demo) return; try { S.uid = curUid(); S.mapSaved = G.mapId; S.x = Math.round(G.p ? G.p.x : S.x); S.y = Math.round(G.p ? G.p.y : 0); localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) { /* storage blocked */ } }
+export function loadSaved() { try { const s = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); return s && s.v === 1 && s.roster && s.roster.length ? s : null; } catch (e) { return null; } }
+export function healAll() { for (const id of S.roster) { const m = S.party[id], st = memberStats(m); m.hp = st.maxHp; m.qi = st.maxQi; } }
+export function gainExp(m, n) {
+  const ups = [];
+  m.exp += n;
+  while (m.exp >= expNext(m.lv)) { const before = memberStats(m); m.exp -= expNext(m.lv); m.lv++; const after = memberStats(m); m.hp += after.maxHp - before.maxHp; m.qi += after.maxQi - before.maxQi; ups.push({ lv: m.lv, before, after }); }
+  return ups;
+}
+
+// ---- runtime
+export const G = {
+  mapId: '', map: null, cam: 0, camY: 0, p: null, foes: [], npcs: [], fx: [], chests: [], texts: [], events: [], time: 0, trail: [],
+  shake: 0, flash: 0, lock: false, prompt: null, god: false, toasts: [], battle: null, safeT: 0, stats: {},
+};
+const ev = (type, o = {}) => { G.stats[type] = (G.stats[type] || 0) + 1; G.events.push({ type, ...o }); };
+export const toast = (text, dur = 2.4) => {
+  const key = text.slice(0, 4), old = G.toasts.find((t) => t.text.slice(0, 4) === key);
+  if (old) { old.text = text; old.t = Math.min(old.t, 0.2); old.dur = dur; return; }
+  G.toasts.push({ text, t: 0, dur }); if (G.toasts.length > 4) G.toasts.shift();
+};
+export function popText(x, y, text, col) { G.texts.push({ x, y, text, col, t: 0 }); }
+
+// ---- the ground (towns and roads): a line of points and one-way platforms on crates
+export function groundAt(x) {
+  const pts = G.map && G.map.groundPts; if (!pts) return GROUND;
+  if (x <= pts[0][0]) return pts[0][1];
+  for (let i = 1; i < pts.length; i++) if (x <= pts[i][0]) { const [x0, y0] = pts[i - 1], [x1, y1] = pts[i]; return Math.round(lerp(y0, y1, (x - x0) / (x1 - x0))); }
+  return pts[pts.length - 1][1];
+}
+const isTower = () => G.map && G.map.kind === 'tower';
+// the floor under (x, y): for towers the platform stood on or the one below
+export function floorAt(x, y) {
+  if (isTower()) { let best = null; for (const p of G.map.plats) if (x > p.x0 && x < p.x1 && p.y >= y - 2 && (best == null || p.y < best)) best = p.y; return best ?? G.map.h; }
+  return groundAt(x);
+}
+
+// ---- maps
+let prep = null;
+export function setPrep(f) { prep = f; }
+export function loadMap(id, entry = 'start', x = null) {
+  const M = MAPS[id];
+  if (M.kind === 'tower') buildTower(M);
+  if (prep) prep(M);
+  G.mapId = id; G.map = M; S.map = id; S.visited[id] = true;
+  M.groundPts = M.ground || null;
+  if (M.kind !== 'tower') M.platsH = (M.props || []).filter((p) => p.plat).map((p) => p.t === 'crates' ? { x0: p.x - 34, x1: p.x + 34, y: groundAt(p.x) - 64 } : { x0: p.x - 18, x1: p.x + 18, y: groundAt(p.x) - 33 });
+  let sx, sy;
+  if (M.kind === 'tower') {
+    if (entry === 'exit' && M.exitT) { sx = M.exitT.x - 20; sy = M.exitT.y; }
+    else { sx = x ?? M.entryT.x; sy = M.entryT.y; }
+  } else {
+    sx = x != null ? x : entry === 'right' ? M.w - 40 : entry === 'left' ? 34 : entry === 'rest' ? (M.rest || M.start || 60) : (M.start || 60);
+    sy = groundAt(sx);
+  }
+  const old = G.p;
+  G.p = makePlayer(sx, sy);
+  if (old && entry !== 'start' && entry !== 'rest' && x == null) G.p.face = old.face;
+  if (entry === 'right') G.p.face = -1;
+  G.foes = []; G.fx = []; G.texts = []; G.lock = false; G.trail = []; G.safeT = 1.2;
+  G.npcs = (M.npcs || []).map((n) => makeNpc(n, M)).filter(Boolean);
+  spawnFoes();
+  G.chests = [];
+  if (M.kind === 'tower') { for (const c of M.chestsT) G.chests.push({ ...c, open: !!S.flags['chest_' + c.id] }); }
+  else for (const [cx, i] of M.chests || []) { const id = M.id + '_' + i; G.chests.push({ x: cx, y: groundAt(cx), id, open: !!S.flags['chest_' + id] }); }
+  snapCam();
+  ev('mapEnter', { id });
+  persist();
+}
+export function snapCam() {
+  const M = G.map;
+  G.cam = clamp(G.p.x - VW / 2, 0, Math.max(0, (M.w || VW) - VW));
+  G.camY = M.kind === 'tower' ? clamp(G.p.y - 140, 0, M.h - VH) : 0;
+}
+// foes on the field: each one leads a group (the battle fills it from the map's pool)
+export function spawnFoes() {
+  const M = G.map;
+  G.foes = [];
+  const list = M.kind === 'tower' ? M.foesT : (M.foes || []).map(([t, x]) => [t, x, null]);
+  list.forEach(([type, x, y], i) => {
+    const key = 'foe_' + M.id + '_' + i;
+    if (G.beaten && G.beaten[key]) return;
+    const elite = rnd(i * 7 + (S.time | 0) % 97 + M.lv) < 0.18 && M.lv >= 3;
+    G.foes.push(makeFoe(type, x, y ?? groundAt(x), key, elite));
+  });
+  if (M.kind === 'tower' && M.bossT && !S.flags['boss_' + M.bossT.id]) { const b = makeFoe('boss', M.bossT.x, M.bossT.y, 'boss', false); b.boss = M.bossT.id; b.face = -1; G.foes.push(b); }
+}
+function makeFoe(type, x, y, key, elite) { return { type, x, y, home: x, face: -1, st: 'patrol', t: rnd(x) * 4, vx: 0, key, elite, at: 0, alert: 0 }; }
+function makeNpc(n, M) {
+  let x = n.x;
+  if (n.door) {
+    const use = n.id === 'innkeeper' ? 'inn' : n.id === 'smith' ? 'smith' : n.id === 'gambler' ? 'gamble' : 'shop';
+    const b = (M.props || []).find((p) => p.t === 'house' && p.use === use);
+    if (!b) return null;
+    x = b.x + (b.doorX || 0); n = { ...n, atDoor: use, hidden: true };
+  }
+  if (n.when && !n.when()) return null;
+  return { ...n, x, y: groundAt(x), face: n.face || 1, t: rnd(x) * 10, home: x };
+}
+
+// ---- the leader on the field
+function makePlayer(x, y) { return { x, y, vx: 0, vy: 0, face: 1, ground: true, st: 'normal', t: 0, anim: 'idle', frame: 0, at: 0, coyote: 0, jbuf: 0, climb: null, dropT: 0 }; }
+function updatePlayer(p, dt) {
+  const M = G.map, ctl = !G.lock;
+  p.t += dt; p.at += dt;
+  const L = ctl && held.left, Rt = ctl && held.right, U = ctl && held.up, D = ctl && held.down;
+  if (ctl && hit.jump) p.jbuf = 0.12; else p.jbuf = Math.max(0, p.jbuf - dt);
+  if (p.ground) p.coyote = 0.09; else p.coyote = Math.max(0, p.coyote - dt);
+  const want = (Rt ? 1 : 0) - (L ? 1 : 0);
+  switch (p.st) {
+    case 'normal': {
+      p.vx = lerp(p.vx, want * 112, Math.min(1, dt * (p.ground ? 16 : 7)));
+      if (want) p.face = want;
+      // a ladder, rope or stair: up to climb, down at its top to climb down
+      if (isTower() && (U || D)) {
+        const Ld = ladderAt(M, p.x, p.y, D && p.ground);
+        if (Ld && (U || (D && Math.abs(p.y - Ld.top) < 4))) { p.st = 'climb'; p.climb = Ld; p.x = Ld.x; p.vx = 0; p.vy = 0; p.ground = false; if (D) p.y += 3; break; }
+      }
+      if (p.jbuf > 0 && (p.ground || p.coyote > 0)) {
+        const pl = isTower() ? standing(M, p.x, p.y) : null;
+        if (D && pl && !pl.solid) { p.y += 3; p.ground = false; p.dropT = 0.25; }
+        else { p.vy = -330; p.ground = false; p.coyote = 0; sfx.jump(); }
+        p.jbuf = 0;
+      }
+      if (!held.jump && p.vy < -130) p.vy = -130;
+      if (ctl && hit.atk && p.ground) { p.st = 'slash'; p.t = 0; p.vx = p.face * 40; sfx.swing(1); }
+      break;
+    }
+    case 'slash': {
+      p.vx = lerp(p.vx, 0, Math.min(1, dt * 10));
+      if (p.t > 0.06 && p.t < 0.2) for (const e of G.foes) if (!e.dead && Math.abs(e.y - p.y) < 24 && (e.x - p.x) * p.face > -6 && (e.x - p.x) * p.face < 46) { encounter(e, 'party'); return; }
+      if (p.t > 0.3) p.st = 'normal';
+      break;
+    }
+    case 'climb': {
+      const Ld = p.climb; p.vx = 0;
+      p.vy = U ? -78 : D ? 78 : 0;
+      p.y += p.vy * dt; p.vy = 0;
+      if (p.y <= Ld.top) { p.y = Ld.top; p.st = 'normal'; p.ground = true; p.climb = null; break; }
+      if (p.y >= Ld.bot) { p.y = Ld.bot; p.st = 'normal'; p.ground = true; p.climb = null; break; }
+      if (p.jbuf > 0 && want) { p.st = 'normal'; p.climb = null; p.vy = -220; p.vx = want * 110; p.face = want; p.jbuf = 0; }
+      animPlayer(p);
+      return;
+    }
+  }
+  // physics
+  if (!p.ground) p.vy = Math.min(p.vy + 950 * dt, 520);
+  const yPrev = p.y;
+  p.x += p.vx * dt; p.y += p.vy * dt;
+  const W = M.w || VW;
+  if (p.x < 10) { p.x = 10; if (!isTower()) tryExit('left'); }
+  if (p.x > W - 6) { p.x = W - 6; if (!isTower()) tryExit('right'); }
+  p.dropT = Math.max(0, p.dropT - dt);
+  if (isTower()) {
+    if (p.ground) { const pl = standing(M, p.x, p.y); if (!pl) p.ground = false; }
+    if (!p.ground && p.vy >= 0) { const y = landOn(M, p.x, yPrev, p.y, p.dropT > 0); if (y != null) { p.y = y; p.vy = 0; p.ground = true; if (yPrev < y - 20) sfx.land(); } }
+    if (p.y > M.h + 40) { p.y = M.floorY[0]; p.x = 30; }
+  } else {
+    const g2 = groundAt(p.x);
+    const onPl = (x, y) => M.platsH.find((pl) => x > pl.x0 && x < pl.x1 && Math.abs(y - pl.y) < 1.5);
+    if (p.ground) { const pl = onPl(p.x, p.y); if (pl) p.y = pl.y; else if (p.y < g2 - 4 && !onPl(p.x, yPrev)) p.ground = false; else p.y = g2; }
+    else {
+      const pl = p.vy >= 0 && !(p.dropT > 0) ? M.platsH.find((q) => p.x > q.x0 && p.x < q.x1 && yPrev <= q.y + 1 && p.y >= q.y) : null;
+      if (pl) { p.y = pl.y; p.vy = 0; p.ground = true; sfx.land(); }
+      else if (p.y >= g2) { p.y = g2; p.vy = 0; p.ground = true; if (yPrev < g2 - 20) sfx.land(); }
+    }
+  }
+  animPlayer(p);
+}
+function animPlayer(p) {
+  let anim = 'idle', frame = Math.floor(p.at * 6) % 4;
+  if (p.st === 'slash') { anim = 'attack'; frame = Math.min(5, Math.floor(p.t * 22)); }
+  else if (p.st === 'climb') { anim = 'jump'; frame = 3 + (Math.floor(p.y / 6) % 2); }
+  else if (!p.ground) { anim = 'jump'; frame = p.vy < -200 ? 0 : p.vy < -60 ? 1 : p.vy < 60 ? 2 : p.vy < 200 ? 3 : 4; }
+  else if (Math.abs(p.vx) > 20) { anim = 'run'; frame = Math.floor(p.at * 16) % 12; }
+  p.anim = anim; p.frame = frame;
+  // the followers walk the leader's trail
+  G.trail.unshift({ x: p.x, y: p.y, face: p.face, anim, frame, climb: p.st === 'climb' });
+  if (G.trail.length > 60) G.trail.length = 60;
+}
+
+// ---- foes on the field: they pace near home, chase when they see you on their level, and a touch is a battle
+function updFoes(dt) {
+  const p = G.p;
+  for (const e of G.foes) {
+    if (e.dead) continue;
+    e.t += dt; e.at += dt;
+    if (e.boss) { e.face = p.x > e.x ? 1 : -1; }
+    else {
+      const same = Math.abs(e.y - p.y) < 30, d = p.x - e.x;
+      if (same && Math.abs(d) < 110 && G.safeT <= 0 && p.st !== 'climb') { e.st = 'chase'; e.alert = Math.min(1, e.alert + dt * 3); }
+      else if (e.st === 'chase' && (!same || Math.abs(d) > 170)) e.st = 'patrol';
+      if (e.st === 'chase') { e.face = Math.sign(d) || e.face; e.vx = lerp(e.vx, e.face * 70, Math.min(1, dt * 5)); }
+      else { e.alert = Math.max(0, e.alert - dt); const tx = e.home + Math.sin(e.t * 0.6) * 40; e.vx = lerp(e.vx, clamp(tx - e.x, -1, 1) * 30, Math.min(1, dt * 3)); if (Math.abs(e.vx) > 4) e.face = Math.sign(e.vx); }
+      let nx = e.x + e.vx * dt;
+      if (isTower()) { const pl = standing(G.map, e.x, e.y); if (pl) nx = clamp(nx, pl.x0 + 6, pl.x1 - 6); }
+      e.x = clamp(nx, 10, (G.map.w || VW) - 10);
+      if (!isTower()) e.y = groundAt(e.x);
+    }
+    // a touch
+    if (G.safeT <= 0 && !G.lock && Math.abs(e.x - p.x) < 15 && Math.abs(e.y - p.y) < 22 && p.st !== 'slash') {
+      const behind = !e.boss && Math.sign(e.x - p.x) === -p.face && e.st === 'chase';
+      encounter(e, behind ? 'foe' : null); return;
+    }
+  }
+}
+export function encounter(e, first) {
+  if (G.lock || G.battle) return;
+  G.lock = true;
+  ev('encounter', { foe: e, first });
+}
+
+// ---- interaction: the nearest person, door, chest or exit
+function findPrompt() {
+  const p = G.p, M = G.map;
+  let best = null, bd = 26;
+  const offer = (d, o) => { if (d < bd) { bd = d; best = o; } };
+  for (const n of G.npcs) { if (n.hidden) continue; if (Math.abs(n.y - p.y) < 20) offer(Math.abs(n.x - p.x), { kind: 'npc', ref: n, label: '交談' }); }
+  for (const c of G.chests) if (!c.open && Math.abs(c.y - p.y) < 20) offer(Math.abs(c.x - p.x), { kind: 'chest', ref: c, label: '開箱' });
+  if (M.kind === 'tower') {
+    if (M.exitT && S.flags['boss_' + M.bossT.id] && Math.abs(M.exitT.y - p.y) < 20) offer(Math.abs(M.exitT.x - p.x), { kind: 'exit', label: M.dir === 'down' ? '出洞' : '下塔' });
+    if (Math.abs(M.entryT.y - p.y) < 20) offer(Math.abs(M.entryT.x - p.x) + 6, { kind: 'leave', label: '離開' });
+  } else {
+    for (const b of M.props || []) {
+      if (b.t === 'towerDoor') offer(Math.abs(b.x - p.x), { kind: 'tower', ref: b, label: b.label });
+      if (b.t === 'bell' && !S.flags['bell_' + b.x]) offer(Math.abs(b.x - p.x), { kind: 'bell', ref: b, label: '敲鐘' });
+      if (b.t !== 'house' || !b.use || b.doorX == null) continue;
+      offer(Math.abs(b.x + b.doorX - p.x), { kind: 'door', ref: b, label: b.use === 'inn' ? '投宿' : b.use === 'smith' ? '打鐵' : b.use === 'gamble' ? '賭石' : '入店' });
+    }
+  }
+  G.prompt = p.ground && p.st === 'normal' ? best : null;
+  G.ladderNear = M.kind === 'tower' && !!(ladderAt(M, p.x, p.y, false) || ladderAt(M, p.x, p.y, true));
+}
+function tryExit(side) {
+  const M = G.map, to = M[side];
+  if (!to) return;
+  if (side === 'right' && M.block && !S.flags[M.block]) { if (!G.exitWarned || G.time - G.exitWarned > 3) { G.exitWarned = G.time; ev('blocked'); } return; }
+  if (side === 'right' && M.event && !S.flags[M.event.flag]) { if (!G.exitWarned || G.time - G.exitWarned > 3) { G.exitWarned = G.time; ev('blocked'); } return; }
+  ev('travel', { to, entry: side === 'right' ? 'left' : 'right' });
+}
+// story fights in towns: walk past the spot once the story allows it
+function checkEvent() {
+  const E = G.map.event;
+  if (!E || S.flags[E.flag] || G.lock) return;
+  if (E.need && !S.flags[E.need]) return;
+  if (G.p.x > E.x) { G.lock = true; ev('townBoss', { boss: E.boss, flag: E.flag }); }
+}
+
+// ---- one step of the field
+export function step(dt) {
+  G.time += dt; S.time += dt; G.safeT = Math.max(0, G.safeT - dt);
+  updatePlayer(G.p, dt);
+  if (!G.lock) updFoes(dt);
+  for (const n of G.npcs) n.t += dt;
+  for (const t of G.texts) { t.t += dt; t.y -= dt * 22; }
+  G.texts = G.texts.filter((t) => t.t < 0.9);
+  for (const t of G.toasts) t.t += dt;
+  G.toasts = G.toasts.filter((t) => t.t < t.dur);
+  for (const f of G.fx) f.t += dt;
+  G.fx = G.fx.filter((f) => f.t < (f.life || 1));
+  checkEvent();
+  findPrompt();
+  G.shake = Math.max(0, G.shake - dt * 12); G.flash = Math.max(0, G.flash - dt * 3);
+  const M = G.map, W = M.w || VW;
+  const tgt = clamp(G.p.x - VW / 2 + G.p.face * 24, 0, Math.max(0, W - VW));
+  G.cam = lerp(G.cam, tgt, Math.min(1, dt * 5));
+  if (M.kind === 'tower') { const ty = clamp(G.p.y - 140, 0, M.h - VH); G.camY = lerp(G.camY, ty, Math.min(1, dt * 5)); }
+}
+export { MAPS, rand };

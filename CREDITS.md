@@ -1,0 +1,98 @@
+# Credits
+
+*龍門雙奕・天機行 Longmen Twins: The Road to Tianji* is built on the architecture of *天宇江湖路 Tianyu Roads* (itself a
+descendant of *江湖路 Jianghu Roads*). Its characters, places and story come from the user's own 龍門 world: the films
+《龍門雙奕》 (WulinBricks), 武林積木：龍門江湖 (WulinWorld), 龍門江湖志 (SectsOfLongmen) and LongmenWulin. The loot system
+follows *Moonshadow Castle II: Eclipse Requiem*. All the art and music come from the open packs below. CC0 works need no
+credit but are credited anyway; **the CC-BY works must keep their credits.**
+
+## Music (attribution required for the CC-BY tracks)
+
+Tracks from Tianyu Roads are cuts of tracks shipped with Moonshadow Castle II (up to the first 146 seconds, loudness
+normalised, a 2.5-second fade, 96 kbps MP3). `battle.ogg` and `cave.ogg` are Moonshadow Castle II's own files, unchanged.
+
+| File | Where it plays | Title | Author | Licence | Source |
+|---|---|---|---|---|---|
+| `title.mp3` | title screen | "Moonlit Lullaby for the Lost" | Tsorthan Grove | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | <https://opengameart.org/content/moonlit-lullaby-for-the-lost> |
+| `prologue.mp3` | the prologue | "Vampire's Piano" | TAD | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | <https://opengameart.org/content/vampires-piano> |
+| `mountain.mp3` | 龍門村 | "At Rest" | Kevin MacLeod (incompetech.com) | [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/) | <https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100748> |
+| `market.mp3` | 聽雨樓・十字街 | "Weird Shop" | migfus20 | [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/) | <https://opengameart.org/content/weird-shop-gypsy-guitar> |
+| `canal.mp3` | 寒江閣 | "Reflections Upon the Black Mirror" | Hitctrl | [CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/) | <https://opengameart.org/content/reflections-upon-the-black-mirror> |
+| `frontier.mp3` | 瘦猴坡 | "Castle of Athanasius" | spenceryk99 (Spencer Y.K.) | [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/) | <https://opengameart.org/content/castle-of-athanasius> |
+| `snow.mp3` | 千佛寺 | "The Ice Cavern" | peastman | [CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/) | <https://opengameart.org/content/the-ice-cavern> |
+| `capital.mp3` | 武林盟府 | "Sinfonia Number 5" | Kevin MacLeod (incompetech.com) | [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/) | <https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100673> |
+| `fortress.mp3` | 暴龍崖 and 黑風寨 towers | "Land of Misdeeds" | Jonathan Shaw (InspectorJ, www.jshaw.co.uk) | [CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/) | <https://opengameart.org/content/land-of-misdeeds-rpg-orchestral-essentials-evil-music> |
+| `road1.mp3` | 竹林, 龍門後山 | "Clash Defiant" | Kevin MacLeod (incompetech.com) | [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/) | <https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1600003> |
+| `road2.mp3` | 寒江岸, 赤岩荒道 | "Burnt Spirit" | Kevin MacLeod (incompetech.com) | [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/) | <https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1700053> |
+| `road3.mp3` | 古戰場 | "Crypt" | Machine | [CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/) | <https://opengameart.org/content/crypt> |
+| `battle.ogg` | every battle | "Rites" | Kevin MacLeod (incompetech.com) | [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/) | <https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100722> |
+| `cave.ogg` | 黑風洞 | "Dark Caves" | clymr | [CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/) | <https://opengameart.org/content/dark-caves> |
+| `boss.mp3` | boss fights | "Obliteration" | Kevin MacLeod (incompetech.com) | [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/) | <https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1700042> |
+| `boss2.mp3` | boss fights, 千佛塔 | "(Blood) Stained Glass" | FoxSynergy | [CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/) | <https://opengameart.org/content/blood-stained-glass> |
+| `final.mp3` | 天機瀑布 and the last fight | "Final Count" | Kevin MacLeod (incompetech.com) | [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/) | <https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100657> |
+| `gameover.mp3` | game over | "Bittersweet" | Emma_MA | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | <https://opengameart.org/content/bittersweet> |
+| `ending.mp3` | the ending and credits | "Long Road Ahead" | Kevin MacLeod (incompetech.com) | [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/) | <https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100588> |
+
+Attribution lines:
+
+- "At Rest", "Sinfonia Number 5", "Clash Defiant", "Burnt Spirit", "Rites", "Obliteration", "Final Count", "Long Road Ahead" — Kevin MacLeod (incompetech.com), Licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/
+- "Weird Shop" by migfus20, CC-BY 4.0. Source: https://opengameart.org/content/weird-shop-gypsy-guitar
+- "Reflections Upon the Black Mirror" by Hitctrl, CC-BY 3.0. Source: https://opengameart.org/content/reflections-upon-the-black-mirror
+- "Castle of Athanasius" by spenceryk99 (Spencer Y.K.), CC-BY 4.0. Source: https://opengameart.org/content/castle-of-athanasius
+- "The Ice Cavern" by peastman, CC-BY 3.0. Source: https://opengameart.org/content/the-ice-cavern
+- "Land of Misdeeds" by Jonathan Shaw (InspectorJ, www.jshaw.co.uk), CC-BY 3.0. Source: https://opengameart.org/content/land-of-misdeeds-rpg-orchestral-essentials-evil-music
+- "Crypt" by Machine, CC-BY 3.0. Source: https://opengameart.org/content/crypt
+- "Dark Caves" by clymr, CC-BY 3.0. Source: https://opengameart.org/content/dark-caves
+- "(Blood) Stained Glass" by FoxSynergy, CC-BY 3.0. Source: https://opengameart.org/content/blood-stained-glass
+- "Moonlit Lullaby for the Lost" by Tsorthan Grove, "Vampire's Piano" by TAD and "Bittersweet" by Emma_MA: CC0 (credited anyway).
+
+Licence texts: CC-BY 3.0 <https://creativecommons.org/licenses/by/3.0/>, CC-BY 4.0 <https://creativecommons.org/licenses/by/4.0/>.
+
+## Art
+
+Artwork created by **Luis Zuno (@ansimuz)**, <https://ansimuz.com> (CC0; credit appreciated):
+
+- **gothicvania-patreon** — <https://opengameart.org/content/gothicvania-patreons-collection>
+  - the gothic hero sheet (`assets/sprites/hero.png`, as Moonshadow Castle II cut it; `hero_shoulder.png`, made by Sword Qi).
+    **Every fighter, villain, foe and townsperson in the game is this one sheet**, recoloured in the page from the 龍門
+    sources' minifig colours, with hair, headbands, horns, masks, beards, the football and every weapon drawn in code
+    (`js/cast.js`, `js/chars.js`; townsfolk bodies in `js/render.js` `drawFolk`);
+  - the wolf (`wolf.png`, white and recoloured grey); the hell hound (`hound.png`, recoloured as wild dogs; ansimuz also
+    publishes the hound under CC-BY 3.0 — credited); the clouds (`assets/env/clouds.png`).
+- **gothicvania-town** — <https://opengameart.org/content/gothicvania-town> — the house walls under Chinese roofs drawn in
+  code, the crates, barrel, cart, lamp and well (`props.png`), the townsfolk sheets (`npc-*.png`, loaded but unused) and the
+  cloud-and-peak sky (`sky-clouds.png`).
+- **gothicvania-cemetery** — <https://opengameart.org/content/gothicvania-cemetery-pack> — the moon sky, crags, graveyard
+  hill, gravestones and dead trees.
+- **gothicvania-bridge-expansion** — <https://opengameart.org/content/gothicvania-bridge-expansion-pack-1> — the big tree.
+- **gothicvania-rocky-pass** — <https://opengameart.org/content/gothicvania-rocky-pass-environment> — the frontier sky and rocks.
+- **Mountain at Dusk** — <https://opengameart.org/content/mountain-at-dusk-background> — mountains and pines (recoloured).
+- **Forest Background** — <https://opengameart.org/content/forest-background> — the black forest of 古戰場.
+
+Item and skill icons (`assets/sprites/icons.png`, `js/icons.js`): **496 pixel art icons for medieval/fantasy RPG** by
+**7Soul1 (Henrique Lazarini)**, repacked by gnola14 — <https://opengameart.org/content/496-pixel-art-icons-for-medievalfantasy-rpg>.
+Listed CC0 by the repacker; part of the source set ("Extra 98 Free RPG Icons") is CC-BY 3.0 on OpenGameArt, so
+**credit 7Soul1** (as Moonshadow Castle II does).
+
+All backdrops are recoloured in the page onto each place's palette (each pixel's brightness mapped onto a ramp of colours).
+Drawn in code for this game: the five towers (the red rock spire of 暴龍崖, the timber watchtower of 黑風寨, the cave of 黑風洞,
+the inside of 千佛塔, the cliff and falls of 天機瀑布), ladders, ropes and stairs, roofs, 牌坊, steles, bells, tower doors,
+lanterns, banners, stalls, boats, bamboo, willows, plum trees, the battle effects (crescents of 刀氣, the football and its
+whirlwind, palm prints, falling ice and fire, rings, the 合擊 sweep, the ultimates), the ink-and-sword-flash transition and
+the weather.
+
+## Font
+
+**源雲明體 GenWanMin2 TW** (Regular and SemiBold) by ButTaiwan, based on Adobe's Source Han Serif, SIL Open Font
+License 1.1 (<https://github.com/ButTaiwan/genwan-font>; licence text in `assets/fonts/OFL.txt`). Subset to the characters
+the game uses (`tools/fonts.py`) and self-hosted as WOFF2.
+
+## Sound effects
+
+Synthesized in the browser with WebAudio (after Sword Qi's `audio.js`); no recorded samples.
+
+## Characters, story and code
+
+奕叡, 奕碩, 奕長風, 白先生 / 司徒鎮岳, 鐵無私, 柳寒煙, 小蓮, 苦禪, 冷笑天, 黑熊, 刀疤, 瘦猴, 屠千秋, 鬼面護法, the four 天機鑰
+and the places of 龍門 belong to the user's own 龍門 world (see the README for the file each one comes from). The game's
+own dialogue, side tasks, uniques and sets are written for it. Code: plain ES modules, no libraries.
