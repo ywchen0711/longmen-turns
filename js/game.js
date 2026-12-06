@@ -167,7 +167,7 @@ export function updFollowers(dt) {
     else { f.anim = 'idle'; f.frame = Math.floor(G.time * 6 + i * 1.7) % 4; if (f.still > 0.25) f.face = p.face; }
   }
 }
-// ---- 路人: passers-by in towns, on the same drawFolk bodies as the named folk (chars.js makePasser). They walk a stretch
+// ---- 路人: passers-by in towns, on the party's own hero-sheet figure (chars.js makePasser, render.js drawCivil). They walk a stretch
 // of street, stop, look about, and one pair stands chatting. They never block the way or a talk prompt (drawn behind,
 // not solid).
 const TOWN_PASSERS = { longmen: ['porter', 'lady', 'elder', 'villager', 'child', 'traveller'], tingyu: ['lady', 'porter', 'scholar', 'villager', 'elder', 'traveller', 'child'], hanjiang: ['villager', 'scholar', 'lady', 'traveller'],

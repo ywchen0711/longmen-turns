@@ -56,7 +56,7 @@ Artwork created by **Luis Zuno (@ansimuz)**, <https://ansimuz.com> (CC0; credit 
   - the gothic hero sheet (`assets/sprites/hero.png`, as Moonshadow Castle II cut it; `hero_shoulder.png`, made by Sword Qi).
     **Every fighter, villain, foe and townsperson in the game is this one sheet**, recoloured in the page from the 龍門
     sources' minifig colours, with hair, headbands, horns, masks, beards, the football and every weapon drawn in code
-    (`js/cast.js`, `js/chars.js`; townsfolk bodies in `js/render.js` `drawFolk`);
+    (`js/cast.js`, `js/chars.js`; townsfolk re-dressed in `js/render.js` `drawCivil`, children in `drawFolk`);
   - the wolf (`wolf.png`, white and recoloured grey); the hell hound (`hound.png`, recoloured as wild dogs; ansimuz also
     publishes the hound under CC-BY 3.0 — credited); the clouds (`assets/env/clouds.png`).
 - **gothicvania-town** — <https://opengameart.org/content/gothicvania-town> — the house walls under Chinese roofs drawn in
@@ -69,7 +69,8 @@ Artwork created by **Luis Zuno (@ansimuz)**, <https://ansimuz.com> (CC0; credit 
 - **Mountain at Dusk** — <https://opengameart.org/content/mountain-at-dusk-background> — mountains and pines (recoloured).
 - **Forest Background** — <https://opengameart.org/content/forest-background> — the black forest of 古戰場.
 
-Passers-by (路人) are drawn in code on the same bodies as the named townsfolk (`drawFolk`, hero-sheet heads).
+Grown-up townsfolk and passers-by (路人) use the gothic hero sheet's idle frames above, recoloured and re-dressed in code
+(`js/render.js` `drawCivil`); children are drawn in code (`drawFolk`).
 
 Item and skill icons (`assets/sprites/icons.png`, `js/icons.js`): **496 pixel art icons for medieval/fantasy RPG** by
 **7Soul1 (Henrique Lazarini)**, repacked by gnola14 — <https://opengameart.org/content/496-pixel-art-icons-for-medievalfantasy-rpg>.

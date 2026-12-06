@@ -421,13 +421,15 @@ window.__jhCloseup = (key, sc = 6) => {
 // every kind of passer-by beside 奕叡 and 奕碩: standing, and two steps of the walk
 import { makePasser, PASSER_KINDS as PK } from './chars.js';
 window.__jhPasserSheet = (sc = 4) => {
-  const kinds = Object.keys(PK), cw = 34, c = canvas(cw * (2 + kinds.length * 3) + 20, 76), g = c.getContext('2d');
+  const kinds = Object.keys(PK), named = ['f_bai_npc', 'f_zhanggui', 'f_dashen', 'f_wudadan'], cw = 34, c = canvas(cw * (2 + named.length + kinds.length * 3) + 20, 76), g = c.getContext('2d');
   g.fillStyle = '#3a4250'; g.fillRect(0, 0, c.width, c.height);
   let r0 = 0.41; const rr = () => { r0 = (r0 * 9301 + 0.4929) % 1; return r0; };
+  const label = (s2, x) => { g.fillStyle = '#f4e8c8'; g.font = '7px serif'; g.fillText(s2, x - 10, 74); };
   drawHuman(g, memberC('yirui'), 'idle', 0, 20, 66, 1, { hero: true, t: 0.3 }); drawHuman(g, memberC('yishuo'), 'idle', 1, 20 + cw, 66, 1, { hero: true, t: 0.6 });
-  kinds.forEach((k, i) => { const sp = makePasser(k, rr), C = charOf(sp, 'sheet:' + k), x0 = 20 + cw * (2 + i * 3);
+  named.forEach((k, i) => { const x0 = 20 + cw * (2 + i); drawHuman(g, charOf(NPC_CHARS[k], k), 'idle', i % 4, x0, 66, 1, { t: 0.4 }); label(NPC_CHARS[k].name, x0); });
+  kinds.forEach((k, i) => { const sp = makePasser(k, rr), C = charOf(sp, 'sheet:' + k), x0 = 20 + cw * (2 + named.length + i * 3);
     drawHuman(g, C, 'idle', 0, x0, 66, 1, { t: 0.4 }); drawHuman(g, C, 'idle', 0, x0 + cw, 66, 1, { t: 0.4, walk: 0.25 }); drawHuman(g, C, 'idle', 0, x0 + cw * 2, 66, -1, { t: 0.4, walk: 0.75 });
-    g.fillStyle = '#f4e8c8'; g.font = '7px serif'; g.fillText(k, x0 - 10, 74); });
+    label(k, x0); });
   const big = canvas(c.width * sc, c.height * sc), bg = big.getContext('2d'); bg.imageSmoothingEnabled = false; bg.drawImage(c, 0, 0, big.width, big.height);
   return big.toDataURL();
 };

@@ -134,9 +134,13 @@ SectsOfLongmen's heroes; their builds and robes are this game's.
 
 Every town has 路人 walking the street, stopping and looking about, and a pair chatting: porters with a 扁擔 and two baskets
 under a straw 斗笠, ladies with oil-paper umbrellas, scholars with fans, elders on canes, villagers with back baskets,
-travellers with bundles, monks at 千佛寺 and children. They use the same parametric bodies and hero-sheet heads as the named
-townsfolk (`drawFolk` with a walk loop; kinds in `js/chars.js` `PASSER_KINDS`), drawn behind the named folk so they never
-cover a talk prompt. All sprites draw at whole pixels.
+travellers with bundles, monks at 千佛寺 and children. Grown-up passers-by and the grown-up named townsfolk stand on the
+party's own figure: the ansimuz CC0 hero sheet's idle frames in their colours, re-dressed in code (`js/render.js`
+`drawCivil`). The armour becomes a shaded gown with skirt, sash and hem trim, the cape becomes an outer coat (cut to a
+jacket for 短打), and hats, hair, sleeves, hands and props are drawn on, with a walk loop for the street. Each named
+townsperson keeps his colours, stance, belly and stoop. Children keep the small parametric body (`drawFolk`). Kinds are in
+`js/chars.js` `PASSER_KINDS`. Passers-by are drawn behind the named folk so they never cover a talk prompt. All sprites
+draw at whole pixels.
 
 ## Saves, layouts
 
