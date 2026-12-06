@@ -2,7 +2,7 @@
 // comparison against what is worn, and the town panels: the shop (buy / sell), the smith (精煉 開孔 重鑄 鑲嵌 取玉 合玉),
 // 賭石 (gambling), the inn's 倉庫 (stash) and 同行 (who fights).
 import { clamp } from './util.js';
-import { hit } from './input.js';
+import { hit, lastDevice, touch } from './input.js';
 import { G, S, persist, toast, healAll } from './game.js';
 import { MAPS, MAP_POS, TOWNS } from './world.js';
 import { MEMBERS, SKILLS, COMBOS, memberStats, statsWith, setCounts, skillsOf, skillTier, TIER_NAME, MASTERY, expNext, nextSkill } from './party.js';
@@ -15,6 +15,7 @@ import { canvas } from './util.js';
 import { sfx, isMuted, setMuted } from './audio.js';
 
 const back = () => hit.back || hit.menu || hit.dodge;
+const MEMBER_TABS = [0, 1, 3];   // 隊伍, 裝備, 武學 show one member at a time
 const ITEM_ICON = { med: 'P_Red01', qiPill: 'P_Blue01', bigPill: 'P_Medicine01', antidote: 'I_Antidote', revive: 'P_Yellow01', bun: 'I_C_Bread', lotus: 'I_Leaf' };
 export const classesOwned = () => S.roster.map((id) => MEMBERS[id].cls);
 const equippedBy = (it) => S.roster.find((id) => SLOTS.some((sl) => S.party[id].eq[sl] === it));
@@ -117,7 +118,15 @@ export function drawTooltip(it, x, y, w, m, maxH) {
 UI.updMenu = () => {
   const m = UI.menu;
   if (m.sub) { if (back()) { m.sub = null; sfx.menu(); } return; }
-  if (back()) { UI.menu = null; sfx.menu(); return; }
+  // Esc / the menu button shuts the whole menu; B (Backspace, the pad's B) goes back one level: out of a slot's list
+  // first, and only from the top shuts the menu
+  if (hit.menu) { UI.menu = null; sfx.menu(); return; }
+  if (hit.back || hit.dodge) { if (m.inList) { m.inList = false; m.listWas = false; sfx.menu(); return; } UI.menu = null; sfx.menu(); return; }
+  // the member shown on 隊伍 / 裝備 / 武學: Q / R (PageUp / PageDown), the pad's LB steps to the next
+  if (!m.inList && MEMBER_TABS.includes(m.tab) && S.roster.length > 1) {
+    const n = S.roster.length, d = hit.prevM ? -1 : hit.nextM || hit.med ? 1 : 0;
+    if (d) { m.member = ((m.member || 0) + d + n) % n; if (m.tab !== 0) m.sel = 0; sfx.menu(); }
+  }
   if (hit.left && !m.inList) { m.tab = (m.tab + TABS.length - 1) % TABS.length; m.sel = 0; sfx.menu(); }
   if (hit.right && !m.inList) { m.tab = (m.tab + 1) % TABS.length; m.sel = 0; sfx.menu(); }
   const rows = m.rows || [];
@@ -131,7 +140,9 @@ UI.drawMenu = () => {
   const m = UI.menu, R = drawMenuFrame();
   m.rows = [];
   [drawParty, drawEquip, drawBag, drawSkills, drawQuests, drawMap, drawSystem][m.tab](m, R);
-  const hint = '←→ 分頁　↑↓ 選擇　J 確定　Esc 返回';
+  const many = MEMBER_TABS.includes(m.tab) && S.roster.length > 1 && !m.inList;
+  const hint = touch.on ? '' : lastDevice === 'pad' ? '←→ 分頁　↑↓ 選擇　A 確定　B 上一層' + (many ? '　LB 換人' : '')
+    : '←→ 分頁　↑↓ 選擇　Enter 確定　Backspace 上一層　Esc 關閉' + (many ? '　Q／R 換人' : '');
   text(hint, R.x0 + R.pw / 2, R.y0 + R.ph - R.size * 0.55, R.size * 0.72, '#8a7a60', { align: 'center', kai: true });
 };
 // a column of fighters to pick from
@@ -142,7 +153,10 @@ function memberTabs(m, x, y, w, size) {
 }
 function drawParty(m, R) {
   const size = R.size, M = memberTabs(m, R.x0 + size, R.y0, R.pw - size * 2, size), st = memberStats(M), Mm = MEMBERS[M.id];
-  if (hit.up || hit.down) { /* tabs only */ }
+  // ↑↓ choose the member, Enter puts them in the line-up
+  m.rows = S.roster.map((id) => ({ fn: () => { if (S.active.includes(id)) return; if (S.active.length < 3) S.active.push(id); else S.active[2] = id; sfx.select(); } }));
+  if (m.sel !== (m.member || 0)) { if (m.lastSel === m.sel) m.sel = m.member || 0; else m.member = clamp(m.sel, 0, S.roster.length - 1); }
+  m.lastSel = m.sel;
   const top = R.y0 + size * 2.8;
   const big = canvas(60, 60); drawHuman(big.getContext('2d'), memberC(M.id), 'idle', Math.floor(G.time * 6) % 4, 30, 56, 1, { hero: true, t: G.time, scale: M.id === 'yishuo' ? 0.86 : 1 });
   const sc = Math.max(1.5, Math.min(u(1.4), (R.ph - size * 6) / 60)); drawImg(big, R.x0 + size, top, sc);

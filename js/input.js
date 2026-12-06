@@ -5,7 +5,7 @@ export const held = {}, hit = {};
 const KEYS = {
   ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down',
   KeyJ: 'atk', KeyZ: 'atk', KeyK: 'jump', Space: 'jump', KeyX: 'jump', KeyL: 'dodge', ShiftLeft: 'dodge', ShiftRight: 'dodge', KeyC: 'dodge',
-  KeyI: 'qi', KeyV: 'qi', KeyO: 'guard', KeyF: 'guard', KeyE: 'talk', Enter: 'ok', NumpadEnter: 'ok', Escape: 'menu', KeyM: 'map', Tab: 'menu', KeyU: 'med', Backspace: 'back',
+  KeyI: 'qi', KeyV: 'qi', KeyO: 'guard', KeyF: 'guard', KeyE: 'talk', Enter: 'ok', NumpadEnter: 'ok', Escape: 'menu', KeyM: 'map', Tab: 'menu', KeyU: 'med', Backspace: 'back', KeyQ: 'prevM', KeyR: 'nextM', PageUp: 'prevM', PageDown: 'nextM',
 };
 export let lastDevice = 'key';
 const press = (b) => { if (!held[b]) hit[b] = true; held[b] = true; };

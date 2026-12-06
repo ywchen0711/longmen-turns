@@ -1,5 +1,6 @@
-// The equipment menu by keyboard: Enter on a slot opens its list (and must not pick from it with the same press), ↓ moves, Enter equips.
-//   node tools/equipkeys.mjs [url]
+// The pause menu by keyboard: Enter on a slot opens its list (and must not pick from it with the same press), ↓ moves,
+// Enter equips; Backspace leaves the list but not the menu, then shuts the menu; Esc shuts it from anywhere; ↑↓ on 隊伍
+// and Q / R on 裝備 change the member shown.   node tools/menukeys.mjs [url]
 import { createRequire } from 'module'; import fs from 'fs'; import path from 'path';
 const require = createRequire('C:/WulinBricks/package.json'); const puppeteer = require('puppeteer-core');
 const ROOT = 'C:/LongmenTurns', live = process.argv[2];
@@ -18,11 +19,13 @@ const st = () => p.evaluate(() => { const S = __jh.S, m = __jh.UI.menu, M = S.pa
 // give two weapons so the list has choices
 await p.evaluate(() => { const S = __jh.S; __jh.autoEquip && __jh.autoEquip(); const M = S.party.yirui; const k = Object.keys(M.eq)[0]; const it = M.eq[k]; window.__slotKey = k; S.bag.push(Object.assign(JSON.parse(JSON.stringify(it)), { tag: 'A' })); S.bag.push(Object.assign(JSON.parse(JSON.stringify(it)), { tag: 'B' })); M.eq[k].tag = 'ORIG'; });
 await p.evaluate(() => __jh.menu(1)); await w(300);
-console.log('open   ', JSON.stringify(await st()));
-await p.keyboard.press('Enter'); await w(300);
-console.log('enter1 ', JSON.stringify(await st()));
-await p.keyboard.press('ArrowDown'); await w(200);
-console.log('down   ', JSON.stringify(await st()));
-await p.keyboard.press('Enter'); await w(300);
-console.log('enter2 ', JSON.stringify(await st()));
+const show = (k) => p.evaluate((k) => { const m = __jh.UI.menu, S = __jh.S; return k + ' ' + JSON.stringify(m ? { tab: m.tab, member: S.roster[m.member || 0], inList: !!m.inList, sel: m.sel, worn: S.party.yirui.eq[window.__slotKey] && S.party.yirui.eq[window.__slotKey].tag } : 'menu closed'); }, k);
+const key = async (k, label) => { await p.keyboard.press(k); await w(250); console.log(await show(label || k)); };
+console.log(await show('open 裝備'));
+await key('Enter', 'Enter (open list)'); await key('ArrowDown', 'Down'); await key('Enter', 'Enter (equip B)');
+await key('Enter', 'Enter (open list again)'); await key('Backspace', 'Backspace (leave list)'); await key('Backspace', 'Backspace (shut menu)');
+await p.evaluate(() => __jh.menu(1)); await w(250); await key('Enter', 'reopen, Enter'); await key('Escape', 'Esc (shut from list)');
+await p.evaluate(() => __jh.menu(1)); await w(250); await key('KeyR', 'R (next member)'); await key('KeyQ', 'Q (prev member)');
+await p.evaluate(() => __jh.menu(0)); await w(250); console.log(await show('隊伍')); await key('ArrowDown', 'Down (member)'); await key('ArrowUp', 'Up (member)');
+await p.screenshot({ path: ROOT + '/shots/menu_party_keys.png' }); await p.evaluate(() => __jh.menu(1)); await w(250); await p.screenshot({ path: ROOT + '/shots/menu_equip_keys.png' });
 console.log('errors', errs); await b.close();
