@@ -162,7 +162,7 @@ function drawCanals(g, M, cam, t) {
 }
 
 // ---- scenery (behind the actors)
-function W(text, x, y, o = {}) { G.wtexts.push({ text, x, y, ...o }); }
+function W(text, x, y, o = {}) { G.wtexts.push({ text, x, y, layer: G.wlayer, ...o }); }
 function drawProps(g, M, T, cam, t) {
   const night = T.light === 'night';
   for (const p of M.props || []) {
@@ -524,7 +524,7 @@ const STYLE = {
     g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.35; R(g, x - d * 26 - (d < 0 ? 0 : 0), y - 8, 26 * 1, 16, Q.mid); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
     for (let i = 0; i < 22; i++) { const xx = x - d * i, yy = y + Math.sin(i * 0.4 + t * 12) * 1.2 * (i / 22) + wv * (i / 22); R(g, xx, yy - 5, 1, 10, i % 5 === 0 ? (Q.ink || '#2a1a14') : '#f2e6c8'); px(g, xx, yy - 6, Q.mid); px(g, xx, yy + 5, Q.mid); }
     const gl = q.glyphs || '書'; const ch = gl[Math.floor(q.seed || 0) % gl.length];
-    G.wtexts.push({ text: ch, x: x - d * 8 + cam, y: y + wv * 0.5, size: 11, col: Q.ink || '#2a1410', noShadow: true });
+    G.wtexts.push({ layer: 'front', text: ch, x: x - d * 8 + cam, y: y + wv * 0.5, size: 11, col: Q.ink || '#2a1410', noShadow: true });
     for (let i = 0; i < 4; i++) { const k = ((t * 3 + i / 4 + (q.seed || 0)) % 1); g.globalAlpha = 1 - k; px(g, x - d * (24 + k * 20), y + (rnd(i + (q.seed | 0)) - 0.5) * 18, Q.light); } g.globalAlpha = 1;
   },
   glyph(g, q, x, y, t, cam) { // written characters of light flying in a short column, ink mist behind
@@ -532,7 +532,7 @@ const STYLE = {
     g.globalCompositeOperation = 'lighter';
     for (let k = 0; k < 5; k++) { g.globalAlpha = 0.25 - k * 0.04; R(g, x - d * (6 + k * 6) - 6, y - 8 + Math.sin(t * 9 + k) * 2, 12, 16, Q.mid); }
     g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
-    for (let k = 0; k < 2; k++) G.wtexts.push({ text: gl[(Math.floor(q.seed || 0) + k) % gl.length], x: x - d * k * 11 + cam, y: y + (k ? 5 : -3) + Math.sin(t * 10 + k) * 1.5, size: 10 - k * 2, col: Q.ink || '#ffffff' });
+    for (let k = 0; k < 2; k++) G.wtexts.push({ layer: 'front', text: gl[(Math.floor(q.seed || 0) + k) % gl.length], x: x - d * k * 11 + cam, y: y + (k ? 5 : -3) + Math.sin(t * 10 + k) * 1.5, size: 10 - k * 2, col: Q.ink || '#ffffff' });
   },
   ice(g, q, x, y, t) { // a long shard of ice, frost trailing
     const Q = q.q, ang = q.ang ?? (q.vx > 0 ? 0 : Math.PI), c = Math.cos(ang), s2 = Math.sin(ang);
@@ -796,8 +796,10 @@ function drawWalkers(g, cam, t) {
   }
 }
 // ---- one frame of the world (and, in a fight, the battle on top of it)
-export function renderWorld(g) {
+export function renderWorld(g, ga = null) {   // ga: a second layer for the people (words on the scenery go between)
   const M = G.map, t = G.time, Bt = battle();
+  G.wsplit = !!ga; G.wlayer = 'back';
+  if (ga) { ga.setTransform(1, 0, 0, 1, 0, 0); ga.clearRect(0, 0, VW, VH); }
   const sh = (G.shake > 0 ? (Math.random() - 0.5) * G.shake * 2 : 0) + (Bt && Bt.shake > 0 ? (Math.random() - 0.5) * Bt.shake * 2 : 0);
   G.wtexts = [];
   const lift = Bt ? Bt.lift : 0;
@@ -822,6 +824,11 @@ export function renderWorld(g) {
     for (const p of M.props || []) if (p.t === 'bridge') { const br = PR.archBridge(p.w, 22, ['#1a2232', '#2e3a50', '#4e5e7a']); g.drawImage(br.cv, Math.round(p.x - cam), GROUND - 28); }
     g.save();
   }
+  if (ga) { // from here on (the people, weather, light, a fight) onto the people's layer, with the same transforms
+    g.restore(); g.restore(); g = ga;
+    g.save(); g.translate(Math.round(sh), -lift); g.save(); if (M.kind === 'tower') g.translate(0, -camY);
+  }
+  G.wlayer = 'front';
   if (!Bt && G.goal && !G.demo) drawGoal(g, G.goal, cam, t);
   if (!Bt || Bt.phase === 'gone') {
     drawWalkers(g, cam, t);

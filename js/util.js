@@ -36,4 +36,6 @@ export function crescent(g, cx, cy, Rr, th, ang, color, alpha, squash = 0.8) {
   g.globalAlpha = a0;
 }
 export const KAI = '"JianghuMing","DFKai-SB","BiauKai","Kaiti TC","STKaiti","KaiTi","TW-Kai","Noto Serif TC","Noto Serif CJK TC","Songti TC","PMingLiU",serif';
+// the words painted on the scenery (plaques, banners, signs): 霞鶩文楷 TC, a brush-written 楷書
+export const SIGN = '"JianghuKai",' + KAI;
 export const SANS = '"JianghuMing","Noto Sans TC","Microsoft JhengHei","PingFang TC","Heiti TC",sans-serif';

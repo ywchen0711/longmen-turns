@@ -1,7 +1,7 @@
 // 龍門雙奕・天機行 — boot, the frame loop, the encounter transition, battles in and out, the story's events and the hooks
 // for scripted tests (window.__jh).
 import { VW, VH, canvas, clamp, rnd } from './util.js';
-if (document.fonts) for (const w of [400, 700]) document.fonts.load(`${w} 16px JianghuMing`, '龍門雙奕天機行').catch(() => {});
+if (document.fonts) { for (const w of [400, 700]) document.fonts.load(`${w} 16px JianghuMing`, '龍門雙奕天機行').catch(() => {}); document.fonts.load('16px JianghuKai', '悅來客棧茶').catch(() => {}); }
 import { held, hit, pollPad, bindPointer, endFrame, simHold, simPress, touch } from './input.js';
 import * as AU from './audio.js';
 import { loadArt } from './art.js';
@@ -16,13 +16,15 @@ import { autoEquip, doGamble, openPanel, equip } from './inv.js';
 import { npcTalk, prologue, ending, onEnter, bossScene, finaleLines, ringBell, objective } from './story.js';
 import { rollDrop, seedLoot, COUNTS, makeItem, UNI } from './items.js';
 import { MEMBERS } from './party.js';
-import { UI, bindView, resize, blit, overlayInput, drawOverlays, runScript, queueScript, advance, openMenu, showCols, drawTitle, updTitle, drawGameOver, updGameOver, drawEnding, drawLoading, showMove, updMoveCards, clearMoveCards, takeTaps } from './ui.js';
+import { UI, bindView, resize, blit, blitLayer, drawSigns, overlayInput, drawOverlays, runScript, queueScript, advance, openMenu, showCols, drawTitle, updTitle, drawGameOver, updGameOver, drawEnding, drawLoading, showMove, updMoveCards, clearMoveCards, takeTaps } from './ui.js';
 
 window.__booted = true;   // every module linked (the page's load guard stands down)
 const view = document.getElementById('view');
 bindView(view); resize(); addEventListener('resize', resize);
 bindPointer(view);
 const buf = canvas(VW, VH), BG = buf.getContext('2d');
+// the people (and weather, light, a fight) on a second pixel layer, so the words painted on the scenery go between them
+const abuf = canvas(VW, VH), AG = abuf.getContext('2d');
 const snap = canvas(VW, VH), SG = snap.getContext('2d');
 const unlockAudio = () => AU.unlock();
 addEventListener('pointerdown', unlockAudio); addEventListener('keydown', unlockAudio);
@@ -262,9 +264,11 @@ function tick(dt) {
 let endDone = false;
 function render(dt) {
   UI.clicks = [];
-  renderWorld(BG);
-  if (UI.trans) drawTransition(BG);
+  renderWorld(BG, AG);
+  if (UI.trans) drawTransition(AG);
   blit(buf);
+  if (!(G.battle && (UI.mode === 'play' || UI.thumb))) drawSigns('back');
+  blitLayer(abuf);
   if (UI.mode === 'title') drawTitle(!!loadSaved());
   if (UI.mode === 'gameover') drawGameOver(goT);
   if (UI.mode === 'ending') endDone = drawEnding(endT);

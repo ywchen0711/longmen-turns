@@ -1,7 +1,7 @@
 // Everything drawn at screen resolution over the pixel world: the HUD, signs and names, dialogue boxes with portraits and
 // calligraphy names, title cards, move cards, the pause menu frame, the title screen and the touch controls.
 // The battle menus live in bui.js, the equipment / bag / shops / smith / 賭石 / stash in inv.js. Also runs talk scripts.
-import { VW, VH, clamp, ease, KAI, SANS, rnd, canvas } from './util.js';
+import { VW, VH, clamp, ease, KAI, SANS, SIGN, rnd, canvas } from './util.js';
 import { held, hit, touch, setTouchLayout, lastDevice } from './input.js';
 import { G, S, loadSaved, leadId, persist } from './game.js';
 import { MAPS, MAP_POS, TOWNS } from './world.js';
@@ -78,12 +78,17 @@ export function blit(buf) {
   V.imageSmoothingEnabled = false;
   V.drawImage(buf, 0, 0, VW, VH, ox, oy, VW * s, VH * s);
 }
-function drawSigns() {
+// the people's layer over the scenery and its painted words
+export function blitLayer(buf) { V.imageSmoothingEnabled = false; V.drawImage(buf, 0, 0, VW, VH, ox, oy, VW * s, VH * s); }
+// layer 'back': words painted on the scenery (behind anyone walking past), in the brush 楷書; 'front': words over the
+// people (a 首領 mark, a goal label); none: all of them (a frame drawn on one layer)
+export function drawSigns(layer) {
   V.save(); V.beginPath(); V.rect(ox, oy, VW * s, VH * s); V.clip();
   for (const t of G.wtexts || []) {
+    if (layer && (t.layer || 'back') !== layer) continue;
     const x = wx(t.x), y = wy(t.y), size = u(t.size || 8);
     if (x < -100 || x > W + 100) continue;
-    V.font = F(size, 700, KAI); V.textAlign = 'center'; V.textBaseline = 'middle';
+    V.font = F(size, 700, (t.layer || 'back') === 'back' ? SIGN : KAI); V.textAlign = 'center'; V.textBaseline = 'middle';
     if (t.vertical) { const n = t.text.length; for (let i = 0; i < n; i++) { V.fillStyle = t.col; V.fillText(t.text[i], x, y + (i - (n - 1) / 2) * size * 1.02); } continue; }
     if (!t.noShadow) { V.fillStyle = 'rgba(0,0,0,0.6)'; V.fillText(t.text, x + size * 0.06, y + size * 0.06); }
     V.fillStyle = t.col; V.fillText(t.text, x, y);
@@ -393,7 +398,7 @@ const CREDITS = [
   ['龍門雙奕・天機行', 'Longmen Twins: The Road to Tianji'], ['', ''], ['人物與故事', 'Characters and story'], ['《龍門雙奕》・武林積木：龍門江湖', '奕叡、奕碩、柳寒煙、苦禪、冷笑天、白先生……'], ['', ''],
   ['美術', 'Art'], ['Luis Zuno (@ansimuz)', 'Gothicvania 系列與山林背景（CC0）'], ['7Soul1 (Henrique Lazarini)', 'RPG 圖示（CC0／CC-BY 3.0）'], ['造型', 'Sprites'], ['以 ansimuz 的哥德劍士為底', '換色並以程式畫上髮冠、面具、足球與兵器'], ['ansimuz《Gothicvania Town》的鎮民', '逐格改畫為全部配角與路人（CC0）'], ['', ''],
   ['音樂', 'Music'], ['Kevin MacLeod (incompetech.com)', 'CC-BY 4.0'], ['Hitctrl・el-corleo・FoxSynergy・peastman・Machine', 'CC-BY 3.0'], ['migfus20・spenceryk99 (Spencer Y.K.)', 'CC-BY 4.0'], ['Jonathan Shaw (InspectorJ, www.jshaw.co.uk)', 'CC-BY 3.0'],
-  ['Tsorthan Grove・TAD・Emma_MA', 'CC0'], ['字型', 'Font'], ['源雲明體 GenWanMin2 TW（ButTaiwan）', 'SIL OFL 1.1'], ['', ''], ['完整名單見 CREDITS.md', ''], ['', ''], ['雙奕出，天機變', '感謝遊玩'],
+  ['Tsorthan Grove・TAD・Emma_MA', 'CC0'], ['字型', 'Font'], ['源雲明體 GenWanMin2 TW（ButTaiwan）', 'SIL OFL 1.1'], ['霞鶩文楷 TC（LXGW WenKai）', 'SIL OFL 1.1'], ['', ''], ['完整名單見 CREDITS.md', ''], ['', ''], ['雙奕出，天機變', '感謝遊玩'],
 ];
 export function drawEnding(t) {
   const size = fs(8, 15), y0 = H + size * 2 - t * size * 1.8;
@@ -450,10 +455,11 @@ export function overlayInput(dt) {
   return true;
 }
 export function drawOverlays(dt) {
-  if (UI.thumb) { if (!G.battle) drawSigns(); drawThumbTitle(); return; }
-  if (UI.mode !== 'play') drawSigns();
+  const sl = G.wsplit ? 'front' : null;   // the back layer went down with the scenery (main.js render)
+  if (UI.thumb) { if (!G.battle) drawSigns(sl); drawThumbTitle(); return; }
+  if (UI.mode !== 'play') drawSigns(sl);
   if (UI.mode === 'play') {
-    if (!G.battle) { drawSigns(); drawNames(); if (!UI.trans) drawHUD(); }
+    if (!G.battle) { drawSigns(sl); drawNames(); if (!UI.trans) drawHUD(); }
     else if (!UI.trans) { UI.drawBattle(dt); drawToasts(); }
     drawCols(dt);
     drawMoveCards();
