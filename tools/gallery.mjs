@@ -31,6 +31,7 @@ const tag = live ? '_live' : '';
 if (!live) {
   fs.writeFileSync('shots/candidates50.png', Buffer.from((await p.evaluate(() => window.__galleryContact(3))).split(',')[1], 'base64'));
   fs.writeFileSync('shots/eyes_compare.png', Buffer.from((await p.evaluate(() => window.__galleryEyes(3))).split(',')[1], 'base64'));
+  fs.writeFileSync('shots/walk_cycles.png', Buffer.from((await p.evaluate(() => window.__galleryWalkCycles(2))).split(',')[1], 'base64'));
   fs.writeFileSync('shots/candidates50_walk.png', Buffer.from((await p.evaluate(() => window.__galleryWalkSheet(3))).split(',')[1], 'base64'));
 }
 await p.screenshot({ path: 'shots/gallery' + tag + '.png' });

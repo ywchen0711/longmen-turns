@@ -86,6 +86,16 @@ window.__galleryWalkSheet = (sc = 3) => {   // every candidate at one point of t
   const big = canvas(c.width * sc, c.height * sc), bg = big.getContext('2d'); bg.imageSmoothingEnabled = false; bg.drawImage(c, 0, 0, big.width, big.height);
   return big.toDataURL();
 };
+// every candidate's walk, 8 frames each (two blocks of 25 rows), for checking the arms
+window.__galleryWalkCycles = (sc = 2) => {
+  const N = 8, half = 25, c = canvas(CW * N * 2 + 40, half * CH), g = c.getContext('2d');
+  g.fillStyle = '#1e2430'; g.fillRect(0, 0, c.width, c.height);
+  CANDIDATES.forEach((w, i) => { const col = Math.floor(i / half), row = i % half, x0 = col * (CW * N + 40);
+    for (let f = 0; f < N; f++) { const b = canvas(CW, CH), bg2 = b.getContext('2d'); ruler(bg2); drawWho(bg2, w, 0.4 + f * 0.1, f / N); g.drawImage(b, x0 + f * CW, row * CH); }
+    g.fillStyle = '#f4e8c8'; g.font = '8px serif'; g.fillText(w.n + ' ' + w.role, x0 + 2, row * CH + 9); });
+  const big = canvas(c.width * sc, c.height * sc), bg = big.getContext('2d'); bg.imageSmoothingEnabled = false; bg.drawImage(c, 0, 0, big.width, big.height);
+  return big.toDataURL();
+};
 // both eyes side by side: every figure in each version, and close-ups of five faces (original left, smaller right)
 window.__galleryEyes = (sc = 3) => {
   const a = sheet(sc, ALL(), 13, false), b = sheet(sc, ALL(), 13, true);
