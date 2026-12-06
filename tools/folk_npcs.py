@@ -51,15 +51,16 @@ SKIN = {'s': '#e1924d', 'S': '#ffd9b9', 'x': '#b8683a', 'b': '#983e1d', 'm': '#a
 
 class Frame:
     """A frame as a grid of palette letters (None = transparent); new colours are stored as '#rrggbb'."""
-    def __init__(self, im):
+    def __init__(self, im, pad=PAD):
         im = im.convert('RGBA')
-        self.w, self.h = im.width, im.height + PAD
+        self.w, self.h = im.width, im.height + pad
+        PADN = pad
         self.g = [[None] * self.w for _ in range(self.h)]
         for y in range(im.height):
             for x in range(im.width):
                 p = im.getpixel((x, y))
                 if p[3]:
-                    self.g[y + PAD][x] = REV.get('%02x%02x%02x' % p[:3], '#%02x%02x%02x' % p[:3])
+                    self.g[y + PADN][x] = REV.get('%02x%02x%02x' % p[:3], '#%02x%02x%02x' % p[:3])
 
     def get(self, x, y):
         return self.g[y][x] if 0 <= x < self.w and 0 <= y < self.h else None
@@ -105,6 +106,21 @@ class Frame:
         keep = [r for y, r in enumerate(self.g) if y not in rows]
         self.g = [[None] * self.w for _ in range(self.h - len(keep))] + keep
 
+    def dup(self, rows):
+        """repeat whole rows (a taller figure, never scaled); everything above them rises, the feet stay"""
+        out = []
+        for y, r in enumerate(self.g):
+            out.append(r)
+            if y in rows:
+                out.append(list(r))
+        self.g = out[len(out) - self.h:]
+
+    def widen(self, cx, n, y0):
+        """repeat column cx n times in every row from y0 down (a broader body); the rows above grow at the edge"""
+        for y, r in enumerate(self.g):
+            self.g[y] = r[:cx] + [r[cx]] * n + r[cx:] if y >= y0 else r + [None] * n
+        self.w += n
+
     def image(self):
         im = Image.new('RGBA', (self.w, self.h))
         for y in range(self.h):
@@ -115,13 +131,92 @@ class Frame:
         return im
 
 
-def frames(name):
+def frames(name, pad=PAD):
     out = {}
     for anim in ('idle', 'walk'):
         fs = glob.glob(os.path.join(SRC, f'{name}-{anim}', '*.png'))
         fs.sort(key=lambda f: int(f.rsplit('-', 1)[1].split('.')[0]))
-        out[anim] = [Frame(Image.open(f)) for f in fs]
+        out[anim] = [Frame(Image.open(f), pad) for f in fs]
     return out
+
+
+def clusters(F, cols, y0):
+    seen, out = set(), []
+    for x, y, c in F.rows(y0, F.h, cols):
+        if (x, y) in seen:
+            continue
+        st, cl = [(x, y)], []
+        seen.add((x, y))
+        while st:
+            p = st.pop(); cl.append(p)
+            for dx in (-1, 0, 1):
+                for dy in (-1, 0, 1):
+                    q = (p[0] + dx, p[1] + dy)
+                    if q not in seen and F.get(*q) in cols:
+                        seen.add(q); st.append(q)
+        out.append(cl)
+    return out
+
+
+def near_hand(F, y0, sleeve, reach):
+    """the hand of the near arm (the one in front of the body): the skin cluster below y0 touching its sleeve"""
+    best = None
+    for cl in clusters(F, {'s'}, y0):
+        near = any(F.get(x + dx, y + dy) in sleeve for x, y in cl for dx in range(-reach, reach + 1) for dy in range(-reach, 1))
+        if near and (best is None or len(cl) > len(best)):
+            best = cl
+    return [(x, y, F.get(x, y)) for x, y in best] if best else None
+
+
+# ---- props, drawn by hand (ASCII art, whole pixels); each is held in the near hand, so it follows the hand frame by
+# frame; the hand's own pixels are put back over the grip
+PROP_PAL = {'d': '#4a3018', 'l': '#c8a060', 't': '#8a5a2a', 'A': '#3a2412', 'b': '#c8a060', 'c': '#8a5a2a', 'r': '#6a4a2a',
+            'w': '#ffffff', 'W': '#c8c8cc', 'h': '#8a5a2a', 's': '#e8ecf2', 'S': '#9aa0aa', 'q': '#c02020', 'R': '#c8503e',
+            'e': '#e8a070', 'k': '#8a2a22', 'K': '#5a3a20', 'C': '#ece6d8', 'n': '#2a2a34', 'o': '#4a3018', 'O': '#7a5030'}
+FAN = ['  t', ' lt', ' ld', 'ld ', 'd  ']                    # a closed folding fan, up and forward from the grip
+ABACUS = ['AAAAAAA', 'AbcbcbA', 'ArrrrrA', 'AcbcbbA', 'AAAAAAA']
+WHISK = ['   wh', '  wWh', ' wW h', ' wW  ', 'wW   ', 'w    ']
+SPEAR = [' s ', ' s ', 'sSs', ' S ', 'qqq', ' q ']
+UMBRELLA = ['       t       ', '    kRRRRRk    ', '  kRReRRReRRk  ', 'kRRReRRRRReRRRk', 'K K K K K K K K']
+
+
+def hold(F, hand, prop, head_top, L):
+    if not hand:
+        return
+    xs = [x for x, y, c in hand]; ys = [y for x, y, c in hand]
+    hx, hy, hb = round(sum(xs) / len(xs)), min(ys), max(ys)
+    pal = dict(PROP_PAL)
+    if prop == 'fan':
+        F.stamp(hx, hy - 5, FAN, pal)
+    elif prop == 'abacus':
+        F.stamp(hx - 3, hb, ABACUS, pal)
+    elif prop == 'whisk':
+        F.stamp(hx - 3, hy - 5, WHISK, pal)
+    elif prop in ('banner', 'spear', 'staff'):
+        px = hx + 1
+        top = head_top - (12 if prop == 'spear' else 9)
+        bottom = hb + (7 if prop == 'spear' else 3)
+        for y in range(top, bottom + 1):
+            if F.get(px, y) is None or hy - 2 <= y <= hb + 1:
+                F.set(px, y, pal['o'] if y % 3 else pal['O'])
+        if prop == 'spear':
+            F.stamp(px - 1, top - 6, SPEAR, pal, under=True)
+        elif prop == 'banner':                            # 算命幡: a crossbar and a cloth with two lines of writing
+            for x in range(px, px + 6):
+                F.set(x, top, pal['A'])
+            for y in range(top + 1, top + 11):
+                for x in range(px + 1, px + 6):
+                    if F.get(x, y) is None:
+                        edge = x == px + 5 or y == top + 10
+                        F.set(x, y, pal['W'] if edge else pal['n'] if (x in (px + 2, px + 4) and 2 < y - top < 9 and y % 2) else pal['C'])
+    elif prop == 'club':
+        for y in range(hb, hb + 9):
+            for x in (hx - 1, hx):
+                F.set(x, y, pal['o'] if x == hx else pal['O'])
+        for x in range(hx - 2, hx + 2):
+            F.set(x, hb + 9, pal['A']); F.set(x, hb + 8, pal['o'])
+    for x, y, c in hand:                                  # the fingers over the grip
+        F.set(x, y, c)
 
 
 def recolour(F, fn):
@@ -162,11 +257,13 @@ SLIM_HEAD = {
     'guan': ['   kkkkk  ', '   kHkkk  ', 'X  kHkkk  X', 'XXkkkkkkkXX', ' kkkkkkkkk', ' DDDDDDDDD'],  # 烏紗帽
     'yayi': ['          ', '  kkkkkk  ', '  kHkkkk  ', '  kHkkkk  ', ' kkkkkkkkk', ' DDDDDDDDD'],     # 衙役's black hat
     'bald': ['          ', '          ', '    bssb  ', '  bsSSssb ', ' bsSsssssb', ' bsssssssb'],
+    'helm': ['     qq    ', '    qqq    ', '     S     ', '   kkkkk   ', '  kHHkkkk  ', ' kHkkkkkkk ', ' HHHHHHHHHH', ' DDDDDDDDDD', ' kD        '],
 }
 SLIM_BACK = {  # at (fx-7, fr): what hangs at the back of the head (rows down from the face's top row)
     'wrap': ['kk', ' k', ' k'],
     'fangjin': ['k ', 'k ', ' k', ' k'],
     'pony': [' a', 'ah', 'ah', 'ah', 'ah', ' a', ' a'],
+    'helm': ['kk', 'kk', 'kD', 'D '],
 }
 DOULI = [  # 15 wide; its last row (the rim's shadow) sits on the brow row
     '......lLl......',
@@ -194,6 +291,7 @@ def slim(F, anim, i, L):
         F.set(fx - 6, y, None)
         if y > fr + 2:
             F.set(fx - 5, y, None)
+    hand = near_hand(F, fr + 8, {'W'}, 2)                 # the near hand (by its lit sleeve), for a prop
     # the beard: full (his own), a goatee, or shaved to the jaw
     beard = L.get('beard', 'full')
     if beard != 'full':
@@ -248,8 +346,32 @@ def slim(F, anim, i, L):
         cl0 = F.span(fr + 6, {collar})
         sx0, sy0 = (cl0[0] - 2 if cl0 else fx - 2), fr + 7
         for x, y, c in list(F.rows(fr + 6, waist - 2, {robe[0], robe[1]})):
-            if (x - sx0) ** 2 + (y - sy0) ** 2 <= 30:
+            if (x - sx0) ** 2 + (y - sy0) ** 2 <= (13 if L.get('armour') else 30):
                 F.set(x, y, torso[0] if c == robe[0] else torso[1])
+    if L.get('armour'):                                   # 札甲: lamellar over the torso, shoulders and a skirt to the knee
+        mt = tones(L['armour'])
+        lace = L.get('lace', '#7a2a2a')
+        cl0 = F.span(fr + 6, {collar})
+        sx0, sy0 = (cl0[0] - 2 if cl0 else fx - 2), fr + 7
+        plate = set(torso[:3]) if jk else set()
+        reg = [(x, y) for x, y, c in F.rows(fr + 6, waist - 2, plate)]
+        reg += [(x, y) for x, y, c in F.rows(waist - 2, waist + 6, {tro[1], tro[2], robe[1], robe[2]})]
+        xs0 = {}
+        for x, y in reg:
+            xs0[y] = min(xs0.get(y, 99), x)
+        for x, y in reg:                                  # rows of small plates: a lit top edge, the plate, a laced seam
+            band, row = (y - fr) % 3, (y - fr) // 3
+            if band == 2:
+                c = lace if (x + row) % 3 == 0 else mt[3]
+            elif band == 0:
+                c = mt[0] if (x + row * 2) % 3 else mt[1]
+            else:
+                c = mt[1] if (x + row * 2) % 3 else mt[2]
+            if x == xs0[y]:
+                c = mt[2] if band != 2 else mt[3]         # the back edge in shadow
+            F.set(x, y, c)
+        for x, y, c in list(F.rows(gy - 6, gy + 1, {tro[1], tro[2], tro[3]})):
+            F.set(x, y, '#2a2228' if (x + y) % 3 else '#4a3c44')   # boots
     if not short:                                         # the robe skirt to the ankles
         hem = gy - 4 if anim == 'idle' else gy - 6
         rs = {robe[1], robe[2]}
@@ -310,11 +432,18 @@ def slim(F, anim, i, L):
                 for x in range(fx - 7, fx - 1):
                     if F.get(x, y) in hp:
                         F.set(x, y, SKIN['b'] if F.get(x - 1, y) is None else SKIN['s'])
-        F.stamp(fx - 4, fr - 6, SLIM_HEAD['topknot' if head == 'pony' else head], pal)
+        if head == 'helm':
+            pal['q'] = L.get('plume', '#c02020'); pal['S'] = '#e8ecf2'
+        art = SLIM_HEAD['topknot' if head == 'pony' else head]
+        F.stamp(fx - 4, fr - len(art), art, pal)
         if head in SLIM_BACK:
             F.stamp(fx - 7, fr, SLIM_BACK[head], pal)
         if head in ('topknot', 'pony') and L.get('band'):
             F.set(fx + 1, fr - 4, L['band']); F.set(fx + 2, fr - 4, L['band'])
+    if L.get('prop'):
+        hold(F, hand, L['prop'], fr - (9 if head == 'helm' else 6), L)
+    if L.get('tall'):                                     # a taller figure: whole leg rows repeated, never scaled
+        F.dup(set([gy - 13, gy - 11, gy - 9, gy - 7][:L['tall']]))
     if L.get('child'):                                    # a child: whole rows out of the torso and the shins
         F.cut({fr + 8, fr + 9, fr + 10, fr + 11} | set(range(gy - 14, gy - 6)))
 
@@ -367,6 +496,7 @@ def stout(F, anim, i, L):
         if F.get(mx, er + 3) == 's':
             F.set(mx, er + 3, SKIN['m']); F.set(mx - 1, er + 3, SKIN['m'])
     neck = (ax + 5, chin + 1)
+    hand = near_hand(F, chin + 1, {'p', 'g', 'd'}, 1)     # the near hand (by its sleeve), for a prop
     upper = L.get('upper', 'jacket')
     jac = tones(L.get('jacket', '#4a5a7a'))
     low = tones(L.get('lower', '#8e8a84'))
@@ -460,6 +590,12 @@ def stout(F, anim, i, L):
     F.stamp(ax, hy, STOUT_HEAD[L.get('head', 'bald')], pal)
     if L.get('beads'):
         F.stamp(ax, chin + 1, BEADS, {'a': '#4a2c18', 'A': '#b08050', 'G': '#f0c850'})
+    if L.get('prop'):
+        hold(F, hand, L['prop'], hy, L)
+    if L.get('tall'):                                     # taller: whole leg rows repeated; broader: whole columns
+        F.dup(set([gy - 11, gy - 9, gy - 7, gy - 5][:L['tall']]))
+    if L.get('broad'):
+        F.widen(ax + 7, L['broad'], chin + 2)
 
 
 # ============================================================================================================ elder
@@ -613,6 +749,21 @@ def woman(F, anim, i, L):
         F.stamp(ax, t + 10, WOMAN_TAIL, pal)
     if L.get('flower'):
         F.set(ax + 6, t + 2, L['flower']); F.set(ax + 7, t + 1, L['flower'])
+    prop = L.get('prop')
+    if prop:                                              # held at the folded arm's front (her hands are in the sleeves)
+        best = None
+        for y in range(tie - 6, tie - 1):
+            sp = F.span(y, {top[0], top[1], top[2]})
+            if sp and (best is None or sp[1] > best[0]):
+                best = (sp[1], y)
+        gx, gy0 = best
+        if prop == 'umbrella':                            # 油紙傘: the shaft up past her face, the canopy over her head
+            for y in range(t - 2, gy0 + 1):
+                if F.get(gx + 1, y) is None or y >= gy0 - 1:
+                    F.set(gx + 1, y, '#6a4a2a' if y % 3 else '#8a6a3a')
+            F.stamp(gx + 1 - 7, t - 7, UMBRELLA, PROP_PAL)
+        elif prop == 'fan':
+            F.stamp(gx, gy0 - 5, FAN, PROP_PAL)
     if L.get('child'):
         F.cut({tie - 3, tie - 2, tie + 3, tie + 4, tie + 5, tie + 7, tie + 8, tie + 9, tie + 11, tie + 12})
 
@@ -625,17 +776,17 @@ FPS = {'slim': 5, 'stout': 5, 'elder': 4, 'woman': 6}
 # key: (body, roles shown in the review, options)
 LOOKS = {
     # ---- slim
-    'merchant': ('slim', '富商・錢萬里', dict(head='cap', robe='#7290b4', torso='#34405e', sash='#a8342e', purse=1, trim='#c8a040')),
-    'clerk': ('slim', '瘦高賬房', dict(head='cap', robe='#6a7a6a', beard='goatee', sash='#3a3a44', knob='#3a3a44', headc='#24242c')),
-    'scholar': ('slim', '書生', dict(head='fangjin', robe='#e0dccf', beard='none', sash='#3a3a48', collar='#3a3a48', trim='#3a3a48')),
-    'poet': ('slim', '文對仗', dict(head='fangjin', robe='#e8e0d0', torso='#3a3a44', beard='goatee', sash='#3a3a44', trim='#e8e0d0')),
+    'merchant': ('slim', '富商・錢萬里', dict(prop='abacus', head='cap', robe='#7290b4', torso='#34405e', sash='#a8342e', purse=1, trim='#c8a040')),
+    'clerk': ('slim', '瘦高賬房', dict(prop='abacus', head='cap', robe='#6a7a6a', beard='goatee', sash='#3a3a44', knob='#3a3a44', headc='#24242c')),
+    'scholar': ('slim', '書生', dict(prop='fan', head='fangjin', robe='#e0dccf', beard='none', sash='#3a3a48', collar='#3a3a48', trim='#3a3a48')),
+    'poet': ('slim', '文對仗', dict(prop='fan', head='fangjin', robe='#e8e0d0', torso='#3a3a44', beard='goatee', sash='#3a3a44', trim='#e8e0d0')),
     'innkeeper': ('slim', '溫如玉', dict(head='fangjin', robe='#4a8a6a', beard='none', sash='#2a4a3a', headc='#1e2a24')),
-    'storyteller': ('slim', '說書人', dict(head='fangjin', robe='#8a9aac', beard='goatee', sash='#4a5a6c')),
+    'storyteller': ('slim', '說書人', dict(prop='fan', head='fangjin', robe='#8a9aac', beard='goatee', sash='#4a5a6c')),
     'oldscholar': ('slim', '老學究', dict(head='fangjin', robe='#4a5a6a', hair='grey', beardc='grey', sash='#2a3440')),
-    'advisor': ('slim', '師爺', dict(head='fangjin', robe='#3a4a3a', beard='goatee', sash='#1e2a1e', headc='#141418')),
-    'seer': ('slim', '算命先生・胡半仙', dict(head='topknot', hair='grey', beardc='grey', beard='goatee', robe='#2a3050', sash='#e8d8a0', band='#e8d8a0')),
-    'taoist': ('slim', '高個道士', dict(head='topknot', hair='grey', beardc='white', robe='#5a6a8a', sash='#2a3a5a', band='#e8d8a0', trim='#e8e8e0')),
-    'elderm': ('slim', '白髮長老', dict(head='topknot', hair='white', beardc='white', robe='#c8c8c0', sash='#5a5a64', band='#8a8a94')),
+    'advisor': ('slim', '師爺', dict(prop='fan', head='fangjin', robe='#3a4a3a', beard='goatee', sash='#1e2a1e', headc='#141418')),
+    'seer': ('slim', '算命先生・胡半仙', dict(prop='banner', pad=12, head='topknot', hair='grey', beardc='grey', beard='goatee', robe='#2a3050', sash='#e8d8a0', band='#e8d8a0')),
+    'taoist': ('slim', '高個道士', dict(prop='whisk', head='topknot', hair='grey', beardc='white', robe='#5a6a8a', sash='#2a3a5a', band='#e8d8a0', trim='#e8e8e0')),
+    'elderm': ('slim', '白髮長老', dict(prop='staff', pad=10, head='topknot', hair='white', beardc='white', robe='#c8c8c0', sash='#5a5a64', band='#8a8a94')),
     'changfeng': ('slim', '奕長風', dict(head='topknot', hair='grey', beardc='grey', robe='#2a4a52', sash='#26335e', sword=1, band='#c8a040', trim='#c8a040')),
     'xia': ('slim', '長腿遊俠', dict(head='pony', beard='none', robe='#2a2a3a', sash='#8a2a2a', sword=1, band='#8a2a2a')),
     'chu': ('slim', '楚天闊', dict(head='pony', beard='none', robe='#3a6ac8', sash='#e8f0ff', sword=1, band='#e8f0ff', trim='#e8f0ff')),
@@ -647,7 +798,7 @@ LOOKS = {
     'hunter': ('slim', '獵戶', dict(head='topknot', short=1, robe='#6a4a2a', tro='#4a3a2a', sash='#c8a878', band='#c8a878')),
     'apprentice': ('slim', '鐵匠學徒・頑皮少年', dict(head='wrap', headc='#5a4020', beard='none', short=1, robe='#6a5038', tro='#a89878', sash='#3a2a1e')),
     'yayi': ('slim', '衙役', dict(head='yayi', headc='#1a1a24', beard='none', robe='#a02a2a', torso='#1a1a24', sash='#e8c868', trim='#e8c868')),
-    'guard': ('slim', '城門守衛', dict(head='yayi', headc='#3a3e48', robe='#5a606a', torso='#7a2a2a', sash='#2a2a34', sword=1, trim='#9aa0aa')),
+    'guard': ('slim', '城門守衛', dict(head='helm', headc='#8a909a', armour='#8a909a', lace='#8a2a2a', plume='#c02020', robe='#7a2a2a', torso='#4a2626', short=1, tro='#3a3a44', wraps='#3a3036', sash='#5a3a2a', prop='spear', tall=4, pad=24)),
     'herbboy': ('slim', '採藥少年', dict(head='wrap', headc='#e8d8b0', beard='none', short=1, robe='#7a8a5a', tro='#b8a888', sash='#5a6a3a')),
     # ---- children (the slim body and the woman with rows taken out)
     'boy': ('slim', '小虎', dict(child=1, head='topknot', beard='none', short=1, robe='#3a8ad8', tro='#e8e0d0', sash='#2a5a8a', band='#e02a2a')),
@@ -661,17 +812,17 @@ LOOKS = {
     # ---- stout
     'monk': ('stout', '魁梧武僧', dict(head='bald', upper='kasaya', beads=1, lower='#8e8a84')),
     'cook': ('stout', '矮胖廚子・牛飽飽', dict(head='wrap', headc='#f0ece0', jacket='#e8dcc8', lower='#8a8478', lowmode='trousers', sash='#a83a2a', trim='#a83a2a')),
-    'shopkeep': ('stout', '胖掌櫃・掌櫃', dict(head='wrap', headc='#c8a040', beard='short', jacket='#8a6a3a', lower='#5a4a3a', sash='#3a2a1e')),
+    'shopkeep': ('stout', '胖掌櫃・掌櫃', dict(prop='abacus', head='wrap', headc='#c8a040', beard='short', jacket='#8a6a3a', lower='#5a4a3a', sash='#3a2a1e')),
     'bunseller': ('stout', '包子鋪老闆', dict(head='wrap', headc='#f4f0e8', jacket='#5a6a80', lower='#3a4a5a', lowmode='trousers', sash='#e8dcc0')),
     'smith': ('stout', '鐵匠・武大膽', dict(head='wrap', headc='#a02020', beard='full', jacket='#5a4a3a', lower='#3a3028', lowmode='trousers', sash='#2a1e16')),
     'smithold': ('stout', '阿伯', dict(head='shaven', beard='short', beardc='grey', jacket='#6a5038', lower='#4a3a2a', lowmode='trousers', sash='#2a2018')),
-    'escort': ('stout', '鏢師', dict(head='wrap', headc='#1e1e26', beard='full', jacket='#8a2a2a', lower='#2a2a34', lowmode='trousers', sash='#c8a040', trim='#c8a040')),
+    'escort': ('slim', '鏢師', dict(head='wrap', headc='#a02020', armour='#8a5a34', lace='#3a2a1e', robe='#8a2a2a', torso='#4a2e22', short=1, tro='#2a2a34', wraps='#3a3036', sash='#c8a040', prop='spear', tall=3, pad=24)),
     'trader': ('stout', '賈八方', dict(head='wrap', headc='#3a6a8a', beard='short', jacket='#a05a2a', lower='#5a4030', sash='#3a6a8a')),
     'strongman': ('stout', '搬運力士', dict(head='shaven', beard='full', jacket='#8a6a4a', lower='#3a3a4a', lowmode='trousers', sash='#3a2a1e')),
-    'bandit': ('stout', '巨漢山賊', dict(head='topknot', beard='full', jacket='#4a3a2a', lower='#2a2018', lowmode='trousers', sash='#8a2a2a', trim='#8a6a4a')),
+    'bandit': ('stout', '巨漢山賊', dict(prop='club', tall=4, broad=3, pad=10, head='topknot', beard='full', jacket='#4a3a2a', lower='#2a2018', lowmode='trousers', sash='#8a2a2a', trim='#8a6a4a')),
     'drunk': ('stout', '醉漢', dict(head='topknot', beard='short', jacket='#7a3a3a', lower='#5a3a2a', sash='#e8c8a8')),
     'official': ('stout', '官老爺', dict(head='guan', headc='#16161c', beard='full', jacket='#8a1a2a', lower='#6a1420', sash='#e8c050', trim='#e8c050')),
-    'general': ('stout', '將軍', dict(head='topknot', beard='full', jacket='#5a606a', lower='#3a3e48', sash='#c02020', trim='#d8dce4')),
+    'general': ('slim', '將軍', dict(head='helm', headc='#c8a040', armour='#c8a040', lace='#a01a1a', plume='#e02020', robe='#a01a1a', torso='#5a1e1e', short=1, tro='#3a1a1a', wraps='#2a1a1e', sash='#3a1a1a', sword=1, tall=4, pad=14)),
     'huo': ('stout', '霍天下', dict(head='topknot', beard='full', jacket='#c82a2a', lower='#8a1a1a', sash='#ffd060', trim='#ffd060')),
     'hushang': ('stout', '胡商', dict(head='turban', headc='#ece8de', beard='full', beardc='brown', jacket='#3a7a8a', lower='#c8a028', sash='#a02a2a', trim='#ffe080')),
     # ---- elder
@@ -684,8 +835,8 @@ LOOKS = {
     # ---- woman
     'villager': ('woman', '村婦・胖大嬸・大嬸', dict()),
     'teapicker': ('woman', '採茶少女', dict(hair='twin', top='#d8ccb0', skirt='#5a7a5a', sash='#e85a6a')),
-    'umbrella': ('woman', '撐傘姑娘', dict(top='#e8c8d0', skirt='#a86a7a', sash='#3a6aa0', flower='#ff80b0')),
-    'dancer': ('woman', '婀娜舞姬', dict(top='#f8e0e8', skirt='#d84a7a', sash='#ffe080', flower='#ff5a7a', pin='#ffd060')),
+    'umbrella': ('woman', '撐傘姑娘', dict(prop='umbrella', pad=12, top='#e8c8d0', skirt='#a86a7a', sash='#3a6aa0', flower='#ff80b0')),
+    'dancer': ('woman', '婀娜舞姬', dict(prop='fan', top='#f8e0e8', skirt='#d84a7a', sash='#ffe080', flower='#ff5a7a', pin='#ffd060')),
     'noble': ('woman', '貴婦', dict(top='#c8a8d8', skirt='#6a3a8a', sash='#ffe080', pin='#ffe080', trim='#ffe080')),
     'oldwoman': ('woman', '小老太・莫記得', dict(hair='low', hairc='white', top='#7a6a8a', skirt='#4a3a5a', sash='#c8b8e0')),
     'flowerwoman': ('woman', '賣花婆婆', dict(hair='low', hairc='grey', top='#9a7a6a', skirt='#5a4a3a', sash='#4a6a8a', flower='#ff6a8a')),
@@ -699,7 +850,7 @@ LOOKS = {
 def build(key):
     base, roles, L = LOOKS[key]
     src, fn = BASES[base]
-    fr = frames(src)
+    fr = frames(src, L.get('pad', PAD))
     if base == 'elder':                                   # he only stands under his load: idle frame 0
         fr['idle'] = fr['idle'][:1]
     for anim, fl in fr.items():
@@ -735,8 +886,8 @@ def main():
         sheet.save(os.path.join(OUT, key + '.png'))
         F0 = fr['idle'][0]; gy = F0.ground()
         xs = [x for x, y, c in F0.rows(gy - 1, gy + 1)]
-        rod = {'#d8c080', '#9a8448'}
-        tall = gy - min(y for x, y, c in F0.rows(0, F0.h) if c not in rod)
+        held = {'#d8c080', '#9a8448'} | set(PROP_PAL.values()) | {L.get('plume')}   # rods, poles, canopies, plumes
+        tall = gy - min(y for x, y, c in F0.rows(0, F0.h) if c not in held)
         cyc = round(2 * max(feetgap(F) for F in fr['walk']))
         if base == 'woman':                               # her feet hide under the skirt
             cyc = 20 if L.get('child') else 24

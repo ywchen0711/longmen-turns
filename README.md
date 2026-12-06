@@ -142,7 +142,10 @@ they never cover a talk prompt. All sprites draw at whole pixels. (The older cod
 All of them are drawn from hand-drawn sheets: ansimuz's Gothicvania Town townsfolk (CC0, four bodies: slim man, stout
 man, old man, woman, each with its own idle and walk frames), re-dressed pixel by pixel into 64 looks (`LOOKS` in
 `tools/folk_npcs.py`): 斗笠, 方巾, 瓜皮帽, 頭巾, 髮髻, 烏紗帽, buns, hoods; cross-collar robes, 馬褂-like jackets, 短打,
-襦裙, 袈裟; sashes, swords, baskets, firewood, bundles; children made by taking whole rows out of the torso and shins.
+襦裙, 袈裟, 札甲 with helmets and plumes; sashes, swords, baskets, firewood, bundles; props held in the near hand and
+following it frame by frame (oil-paper umbrella, folding fans, abacuses, a whisk, a fortune-teller's banner, a staff,
+spears, a club); children made by taking whole rows out of the torso and shins, guards and the general made taller by
+repeating whole leg rows, the bandit giant taller and broader (whole rows and columns repeated, never scaled).
 `js/folk.js` draws them (the walk frame from the ground covered, so the feet never slide); each candidate's look is
 `LOOK` in `js/candidates.js`, each named townsperson's `NPC_LOOK` in `js/chars.js`, and no look walks in a town where a
 named townsperson wears it. 鐵無私, 白先生, 柳寒煙, 苦禪 and 冷笑天 keep the hero-sheet figure (they fight on it).

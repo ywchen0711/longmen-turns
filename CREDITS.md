@@ -64,7 +64,9 @@ Artwork created by **Luis Zuno (@ansimuz)**, <https://ansimuz.com> (CC0; credit 
   Its four townsfolk sheets (the old man, the bearded man, the hat man and the woman, idle and walk) are the bodies of
   every townsperson and passer-by: re-dressed pixel by pixel into 64 wuxia looks (`assets/sprites/folk/*.png`, made by
   `tools/folk_npcs.py`: recoloured, with hats, hair, robes, jackets, sashes, 斗笠, 袈裟 and props drawn by hand at the
-  same pixel size; children made by taking whole rows out; drawn by `js/folk.js`). The pack's licence file: "Public domain
+  same pixel size, lamellar armour, helmets and held props (umbrella, fans, abacus, whisk, banner, spears, club) drawn the
+same way; children made by taking whole rows out, guards and the giant made taller and broader by repeating whole rows
+and columns; drawn by `js/folk.js`). The pack's licence file: "Public domain
   and free to use on whatever you want, personal or commercial. Credit is not required but appreciated."
 - **gothicvania-cemetery** — <https://opengameart.org/content/gothicvania-cemetery-pack> — the moon sky, crags, graveyard
   hill, gravestones and dead trees.

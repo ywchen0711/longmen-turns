@@ -10,9 +10,9 @@ export const FOLK_LOOKS = {
   storyteller: { w: 39, h: 58, idle: 4, walk: 6, ax: 21, ay: 57, tall: 44, cycle: 36, speed: 26, fps: 5 },   // 說書人
   oldscholar: { w: 39, h: 58, idle: 4, walk: 6, ax: 21, ay: 57, tall: 44, cycle: 36, speed: 26, fps: 5 },   // 老學究
   advisor: { w: 39, h: 58, idle: 4, walk: 6, ax: 21, ay: 57, tall: 44, cycle: 36, speed: 26, fps: 5 },   // 師爺
-  seer: { w: 39, h: 58, idle: 4, walk: 6, ax: 21, ay: 57, tall: 44, cycle: 36, speed: 26, fps: 5 },   // 算命先生・胡半仙
+  seer: { w: 39, h: 64, idle: 4, walk: 6, ax: 21, ay: 63, tall: 44, cycle: 36, speed: 26, fps: 5 },   // 算命先生・胡半仙
   taoist: { w: 39, h: 58, idle: 4, walk: 6, ax: 21, ay: 57, tall: 44, cycle: 36, speed: 26, fps: 5 },   // 高個道士
-  elderm: { w: 39, h: 58, idle: 4, walk: 6, ax: 21, ay: 57, tall: 44, cycle: 36, speed: 26, fps: 5 },   // 白髮長老
+  elderm: { w: 39, h: 62, idle: 4, walk: 6, ax: 21, ay: 61, tall: 44, cycle: 36, speed: 26, fps: 5 },   // 白髮長老
   changfeng: { w: 39, h: 58, idle: 4, walk: 6, ax: 21, ay: 57, tall: 44, cycle: 36, speed: 26, fps: 5 },   // 奕長風
   xia: { w: 39, h: 58, idle: 4, walk: 6, ax: 21, ay: 57, tall: 44, cycle: 36, speed: 26, fps: 5 },   // 長腿遊俠
   chu: { w: 39, h: 58, idle: 4, walk: 6, ax: 21, ay: 57, tall: 44, cycle: 36, speed: 26, fps: 5 },   // 楚天闊
@@ -24,7 +24,7 @@ export const FOLK_LOOKS = {
   hunter: { w: 39, h: 58, idle: 4, walk: 6, ax: 21, ay: 57, tall: 44, cycle: 36, speed: 26, fps: 5 },   // 獵戶
   apprentice: { w: 39, h: 58, idle: 4, walk: 6, ax: 21, ay: 57, tall: 42, cycle: 36, speed: 26, fps: 5 },   // 鐵匠學徒・頑皮少年
   yayi: { w: 39, h: 58, idle: 4, walk: 6, ax: 21, ay: 57, tall: 43, cycle: 36, speed: 26, fps: 5 },   // 衙役
-  guard: { w: 39, h: 58, idle: 4, walk: 6, ax: 21, ay: 57, tall: 43, cycle: 36, speed: 26, fps: 5 },   // 城門守衛
+  guard: { w: 39, h: 76, idle: 4, walk: 6, ax: 21, ay: 75, tall: 48, cycle: 36, speed: 26, fps: 5 },   // 城門守衛
   herbboy: { w: 39, h: 58, idle: 4, walk: 6, ax: 21, ay: 57, tall: 42, cycle: 36, speed: 26, fps: 5 },   // 採藥少年
   boy: { w: 39, h: 58, idle: 4, walk: 6, ax: 21, ay: 57, tall: 32, cycle: 36, speed: 30, fps: 5 },   // 小虎
   boy2: { w: 39, h: 58, idle: 4, walk: 6, ax: 21, ay: 57, tall: 32, cycle: 36, speed: 30, fps: 5 },   // 小童
@@ -40,13 +40,13 @@ export const FOLK_LOOKS = {
   bunseller: { w: 40, h: 53, idle: 5, walk: 6, ax: 21, ay: 52, tall: 40, cycle: 37, speed: 22, fps: 5 },   // 包子鋪老闆
   smith: { w: 40, h: 53, idle: 5, walk: 6, ax: 21, ay: 52, tall: 40, cycle: 37, speed: 22, fps: 5 },   // 鐵匠・武大膽
   smithold: { w: 40, h: 53, idle: 5, walk: 6, ax: 21, ay: 52, tall: 40, cycle: 37, speed: 22, fps: 5 },   // 阿伯
-  escort: { w: 40, h: 53, idle: 5, walk: 6, ax: 21, ay: 52, tall: 40, cycle: 37, speed: 22, fps: 5 },   // 鏢師
+  escort: { w: 39, h: 76, idle: 4, walk: 6, ax: 21, ay: 75, tall: 45, cycle: 36, speed: 26, fps: 5 },   // 鏢師
   trader: { w: 40, h: 53, idle: 5, walk: 6, ax: 21, ay: 52, tall: 40, cycle: 37, speed: 22, fps: 5 },   // 賈八方
   strongman: { w: 40, h: 53, idle: 5, walk: 6, ax: 21, ay: 52, tall: 40, cycle: 37, speed: 22, fps: 5 },   // 搬運力士
-  bandit: { w: 40, h: 53, idle: 5, walk: 6, ax: 21, ay: 52, tall: 41, cycle: 37, speed: 22, fps: 5 },   // 巨漢山賊
+  bandit: { w: 43, h: 57, idle: 5, walk: 6, ax: 22, ay: 56, tall: 45, cycle: 43, speed: 22, fps: 5 },   // 巨漢山賊
   drunk: { w: 40, h: 53, idle: 5, walk: 6, ax: 21, ay: 52, tall: 41, cycle: 37, speed: 22, fps: 5 },   // 醉漢
   official: { w: 40, h: 53, idle: 5, walk: 6, ax: 21, ay: 52, tall: 41, cycle: 37, speed: 22, fps: 5 },   // 官老爺
-  general: { w: 40, h: 53, idle: 5, walk: 6, ax: 21, ay: 52, tall: 41, cycle: 37, speed: 22, fps: 5 },   // 將軍
+  general: { w: 39, h: 66, idle: 4, walk: 6, ax: 21, ay: 65, tall: 48, cycle: 36, speed: 26, fps: 5 },   // 將軍
   huo: { w: 40, h: 53, idle: 5, walk: 6, ax: 21, ay: 52, tall: 41, cycle: 37, speed: 22, fps: 5 },   // 霍天下
   hushang: { w: 40, h: 53, idle: 5, walk: 6, ax: 21, ay: 52, tall: 41, cycle: 37, speed: 22, fps: 5 },   // 胡商
   fisher: { w: 34, h: 48, idle: 1, walk: 12, ax: 15, ay: 47, tall: 34, cycle: 30, speed: 17, fps: 4 },   // 漁翁・漁夫
@@ -57,7 +57,7 @@ export const FOLK_LOOKS = {
   beggar: { w: 34, h: 48, idle: 1, walk: 12, ax: 15, ay: 47, tall: 32, cycle: 30, speed: 17, fps: 4 },   // 乞丐
   villager: { w: 37, h: 52, idle: 7, walk: 6, ax: 15, ay: 51, tall: 39, cycle: 24, speed: 20, fps: 6 },   // 村婦・胖大嬸・大嬸
   teapicker: { w: 37, h: 52, idle: 7, walk: 6, ax: 15, ay: 51, tall: 39, cycle: 24, speed: 20, fps: 6 },   // 採茶少女
-  umbrella: { w: 37, h: 52, idle: 7, walk: 6, ax: 15, ay: 51, tall: 39, cycle: 24, speed: 20, fps: 6 },   // 撐傘姑娘
+  umbrella: { w: 37, h: 58, idle: 7, walk: 6, ax: 15, ay: 57, tall: 39, cycle: 24, speed: 20, fps: 6 },   // 撐傘姑娘
   dancer: { w: 37, h: 52, idle: 7, walk: 6, ax: 15, ay: 51, tall: 39, cycle: 24, speed: 20, fps: 6 },   // 婀娜舞姬
   noble: { w: 37, h: 52, idle: 7, walk: 6, ax: 15, ay: 51, tall: 39, cycle: 24, speed: 20, fps: 6 },   // 貴婦
   oldwoman: { w: 37, h: 52, idle: 7, walk: 6, ax: 15, ay: 51, tall: 37, cycle: 24, speed: 20, fps: 6 },   // 小老太・莫記得
