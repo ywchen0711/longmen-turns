@@ -51,10 +51,12 @@ export function setPxMode(fine, keep = false) {
   if (keep) try { localStorage.setItem(PX_KEY, fine ? 'fine' : 'classic'); } catch (e) { /* ignore */ }
 }
 export const ck = (v) => v * PXM.k;
-// 自動 (auto battle) is remembered: once switched on, every later battle starts on auto until it is switched off.
-export const AUTO_KEY = 'longmen-turns-auto';
-export function autoPref() { try { return localStorage.getItem(AUTO_KEY) === '1'; } catch (e) { return false; } }
-export function setAutoPref(on) { try { localStorage.setItem(AUTO_KEY, on ? '1' : '0'); } catch (e) { /* storage blocked */ } }
+// 自動 (auto battle) and 倍速 (double speed) are remembered: each battle starts the way the last one was left.
+export const AUTO_KEY = 'longmen-turns-auto', FAST_KEY = 'longmen-turns-fast';
+const getFlag = (k) => { try { return localStorage.getItem(k) === '1'; } catch (e) { return false; } };
+const setFlag = (k, on) => { try { localStorage.setItem(k, on ? '1' : '0'); } catch (e) { /* storage blocked */ } };
+export const autoPref = () => getFlag(AUTO_KEY), setAutoPref = (on) => setFlag(AUTO_KEY, on);
+export const fastPref = () => getFlag(FAST_KEY), setFastPref = (on) => setFlag(FAST_KEY, on);
 export const snapR = (v) => Math.round(v * PXM.R) / PXM.R;   // onto the backing store's own pixels
 {
   let m = null;

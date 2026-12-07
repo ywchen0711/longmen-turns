@@ -2,7 +2,7 @@
 // 逃跑), the lists under them, choosing a target (keys, pad or a tap on the fighter), the boss's bar with his gathering
 // power, and the results (EXP, levels and stats, new 武學 and 熟練, silver, loot). Big buttons for 844x390 phones; in
 // portrait the menus sit under the scene.
-import { VW, VH, clamp, setAutoPref } from './util.js';
+import { VW, VH, clamp, setAutoPref, setFastPref } from './util.js';
 import { hit } from './input.js';
 import { G, S } from './game.js';
 import { battle, orderPreview, choose, comboReady, costOf, alive, autoAction } from './battle.js';
@@ -99,9 +99,11 @@ export function drawBattleUI(dt) {
   else if (!L.P) { /* acting: nothing more */ }
   // 自動 (auto battle) toggle
   const sz = fs(5.5, 11);
-  button(B.fast ? '倍速：開' : '倍速', W - sz * 12.6 - 6 * dpr, oy + 4 * dpr, sz * 6, sz * 2.4, !!B.fast, () => { B.fast = !B.fast; }, { size: sz });
+  button(B.fast ? '倍速：開' : '倍速', W - sz * 12.6 - 6 * dpr, oy + 4 * dpr, sz * 6, sz * 2.4, !!B.fast, () => toggleFast(B), { size: sz });
   button(B.autoOn ? '自動：開' : '自動', W - sz * 6 - 6 * dpr, oy + 4 * dpr, sz * 6, sz * 2.4, !!B.autoOn, () => toggleAuto(B), { size: sz });
 }
+// the 倍速 button: double speed for this battle, remembered for the next ones
+export function toggleFast(B) { B.fast = !B.fast; setFastPref(B.fast); }
 // the 自動 button: switch auto for this battle, and remember it for the next ones
 export function toggleAuto(B) {
   B.autoOn = !B.autoOn; setAutoPref(B.autoOn); B.auto = B.autoOn ? autoAction : null;
