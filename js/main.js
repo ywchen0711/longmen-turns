@@ -166,7 +166,7 @@ function handleEvents() {
       case 'break': AU.sfx.clang(); break;
       case 'finale': showCols(finaleLines(), '風刀合璧'); toast('風刀合璧！不耗內力，威力倍增', 4); break;
       case 'battleEnd': break;
-      case 'joined': AU.sfx.level(); break;
+      case 'joined': AU.sfx.level(); G.npcs = G.npcs.filter((n) => n.id !== e.id); break;
       case 'nudge': toast('◆ ' + objective() + '　（跟著金色箭頭走）', 5); break;
       case 'say': toast(e.text); break;
       case 'rest': persist(); toast('好好睡了一覺。氣血內力全滿，已存檔。', 2.6); AU.sfx.heal(); break;

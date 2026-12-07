@@ -136,6 +136,7 @@ function makeNpc(n, M) {
     x = b.x + (b.doorX || 0); n = { ...n, atDoor: use, hidden: true };
   }
   if (n.when && !n.when()) return null;
+  if (MEMBERS[n.id] && S.party[n.id]) return null; // already travelling with the party
   return { ...n, x, y: groundAt(x), face: n.face || 1, t: rnd(x) * 10, home: x };
 }
 
