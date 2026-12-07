@@ -13,6 +13,7 @@ import { paintTower, drawTowerBack, drawTowerLive, caveDark, FH } from './tower.
 import { MEMBERS } from './party.js';
 import { itemBlade } from './items.js';
 import { FOLK, drawFolk } from './folk.js';
+import { climber, CLIMB_ANCHOR } from './climb.js';
 
 // ---- characters built on the hero sheet (cached by spec)
 const built = new Map();
@@ -750,17 +751,24 @@ function drawChests(g, t) {
     else R(g, sx - 9, y - 18, 18, 4, '#5a3818');
   }
 }
+// on a ladder, rope or stair: the member from behind (climb.js), hands and feet stepping with the height
+function drawClimb(g, id, frame, x, y) {
+  const spr = climber(id, HERO_BY[id] || HERO_BY.yirui, memberC(id).blade, ((frame % 4) + 4) % 4);
+  g.drawImage(spr, Math.round(x) - CLIMB_ANCHOR.x, Math.round(y) - CLIMB_ANCHOR.y);
+}
 function drawParty(g) {
   const p = G.p; if (!p) return;
   const ids = S.active.length ? S.active : ['yirui'];
   for (let i = ids.length - 1; i >= 1; i--) { // followers: where they are and how they step come from game.js updFollowers
     const f = G.fol && G.fol[i]; if (!f) continue;
-    if (!f.climb) shadow(g, f.x - G.cam, f.y, 14, 0.25);
+    if (f.climb) { drawClimb(g, ids[i], f.frame, f.x - G.cam, f.y + (f.yo || 0)); continue; }
+    shadow(g, f.x - G.cam, f.y, 14, 0.25);
     drawHuman(g, memberC(ids[i]), f.anim, f.frame, f.x - G.cam, f.y + (f.yo || 0), f.face, { hero: true, scale: HERO_BY[ids[i]].scale || 1, t: G.time + i });
   }
   const C = memberC(ids[0]);
-  shadow(g, p.x - G.cam, p.y, 18);
+  if (p.st !== 'climb') shadow(g, p.x - G.cam, p.y, 18);
   if (G.safeT > 0 && Math.floor(G.safeT * 12) % 2) return;
+  if (p.st === 'climb') { drawClimb(g, ids[0], p.frame, p.x - G.cam, p.y); return; }
   drawHuman(g, C, p.anim, p.frame, p.x - G.cam, p.y, p.face, { hero: true, scale: HERO_BY[ids[0]].scale || 1 });
 }
 import { ETYPES, GRUNTS, bossSpec as bossSpecFor } from './chars.js';
