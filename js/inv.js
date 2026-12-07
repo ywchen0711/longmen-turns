@@ -1,7 +1,7 @@
 // 行囊與兵器譜 at screen resolution: the pause menu's tabs (隊伍 裝備 行囊 武學 任務 江湖圖 系統), item tooltips with the
 // comparison against what is worn, and the town panels: the shop (buy / sell), the smith (精煉 開孔 重鑄 鑲嵌 取玉 合玉),
 // 賭石 (gambling), the inn's 倉庫 (stash) and 同行 (who fights).
-import { clamp } from './util.js';
+import { clamp, PXM } from './util.js';
 import { hit, lastDevice, touch } from './input.js';
 import { G, S, persist, toast, healAll } from './game.js';
 import { MAPS, MAP_POS, TOWNS } from './world.js';
@@ -270,10 +270,10 @@ function drawMap(m, R) {
 }
 function travelTo(t) { if (!canTravel() || t === G.mapId) { sfx.deny(); return; } UI.menu = null; G.events.push({ type: 'travel', to: t, entry: 'rest', fast: true }); }
 function drawSystem(m, R) {
-  const size = R.size, rows = [['聲音：' + (isMuted() ? '關' : '開'), () => setMuted(!isMuted())], ['存檔', () => { persist(); toast('已存檔'); }], ['回到標題', () => { UI.menu = null; G.events.push({ type: 'toTitle' }); }]];
+  const size = R.size, rows = [['聲音：' + (isMuted() ? '關' : '開'), () => setMuted(!isMuted())], ['人物：' + (PXM.fine ? '細緻（3/4）' : '經典'), () => UI.setPx(!PXM.fine)], ['存檔', () => { persist(); toast('已存檔'); }], ['回到標題', () => { UI.menu = null; G.events.push({ type: 'toTitle' }); }]];
   rows.forEach(([l, fn], i) => button(l, R.x0 + R.pw / 2 - size * 6, R.y0 + size * 1.5 + i * size * 2.6, size * 12, size * 2.1, m.sel === i, fn, { size }));
   m.rows = rows.map(([, fn]) => ({ fn }));
-  text('進入新地點與住店時會自動存檔（' + 'localStorage：longmen-turns-v1）', R.x0 + R.pw / 2, R.y0 + size * 10, size * 0.75, '#8a7a60', { align: 'center', kai: true });
+  text('進入新地點與住店時會自動存檔（' + 'localStorage：longmen-turns-v1）', R.x0 + R.pw / 2, R.y0 + size * 12.4, size * 0.75, '#8a7a60', { align: 'center', kai: true });
 }
 
 // ---- town panels (UI.shop): shop, smith, gamble, stash, party

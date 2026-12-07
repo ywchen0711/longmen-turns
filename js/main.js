@@ -1,6 +1,6 @@
 // 龍門雙奕・天機行 — boot, the frame loop, the encounter transition, battles in and out, the story's events and the hooks
 // for scripted tests (window.__jh).
-import { VW, VH, canvas, clamp, rnd } from './util.js';
+import { VW, VH, canvas, clamp, rnd, PXM, setPxMode } from './util.js';
 if (document.fonts) { for (const w of [400, 700]) document.fonts.load(`${w} 16px JianghuMing`, '龍門雙奕天機行').catch(() => {}); document.fonts.load('16px JianghuKai', '悅來客棧茶').catch(() => {}); }
 import { held, hit, pollPad, bindPointer, endFrame, simHold, simPress, touch } from './input.js';
 import * as AU from './audio.js';
@@ -26,6 +26,11 @@ const buf = canvas(VW, VH), BG = buf.getContext('2d');
 // the people (and weather, light, a fight) on a second pixel layer, so the words painted on the scenery go between them
 const abuf = canvas(VW, VH), AG = abuf.getContext('2d');
 const snap = canvas(VW, VH), SG = snap.getContext('2d');
+buf.world = abuf.world = true;   // render.js: people drawn here follow the pixel mode (util.js PXM)
+// the buffers' backing store follows the pixel mode (4x in fine); renderWorld sets the matching transform each frame
+function fitBuffers() { for (const c of [buf, abuf, snap]) if (c.width !== VW * PXM.R) { c.width = VW * PXM.R; c.height = VH * PXM.R; } }
+fitBuffers();
+UI.setPx = (fine) => { setPxMode(fine, true); fitBuffers(); };
 const unlockAudio = () => AU.unlock();
 addEventListener('pointerdown', unlockAudio); addEventListener('keydown', unlockAudio);
 UI.drawBattle = drawBattleUI;
@@ -75,7 +80,7 @@ function checkTips() {
   if (S.flags.boss1 && G.mapId !== 'longmen') tip('map', 'Esc 開選單（裝備・武學・任務），M 開江湖圖', 'Start 開選單，Back 開江湖圖', '上方「☰」開選單與江湖圖');
 }
 // ---- the encounter: freeze the field, ink spreads from the spot, a sword flash splits it, the battle is there
-function snapshotField() { renderWorld(BG); SG.clearRect(0, 0, VW, VH); SG.drawImage(buf, 0, 0); }
+function snapshotField() { fitBuffers(); renderWorld(BG); SG.setTransform(1, 0, 0, 1, 0, 0); SG.clearRect(0, 0, snap.width, snap.height); SG.drawImage(buf, 0, 0); }
 function battleLine() { const y = G.p ? G.p.y - (G.camY || 0) : 184; return clamp(Math.round(y), 150, 200); }
 function startFieldBattle(e, first) {
   const M = G.map;
@@ -117,7 +122,7 @@ function drawTransition(g) {
   const T = UI.trans; if (!T) return;
   const t = T.t, A = 0.38, D = 0.95;
   if (t < A) { // the field frozen, ink blots spreading from where they met
-    g.drawImage(snap, 0, 0);
+    g.drawImage(snap, 0, 0, VW, VH);
     const k = t / A;
     g.fillStyle = '#0a0608';
     for (let i = 0; i < 22; i++) { const a = rnd(i) * Math.PI * 2, d = rnd(i + 5) * 260 * k, r = (10 + rnd(i + 9) * 40) * Math.min(1, k * 1.6); g.beginPath(); g.arc(T.x + Math.cos(a) * d, T.y + Math.sin(a) * d * 0.7, r, 0, Math.PI * 2); g.fill(); }
@@ -264,6 +269,7 @@ function tick(dt) {
 let endDone = false;
 function render(dt) {
   UI.clicks = [];
+  fitBuffers();
   renderWorld(BG, AG);
   if (UI.trans) drawTransition(AG);
   blit(buf);
@@ -380,7 +386,8 @@ window.__jh = {
   encounterNow(type = 'louluo', first = null) { const e = { type, x: G.p.x + 30, y: G.p.y, key: 'test', elite: false, at: 0 }; startFieldBattle(e, first); return this.state(); },
   bossNow(id) { G.lock = true; beginBattle({ boss: id, first: null }, () => { G.lock = false; }); return this.state(); },
   render() { render(0); },
-  renderWorld() { renderWorld(BG); },
+  renderWorld() { fitBuffers(); renderWorld(BG); },
+  px(fine) { if (fine != null) UI.setPx(fine); return PXM.fine ? 'fine' : 'classic'; },
   music: () => AU.musicName(),
   menu(tab) { openMenu(tab); }, panel(k) { openPanel(k, null); },
   clearSave() { try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* ignore */ } },

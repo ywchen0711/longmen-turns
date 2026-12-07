@@ -1,6 +1,6 @@
 // The field: walking, jumping and climbing through towns, roads and towers; the foes you can see (touch one and the
 // battle starts on the spot); chests, doors, exits and the save. The battle itself lives in battle.js.
-import { VW, VH, GROUND, clamp, lerp, rnd } from './util.js';
+import { VW, VH, GROUND, clamp, lerp, rnd, ck } from './util.js';
 import { held, hit } from './input.js';
 import { MAPS } from './world.js';
 import { buildTower, landOn, standing, ladderAt } from './tower.js';
@@ -155,7 +155,7 @@ export function updFollowers(dt) {
   const n = Math.max(1, S.active.length), p = G.p;
   G.fol = G.fol || [];
   for (let i = 1; i < n; i++) {
-    const t = trailAt(i * FOLLOW_GAP); if (!t) continue;
+    const t = trailAt(i * ck(FOLLOW_GAP)); if (!t) continue;   // bodies are smaller in the fine pixel mode
     let f = G.fol[i];
     if (!f || f.reset) { f = G.fol[i] = { x: t.x, y: t.y, walk: 0, still: 99, face: p.face, anim: 'idle', frame: 0, climb: false }; }
     const dx = t.x - f.x, dy = t.y - f.y, d = Math.hypot(dx, dy);
@@ -241,7 +241,7 @@ function updatePlayer(p, dt) {
     }
     case 'slash': {
       p.vx = lerp(p.vx, 0, Math.min(1, dt * 10));
-      if (p.t > 0.06 && p.t < 0.2) for (const e of G.foes) if (!e.dead && Math.abs(e.y - p.y) < 24 && (e.x - p.x) * p.face > -6 && (e.x - p.x) * p.face < 46) { encounter(e, 'party'); return; }
+      if (p.t > 0.06 && p.t < 0.2) for (const e of G.foes) if (!e.dead && Math.abs(e.y - p.y) < 24 && (e.x - p.x) * p.face > -6 && (e.x - p.x) * p.face < ck(46)) { encounter(e, 'party'); return; }
       if (p.t > 0.3) p.st = 'normal';
       break;
     }
@@ -313,7 +313,7 @@ function updFoes(dt) {
       if (!isTower()) e.y = groundAt(e.x);
     }
     // a touch
-    if (G.safeT <= 0 && !G.lock && Math.abs(e.x - p.x) < 15 && Math.abs(e.y - p.y) < 22 && p.st !== 'slash') {
+    if (G.safeT <= 0 && !G.lock && Math.abs(e.x - p.x) < ck(15) && Math.abs(e.y - p.y) < 22 && p.st !== 'slash') {
       const behind = !e.boss && Math.sign(e.x - p.x) === -p.face && e.st === 'chase';
       encounter(e, behind ? 'foe' : null); return;
     }

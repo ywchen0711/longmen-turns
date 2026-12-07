@@ -3,7 +3,9 @@
 // 逃跑. Elements, 異狀 (點穴 中毒 流血 冰封 灼燒 破防 內傷), buffs, 合擊 when partners stand together, bosses with phases and
 // telegraphed ultimates that enough damage can break (破招). Every action is a coroutine (a generator yielding seconds),
 // so the whole battle can be stepped with a fixed clock by the tests.
-import { VW, VH, clamp, lerp, rnd, R, px, crescent, shade } from './util.js';
+import { VW, VH, clamp, lerp, rnd, R, px, crescent, shade, PXM } from './util.js';
+// a length on a fighter (his size: his scale, and 3/4 in the fine pixel mode, util.js PXM)
+const us = (u) => (u.scale || 1) * PXM.k;
 import { G, S, toast, gainExp, leadId } from './game.js';
 import { MEMBERS, SKILLS, COMBOS, STATUS, skillsOf, skillTier, memberStats, MASTERY, nextSkill } from './party.js';
 import { GRUNTS, ETYPES, ESK, BOSSES, bossSpec, villainSpec } from './chars.js';
@@ -174,7 +176,7 @@ function tick(u) {
 export function choose(action) { B.chosen = action; B.phase = 'acting'; B.menu = null; if (action.cmd && action.cmd !== 'flee') { B.lastCmd = B.lastCmd || {}; B.lastCmd[action.u.id] = Math.max(0, ['attack', 'skill', 'defend', 'item', 'swap'].indexOf(action.cmd)); } }   // a failed 逃跑 is not remembered as the next default
 
 // ---- damage
-function popT(u, text, col, big) { B.texts.push({ x: u.x + (rnd(B.t * 9) - 0.5) * 10, y: u.y - 46 * (u.scale || 1), text, col, t: 0, big }); }
+function popT(u, text, col, big) { B.texts.push({ x: u.x + (rnd(B.t * 9) - 0.5) * 10, y: u.y - 46 * us(u), text, col, t: 0, big }); }
 function hurt(u, d, col) { if (G.god && u.side === 'p') d = Math.min(d, Math.max(0, u.hp - 1)); u.hp = Math.max(0, u.hp - d); u.flash = 0.12; u.hitT = B.t; if (u.hp <= 0) ko(u); if (u.boss && u.charge) u.charge.dmg += d; checkPhase(u); }
 function heal(u, n) { if (!alive(u)) return 0; const k = u.status.inner ? 0.5 : 1, h = Math.round(n * k * (1 + ((u.st && u.st.heal) || 0) / 100)); u.hp = Math.min(u.maxHp, u.hp + h); popT(u, '+' + h, '#7aff9a'); return h; }
 function ko(u) { u.ko = true; u.status = {}; u.charge = null; u.anim = 'hurt'; if (u.side === 'e') { u.dieT = 0; sfx.slash(); } else sfx.hurt(); }
@@ -222,7 +224,7 @@ function strike(src, tgt, o) {
   }
   return dmg;
 }
-function spark(u, n, col) { for (let i = 0; i < n; i++) B.fx.push({ k: 'spark', x: u.x, y: u.y - 22 * (u.scale || 1), vx: (rand() - 0.5) * 160, vy: (rand() - 0.9) * 140, col, t: 0, life: 0.3 + rand() * 0.2 }); }
+function spark(u, n, col) { for (let i = 0; i < n; i++) B.fx.push({ k: 'spark', x: u.x, y: u.y - 22 * us(u), vx: (rand() - 0.5) * 160, vy: (rand() - 0.9) * 140, col, t: 0, life: 0.3 + rand() * 0.2 }); }
 
 // ---- boss phases: thresholds, unmasking, men called in
 function checkPhase(u) {
@@ -239,7 +241,7 @@ function* runPhase() {
   if (P.say) ev('bossLine', { lines: [P.say], who: u.title + '・' + u.name });
   yield 0.6;
   if (P.unmask) {
-    for (let i = 0; i < 16; i++) B.fx.push({ k: 'puff', x: u.x + (rand() - 0.5) * 20, y: u.y - rand() * 40, vx: (rand() - 0.5) * 40, vy: -20 - rand() * 30, col: '#d8d0c8', t: 0, life: 0.9 });
+    for (let i = 0; i < 16; i++) B.fx.push({ k: 'puff', x: u.x + (rand() - 0.5) * 20 * us(u), y: u.y - rand() * 40 * us(u), vx: (rand() - 0.5) * 40, vy: -20 - rand() * 30, col: '#d8d0c8', t: 0, life: 0.9 });
     const V = villainSpec(P.unmask);
     u.spec = { ...u.spec, ...V, phases: u.spec.phases, end: u.spec.end, final: u.spec.final, line: null };
     u.name = V.name; u.title = V.title; u.unmasked = true;
@@ -283,7 +285,7 @@ const specialOf = (u, skill) => (skill ? plSpecial(plOf(u), skill) : null);
 // a special's wind-up: the anim starts and runs on its own clock; this waits until its blow lands
 function* special(u, anim) { u.anim = anim; u.frame = 0; yield plHitTime(plOf(u), anim); }
 function* back(u) { u.face = -u.face; yield* goTo(u, u.hx, u.hy, 0.2); u.face = u.side === 'p' ? 1 : -1; u.anim = 'idle'; }
-function frontOf(t, side) { return [t.x + (side === 'p' ? -26 : 26) * (t.scale || 1), t.y]; }
+function frontOf(t, side) { return [t.x + (side === 'p' ? -26 : 26) * us(t), t.y]; }
 function* doAttack(u, tgt) {
   if (!alive(tgt)) tgt = B.foes.find(alive); if (!tgt) return;
   if (u.spec.blade && u.spec.blade.ball) { yield* kickBall(u, [tgt], { pow: 1 }); return; }
@@ -294,16 +296,16 @@ function* doAttack(u, tgt) {
 function* swingHit(u, hitFn, sp = null) {
   if (sp) { yield* special(u, sp); slashFx(u); hitFn(); yield 0.25; return; }
   u.anim = 'attack'; for (let f = 0; f < 6; f++) { u.frame = f; if (f === 3) { slashFx(u); hitFn(); } yield 0.035; } yield 0.12; }
-function slashFx(u) { const q = (u.spec.qi) || { mid: '#c8d0dc', light: '#ffffff' }; B.fx.push({ k: 'slash', x: u.x + u.face * 18, y: u.y - 22, face: u.face, col: q.mid, light: q.light, t: 0, life: 0.18 }); sfx.swing(1); }
+function slashFx(u) { const q = (u.spec.qi) || { mid: '#c8d0dc', light: '#ffffff' }; B.fx.push({ k: 'slash', x: u.x + u.face * 18 * us(u), y: u.y - 22 * us(u), face: u.face, col: q.mid, light: q.light, t: 0, life: 0.18 }); sfx.swing(1); }
 // 奕碩's ball: kicked across, bounces back
 function* kickBall(u, tgts, o, big, sp = null) {
   if (sp) yield* special(u, sp); else { u.anim = 'attack'; u.frame = 1; yield 0.08; u.frame = 3; }
   const B2 = u.spec.blade, q = u.spec.qi;
   for (const t of tgts) {
     if (!alive(t)) continue;
-    const f = { k: 'ball', x: u.x + 12, y: u.y - 8, x0: u.x + 12, y0: u.y - 8, x1: t.x, y1: t.y - 20, t: 0, life: 9, d: 0.28, ball: B2, wind: big ? q : null };
+    const f = { k: 'ball', x: u.x + 12 * us(u), y: u.y - 8 * us(u), x0: u.x + 12 * us(u), y0: u.y - 8 * us(u), x1: t.x, y1: t.y - 20 * us(t), t: 0, life: 9, d: 0.28, ball: B2, wind: big ? q : null };
     B.fx.push(f); sfx.swing(1.3);
-    yield 0.28; strike(u, t, o); f.x0 = t.x; f.y0 = t.y - 20; f.x1 = u.x + 10; f.y1 = u.y - 8; f.t = 0; f.back = true; yield 0.1;
+    yield 0.28; strike(u, t, o); f.x0 = t.x; f.y0 = t.y - 20 * us(t); f.x1 = u.x + 10 * us(u); f.y1 = u.y - 8 * us(u); f.t = 0; f.back = true; yield 0.1;
     f.life = f.t + 0.25;
   }
   yield 0.2; u.anim = 'idle';
@@ -346,7 +348,7 @@ function* doSkill(u, s, tgt) {
   }
   if (s.anim === 'spin') { // into the middle of them, a sweep
     yield* goTo(u, 220, B.line); u.anim = sp || 'attack'; u.frame = 0;
-    for (let i = 0; i < 8; i++) { if (!sp) { u.frame = 2 + (i % 2); u.face = i % 2 ? -1 : 1; } B.fx.push({ k: 'spin', x: u.x, y: u.y - 22, col: u.spec.qi.mid, light: u.spec.qi.light, t: 0, life: 0.12, a: i }); yield 0.04; }
+    for (let i = 0; i < 8; i++) { if (!sp) { u.frame = 2 + (i % 2); u.face = i % 2 ? -1 : 1; } B.fx.push({ k: 'spin', x: u.x, y: u.y - 22 * us(u), col: u.spec.qi.mid, light: u.spec.qi.light, t: 0, life: 0.12, a: i }); yield 0.04; }
     for (const t of L) strike(u, t, o); yield 0.2; u.face = 1; yield* back(u); return;
   }
   // ranged: wave (a crescent along the ground), palm (a palm print), rain (falls on all), shout
@@ -354,7 +356,7 @@ function* doSkill(u, s, tgt) {
   if (s.anim === 'wave' || s.anim === 'palm') {
     const big = s.big || s.anim === 'palm' && s.tgt === 'all';
     const tg = L[0] || B.foes.find(alive); if (!tg) return;
-    const f = { k: s.anim, x: u.x + 16, y: u.y - (s.anim === 'wave' ? 16 : 24), x0: u.x + 16, x1: s.tgt === 'all' ? VW + 30 : tg.x, t: 0, life: 9, d: 0.32, q: u.spec.qi, big, style: u.spec.qi.style };
+    const f = { k: s.anim, x: u.x + 16 * us(u), y: u.y - (s.anim === 'wave' ? 16 : 24) * us(u), x0: u.x + 16 * us(u), x1: s.tgt === 'all' ? VW + 30 : tg.x, t: 0, life: 9, d: 0.32, q: u.spec.qi, big, style: u.spec.qi.style };
     B.fx.push(f); sfx.qi();
     if (s.tgt === 'all') { for (let i = 0; i < 16; i++) { yield 0.02; for (const t of L) if (!t._hit && f.x >= t.x - 8) { t._hit = 1; strike(u, t, o); } } for (const t of L) delete t._hit; }
     else { yield 0.3; for (let h = 0; h < (s.hits || 1); h++) strike(u, tg, o); }
@@ -365,7 +367,7 @@ function* doSkill(u, s, tgt) {
     yield 0.45; for (const t of L) strike(u, t, o); B.shake = 3; yield 0.35; u.anim = 'idle'; return;
   }
   if (s.anim === 'shout') {
-    B.fx.push({ k: 'ring', x: u.x, y: u.y - 22, col: u.spec.qi.mid, t: 0, life: 0.6 }); sfx.drum(0.6); yield 0.3;
+    B.fx.push({ k: 'ring', x: u.x, y: u.y - 22 * us(u), col: u.spec.qi.mid, t: 0, life: 0.6 }); sfx.drum(0.6); yield 0.3;
     for (const t of L) strike(u, t, o); yield 0.35; u.anim = 'idle'; return;
   }
   for (const t of L) strike(u, t, o); yield 0.3; u.anim = 'idle';
@@ -385,12 +387,12 @@ function* doCombo(u, v, c, tgt) {
     sfx.heal(); yield 0.5; return;
   }
   // a feint, then the real thing: the two charge across together, the screen flashes
-  const mid = L.length === 1 ? L[0].x - 30 : 210;
-  yield* goTo(v, mid - 20, B.line - 6, 0.25, 10);
+  const mid = L.length === 1 ? L[0].x - 30 * us(L[0]) : 210;
+  yield* goTo(v, mid - 20 * PXM.k, B.line - 6, 0.25, 10);
   yield* goTo(u, mid, B.line + 4, 0.18);
   for (const w of [v, u]) { w.anim = 'attack'; }
   for (let f = 0; f < 6; f++) { u.frame = f; v.frame = f; yield 0.04; }
-  B.fx.push({ k: 'combo', x: mid + 30, y: B.line - 26, q1: u.spec.qi, q2: v.spec.qi, t: 0, life: 0.7 });
+  B.fx.push({ k: 'combo', x: mid + 30 * PXM.k, y: B.line - 26 * PXM.k, q1: u.spec.qi, q2: v.spec.qi, t: 0, life: 0.7 });
   G.flash = 0.8; B.shake = 6; sfx.slash();
   if (u.spec.blade.ball || v.spec.blade.ball) B.fx.push({ k: 'wave', x: mid, y: B.line - 16, x0: mid, x1: VW + 30, t: 0, life: 0.6, d: 0.4, q: u.spec.qi, big: true });
   yield 0.2;
@@ -473,17 +475,17 @@ function* foeSkill(u, s, tgt, sid = null) {
   }
   if (s.tgt === 'all') {
     if (sp) yield* special(u, sp); else { u.anim = 'attack'; u.frame = 2; }
-    B.fx.push({ k: 'ring', x: u.x, y: u.y - 22, col: s.elem === 'psn' ? '#7aff5a' : '#ff8060', t: 0, life: 0.6 }); yield 0.3;
+    B.fx.push({ k: 'ring', x: u.x, y: u.y - 22 * us(u), col: s.elem === 'psn' ? '#7aff5a' : '#ff8060', t: 0, life: 0.6 }); yield 0.3;
     for (const t of B.party.filter(alive)) strike(u, t, o); yield 0.4; u.anim = 'idle'; return;
   }
   if (s.anim === 'dart' || s.anim === 'palm') {
     if (sp) yield* special(u, sp); else { u.anim = 'attack'; u.frame = 3; }
-    B.fx.push({ k: s.anim === 'palm' ? 'palm' : 'dart', x: u.x - 14, y: u.y - 24, x0: u.x - 14, x1: tgt.x, t: 0, life: 0.3, d: 0.26, q: (u.spec && u.spec.qi) || { mid: '#ff6a5a', light: '#ffe0d0', dark: '#4a0a0a' }, rev: true });
+    B.fx.push({ k: s.anim === 'palm' ? 'palm' : 'dart', x: u.x - 14 * us(u), y: u.y - 24 * us(u), x0: u.x - 14 * us(u), x1: tgt.x, t: 0, life: 0.3, d: 0.26, q: (u.spec && u.spec.qi) || { mid: '#ff6a5a', light: '#ffe0d0', dark: '#4a0a0a' }, rev: true });
     yield 0.26; strike(u, tgt, o); yield 0.25; u.anim = 'idle'; return;
   }
   // melee
   yield* goTo(u, ...frontOf(tgt, 'e'));
-  if (u.kind === 'beast') { u.anim = 'attack'; u.frame = 0; u.tw = { x0: u.x, y0: u.y, x1: tgt.x + 8, y1: tgt.y, t: 0, d: 0.15, arc: 12 }; yield 0.15; strike(u, tgt, o); yield 0.15; }
+  if (u.kind === 'beast') { u.anim = 'attack'; u.frame = 0; u.tw = { x0: u.x, y0: u.y, x1: tgt.x + 8 * PXM.k, y1: tgt.y, t: 0, d: 0.15, arc: 12 }; yield 0.15; strike(u, tgt, o); yield 0.15; }
   else yield* swingHit(u, () => strike(u, tgt, o), sp);
   yield* back(u);
   if (B.counter && alive(B.counter) && alive(u)) { const c = B.counter; B.counter = null; popT(c, '反擊', '#ffffff'); yield* doAttack(c, u); }

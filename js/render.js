@@ -1,6 +1,6 @@
 // Drawing the world into the 384x216 pixel buffer: the recoloured backdrops, the scenery, the people, the fights and the
 // weather. Words (signs, plaques, names, numbers) are collected in G.wtexts and drawn at screen resolution by ui.js.
-import { VW, VH, GROUND, clamp, lerp, rnd, canvas, R, px, crescent, shade, mix, pline } from './util.js';
+import { VW, VH, GROUND, clamp, lerp, rnd, canvas, R, px, crescent, shade, mix, pline, PXM, ck, snapR } from './util.js';
 import { IMG, ART, recolour, cached, buildHouse, prop, bigTree, cem, groundTile, paintRoof } from './art.js';
 import * as PR from './props.js';
 import { drawBall as drawBallC } from './cast.js';
@@ -479,7 +479,9 @@ function finishActor(g, x, y, face, o) {
     if (o.flash) { OG.globalAlpha = 0.85; OG.fillStyle = typeof o.flash === 'string' ? o.flash : '#ffffff'; OG.fillRect(0, 0, OFF.width, OFF.height); }
     OG.globalAlpha = 1; OG.globalCompositeOperation = 'source-over';
   }
-  g.save(); g.translate(Math.round(x), Math.round(y - (o.rot ? Math.abs(Math.sin(o.rot)) * 9 : 0))); if (face < 0) g.scale(-1, 1); if (o.scale && o.scale !== 1 && Number.isInteger(o.scale)) g.scale(o.scale, o.scale);   // whole-pixel scaling only, so every sprite shares one pixel size if (o.rot) g.rotate(o.rot);
+  // on the world's buffers in the fine pixel mode a person is drawn at PXM.k around his feet, the feet on the buffer's own pixels
+  const k = g.canvas && g.canvas.world ? PXM.k : 1, Y0 = y - (o.rot ? Math.abs(Math.sin(o.rot)) * 9 * k : 0);
+  g.save(); g.translate(k === 1 ? Math.round(x) : snapR(x), k === 1 ? Math.round(Y0) : snapR(Y0)); if (face < 0) g.scale(-1, 1); if (k !== 1) g.scale(k, k); if (o.scale && o.scale !== 1 && Number.isInteger(o.scale)) g.scale(o.scale, o.scale);   // whole-pixel scaling only, so every sprite shares one pixel size if (o.rot) g.rotate(o.rot);
   if (o.alpha != null) g.globalAlpha = o.alpha;
   g.drawImage(OFF, -AX, -AY);
   g.restore();
@@ -498,7 +500,12 @@ export function drawBeast(g, key, anim, frame, x, y, face, o = {}) {
   OG.drawImage(img, f * a.w, a.y, a.w, a.h, AX - Math.round(a.ax), AY - a.ay[f], a.w, a.h);
   finishActor(g, x, y, Bs.faceLeft ? -face : face, o);
 }
-function shadow(g, x, y, w, a = 0.35) { g.fillStyle = `rgba(0,0,6,${a})`; g.fillRect(Math.round(x - w / 2), Math.round(y) - 1, Math.round(w), 2); g.fillRect(Math.round(x - w / 2 + 2), Math.round(y) + 1, Math.round(w - 4), 1); }
+function shadow(g, x, y, w, a = 0.35) {
+  g.fillStyle = `rgba(0,0,6,${a})`;
+  if (!g.canvas.world || PXM.k === 1) { g.fillRect(Math.round(x - w / 2), Math.round(y) - 1, Math.round(w), 2); g.fillRect(Math.round(x - w / 2 + 2), Math.round(y) + 1, Math.round(w - 4), 1); return; }
+  const k = PXM.k, W0 = snapR(w * k), X0 = snapR(x - W0 / 2), Y0 = Math.round(y);   // a person's size: the shadow's pixels his
+  g.fillRect(X0, Y0 - k, W0, 2 * k); g.fillRect(X0 + 2 * k, Y0 + k, W0 - 4 * k, k);
+}
 
 function drawNpcs(g, T, cam, t) {
   for (const n of G.npcs) {
@@ -759,14 +766,14 @@ function drawFoes(g, t) {
     if (e.boss) {
       const C = charOf(bossSpecFor(e.boss), 'boss:' + e.boss);
       drawHuman(g, C, 'idle', Math.floor(e.at * 6) % 4, sx, e.y, e.face, o);
-      if (Math.floor(t * 2) % 2) W('首領', e.x, e.y - 62, { size: 5.5, col: '#ff8070' });
+      if (Math.floor(t * 2) % 2) W('首領', e.x, e.y - ck(62), { size: 5.5, col: '#ff8070' });
       continue;
     }
     const T = ETYPES[e.type];
     if (T.kind === 'beast') drawBeast(g, T.sprite, beastPl(T.sprite) && Math.abs(e.vx) <= 5 ? 'idle' : 'run', Math.abs(e.vx) > 5 ? Math.floor(e.at * 10) : 0, sx, e.y, e.face, o);
     else drawHuman(g, charOf(GRUNTS[e.type], 'grunt:' + e.type), Math.abs(e.vx) > 8 ? 'run' : 'idle', Math.abs(e.vx) > 8 ? Math.floor(e.at * 14) % 12 : Math.floor(e.at * 6) % 4, sx, e.y, e.face, { ...o, alpha: GRUNTS[e.type].ghost ? 0.7 + 0.15 * Math.sin(t * 3) : 1 });
-    if (e.elite) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.35; for (let i = 0; i < 6; i++) { const a = t * 3 + i; px(g, sx + Math.cos(a) * 10, e.y - 20 + Math.sin(a * 1.3) * 18, ELITE_AURA); } g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
-    if (e.st === 'chase' && e.alert > 0.5 && Math.floor(t * 8) % 2) { R(g, sx - 1, e.y - 52, 2, 5, '#ff4030'); R(g, sx - 1, e.y - 46, 2, 2, '#ff4030'); }
+    if (e.elite) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.35; for (let i = 0; i < 6; i++) { const a = t * 3 + i; px(g, sx + ck(Math.cos(a) * 10), e.y - ck(20 - Math.sin(a * 1.3) * 18), ELITE_AURA); } g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
+    if (e.st === 'chase' && e.alert > 0.5 && Math.floor(t * 8) % 2) { R(g, sx - 1, e.y - ck(52), 2, 5, '#ff4030'); R(g, sx - 1, e.y - ck(52) + 6, 2, 2, '#ff4030'); }
   }
 }
 function drawChests(g, t) {
@@ -781,7 +788,9 @@ function drawChests(g, t) {
 // on a ladder, rope or stair: the member from behind (climb.js), hands and feet stepping with the height
 function drawClimb(g, id, frame, x, y) {
   const spr = climber(id, HERO_BY[id] || HERO_BY.yirui, memberC(id).blade, ((frame % 4) + 4) % 4);
-  g.drawImage(spr, Math.round(x) - CLIMB_ANCHOR.x, Math.round(y) - CLIMB_ANCHOR.y);
+  const k = g.canvas.world ? PXM.k : 1;
+  if (k === 1) { g.drawImage(spr, Math.round(x) - CLIMB_ANCHOR.x, Math.round(y) - CLIMB_ANCHOR.y); return; }
+  g.save(); g.translate(snapR(x), snapR(y)); g.scale(k, k); g.drawImage(spr, -CLIMB_ANCHOR.x, -CLIMB_ANCHOR.y); g.restore();
 }
 function drawParty(g) {
   const p = G.p; if (!p) return;
@@ -816,10 +825,10 @@ function drawGoal(g, q, cam, t) {
   } else if (q.ladder) {
     g.globalAlpha = 0.25 + 0.25 * k; g.fillStyle = '#ffe080'; g.fillRect(x - 9, Math.min(y, y) - 100, 18, 100); g.globalAlpha = 1;
   } else {
-    const by = y - 62 - Math.round(k * 4); g.fillStyle = '#ffe080'; for (let i = 0; i < 5; i++) g.fillRect(x - 4 + i, by + i, 9 - i * 2, 1);
+    const by = Math.round(y - ck(62)) - Math.round(k * 4); g.fillStyle = '#ffe080'; for (let i = 0; i < 5; i++) g.fillRect(x - 4 + i, by + i, 9 - i * 2, 1);
   }
   g.globalCompositeOperation = 'source-over';
-  W(q.label + (q.exit ? ' →' : ''), q.x - (q.exit ? 22 : 0), q.y - (q.exit ? 78 : 70), { size: 6, col: '#ffe6a0' });
+  W(q.label + (q.exit ? ' →' : ''), q.x - (q.exit ? 22 : 0), q.y - (q.exit ? 78 : ck(62) + 8), { size: 6, col: '#ffe6a0' });
 }
 function drawWalkers(g, cam, t) {
   const T = THEMES[G.map.theme], tint = T && T.npcTint;
@@ -827,14 +836,16 @@ function drawWalkers(g, cam, t) {
     const sx = w.x - cam; if (sx < -40 || sx > VW + 40) continue;
     shadow(g, sx, w.y, 14 + ((w.spec.civil.geo || {}).w || 0), 0.3);
     drawHuman(g, charOf(w.spec, w.key), 'idle', Math.floor((G.time + w.seed) * 5) % 4, sx, w.y, w.face, { t: G.time + w.seed, walk: w.st === 'walk' ? (w.walk / w.period + w.ph0) % 1 : null, tint: tint ? [tint[0], tint[1] * 0.6] : null });
-    if (w.say) W('……', w.x + w.face * 6, w.y - w.h - 8, { size: 5, col: '#f4e8d0' });
+    if (w.say) W('……', w.x + w.face * 6, w.y - ck(w.h) - 8, { size: 5, col: '#f4e8d0' });
   }
 }
 // ---- one frame of the world (and, in a fight, the battle on top of it)
 export function renderWorld(g, ga = null) {   // ga: a second layer for the people (words on the scenery go between)
   const M = G.map, t = G.time, Bt = battle();
   G.wsplit = !!ga; G.wlayer = 'back';
-  if (ga) { ga.setTransform(1, 0, 0, 1, 0, 0); ga.clearRect(0, 0, VW, VH); }
+  const RR = g.canvas.world ? PXM.R : 1;   // the buffers' backing scale (util.js PXM): the logical 384x216 drawn on it as ever
+  g.setTransform(RR, 0, 0, RR, 0, 0); g.imageSmoothingEnabled = false;
+  if (ga) { ga.setTransform(RR, 0, 0, RR, 0, 0); ga.imageSmoothingEnabled = false; ga.clearRect(0, 0, VW, VH); }
   const sh = (G.shake > 0 ? (Math.random() - 0.5) * G.shake * 2 : 0) + (Bt && Bt.shake > 0 ? (Math.random() - 0.5) * Bt.shake * 2 : 0);
   G.wtexts = [];
   const lift = Bt ? Bt.lift : 0;
@@ -894,6 +905,7 @@ export function renderBattle(g, B) {
   const list = B.units.filter((u) => !u.gone).sort((a, b) => a.y - b.y);
   const t = B.t;
   for (const u of list) {
+    const us = (u.scale || 1) * (g.canvas.world ? PXM.k : 1);   // lengths on this person
     const dead = u.ko && u.side === 'e';
     if (dead) { u.dieT = (u.dieT || 0) + 1 / 60; if (u.dieT > 1.2) continue; }
     shadow(g, u.x, u.y, 18 * (u.scale || 1), dead ? 0.35 * (1 - u.dieT) : 0.35);
@@ -921,25 +933,25 @@ export function renderBattle(g, B) {
     if (u.boss && !u.ko) { // a boss's presence: his qi rising round him like flame
       const q = (u.spec && u.spec.qi) || { mid: '#ff5040', light: '#ffc0a0' };
       g.globalCompositeOperation = 'lighter';
-      for (let i = 0; i < 14; i++) { const k = ((t * 0.9 + i / 14) % 1), a = i * 2.4; g.globalAlpha = 0.45 * (1 - k); R(g, u.x + Math.sin(a + t) * (12 - k * 6), u.y - 4 - k * 50, 2, 3, i % 3 ? q.mid : q.light); }
-      g.globalAlpha = 0.12 + 0.05 * Math.sin(t * 3); g.fillStyle = q.mid; g.beginPath(); g.ellipse(Math.round(u.x), Math.round(u.y - 22), 18, 28, 0, 0, Math.PI * 2); g.fill();
+      for (let i = 0; i < 14; i++) { const k = ((t * 0.9 + i / 14) % 1), a = i * 2.4; g.globalAlpha = 0.45 * (1 - k); R(g, u.x + Math.sin(a + t) * (12 - k * 6) * us, u.y - (4 + k * 50) * us, 2, 3, i % 3 ? q.mid : q.light); }
+      g.globalAlpha = 0.12 + 0.05 * Math.sin(t * 3); g.fillStyle = q.mid; g.beginPath(); g.ellipse(Math.round(u.x), snapR(u.y - 22 * us), 18 * us, 28 * us, 0, 0, Math.PI * 2); g.fill();
       g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
     }
     if (u.kind === 'beast') drawBeast(g, u.sprite, sheet ? anim : 'run', anim === 'run' ? Math.floor(u.at * 10) : 0, u.x, u.y, u.face, o);
     else drawHuman(g, C, anim, frame, u.x, u.y, u.face, o);
-    if (u.side === 'p' && u.defend) { g.globalCompositeOperation = 'lighter'; crescent(g, u.x + 10, u.y - 22, 20, 4, 0, '#8ab0ff', 0.6, 0.6); g.globalCompositeOperation = 'source-over'; }
-    if (u.status.shield) { g.globalAlpha = 0.25 + 0.1 * Math.sin(t * 4); g.strokeStyle = '#e8f0ff'; g.beginPath(); g.ellipse(Math.round(u.x), Math.round(u.y - 20), 16, 24, 0, 0, Math.PI * 2); g.stroke(); g.globalAlpha = 1; }
+    if (u.side === 'p' && u.defend) { g.globalCompositeOperation = 'lighter'; crescent(g, u.x + 10 * us, u.y - 22 * us, Math.round(20 * us), 4, 0, '#8ab0ff', 0.6, 0.6); g.globalCompositeOperation = 'source-over'; }
+    if (u.status.shield) { g.globalAlpha = 0.25 + 0.1 * Math.sin(t * 4); g.strokeStyle = '#e8f0ff'; g.beginPath(); g.ellipse(Math.round(u.x), snapR(u.y - 20 * us), 16 * us, 24 * us, 0, 0, Math.PI * 2); g.stroke(); g.globalAlpha = 1; }
     if (u.charge) { // gathering power: rings of light closing in
       g.globalCompositeOperation = 'lighter';
-      for (let i = 0; i < 3; i++) { const r = 40 * (1 - ((t * 1.5 + i / 3) % 1)); crescent(g, u.x, u.y - 26, r + 6, 2, i * 2.1 + t * 3, '#ff4040', 0.8, 0.9); crescent(g, u.x, u.y - 26, r + 6, 2, i * 2.1 + t * 3 + Math.PI, '#ff8040', 0.8, 0.9); }
+      for (let i = 0; i < 3; i++) { const r = 40 * (1 - ((t * 1.5 + i / 3) % 1)); crescent(g, u.x, u.y - 26 * us, r + 6, 2, i * 2.1 + t * 3, '#ff4040', 0.8, 0.9); crescent(g, u.x, u.y - 26 * us, r + 6, 2, i * 2.1 + t * 3 + Math.PI, '#ff8040', 0.8, 0.9); }
       g.globalCompositeOperation = 'source-over';
     }
     // status pips over the head
     const sts = Object.keys(u.status).filter((k) => STATUS[k]);
-    sts.slice(0, 4).forEach((k, i) => { R(g, u.x - sts.length * 3 + i * 6, u.y - 50 * (u.scale || 1), 5, 3, STATUS[k].col); });
+    sts.slice(0, 4).forEach((k, i) => { R(g, u.x - sts.length * 3 + i * 6, Math.round(u.y - 50 * us), 5, 3, STATUS[k].col); });
     // the arrow over whoever is choosing
-    if (B.menu && B.menu.u === u) { const b = Math.sin(t * 6) * 2; R(g, u.x - 2, u.y - 58 + b, 5, 2, '#ffe080'); R(g, u.x - 1, u.y - 56 + b, 3, 2, '#ffe080'); px(g, u.x, u.y - 54 + b, '#ffe080'); }
-    if (B.targets && B.targets.includes(u)) { const b = Math.sin(t * 8) * 2; for (let i = 0; i < 4; i++) R(g, u.x - 4 + i, u.y - 60 + b + i, 9 - i * 2, 1, '#ff5a4a'); }
+    if (B.menu && B.menu.u === u) { const b = Math.sin(t * 6) * 2 + Math.round(58 - 58 * us); R(g, u.x - 2, u.y - 58 + b, 5, 2, '#ffe080'); R(g, u.x - 1, u.y - 56 + b, 3, 2, '#ffe080'); px(g, u.x, u.y - 54 + b, '#ffe080'); }
+    if (B.targets && B.targets.includes(u)) { const b = Math.sin(t * 8) * 2 + Math.round(60 - 60 * us); for (let i = 0; i < 4; i++) R(g, u.x - 4 + i, u.y - 60 + b + i, 9 - i * 2, 1, '#ff5a4a'); }
   }
   drawBattleFx(g, B, t);
 }
@@ -967,8 +979,8 @@ function drawBattleFx(g, B, t) {
     else if (f.k === 'fall') { const y = lerp(f.y, f.ty, clamp(k * 1.6)); if (k < 0.62) { if (f.style === 'fire') { g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 6; i++) R(g, f.x - 2 + Math.sin(t * 30 + i), y - i * 2, 4, 3, i < 2 ? '#ffe060' : i < 4 ? '#ff8020' : '#ff3010'); g.globalCompositeOperation = 'source-over'; } else for (let i = 0; i < 16; i++) { const w = Math.max(0, 2 - Math.floor(i / 6)); R(g, f.x - w, y - i, w * 2 + 1, 1, i < 3 ? '#ffffff' : i % 3 ? '#bff0ff' : '#7ad0f0'); } }
       else { g.globalAlpha = 1 - k; R(g, f.x - 6, f.ty - 2, 12, 3, f.style === 'fire' ? '#ff8030' : '#e8faff'); g.globalAlpha = 1; } }
     else if (f.k === 'ring') { const r = 8 + k * 70; g.globalAlpha = 1 - k; g.strokeStyle = f.col; g.lineWidth = 2; g.beginPath(); g.ellipse(Math.round(f.x), Math.round(f.y), r, r * 0.5, 0, 0, Math.PI * 2); g.stroke(); g.globalAlpha = 1; g.lineWidth = 1; }
-    else if (f.k === 'aura') { for (let i = 0; i < 10; i++) { const a = t * 4 + i * 0.63, r = 16 - k * 10; px(g, f.x + Math.cos(a) * r, f.y - 20 + Math.sin(a) * r * 0.6 - k * 14, f.col); } }
-    else if (f.k === 'gather') { const u = f.u; for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2 + t, r = 40 * (1 - k); px(g, u.x + Math.cos(a) * r, u.y - 26 + Math.sin(a) * r * 0.7, f.col); } }
+    else if (f.k === 'aura') { for (let i = 0; i < 10; i++) { const a = t * 4 + i * 0.63, r = 16 - k * 10; px(g, f.x + Math.cos(a) * ck(r), f.y - ck(20 - Math.sin(a) * r * 0.6 + k * 14), f.col); } }
+    else if (f.k === 'gather') { const u = f.u; for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2 + t, r = 40 * (1 - k); px(g, u.x + Math.cos(a) * r, u.y - ck(26) + Math.sin(a) * r * 0.7, f.col); } }
     else if (f.k === 'combo') { g.globalCompositeOperation = 'lighter'; const a = 1 - k; for (let i = 0; i < 3; i++) { crescent(g, f.x + k * 120, f.y, 40 + i * 10, 8, 0, i % 2 ? f.q2.mid : f.q1.mid, 0.6 * a, 1.3); } crescent(g, f.x + k * 120, f.y, 44, 4, 0, '#ffffff', 0.9 * a, 1.3); g.globalAlpha = 0.3 * a; R(g, 0, f.y - 3, VW, 6, '#ffffff'); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
     else if (f.k === 'ultwave') { const Q = f.q, a = 1 - k; g.globalCompositeOperation = 'lighter';
       if (f.all) { const x = f.x - k * 360; for (let i = 0; i < 4; i++) { g.globalAlpha = 0.45 * a; R(g, x - i * 10, f.y - 40 + i * 4, 14, 70 - i * 8, i ? Q.mid : Q.light); } g.globalAlpha = 0.18 * a; R(g, 0, 0, VW, VH, Q.mid); }

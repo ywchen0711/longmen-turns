@@ -4,7 +4,7 @@
    "character": "c9b9b124-89c1-4e36-8c85-07230852a0ee",
    "anims": {
     "idle": "idle",
-    "run": "run",
+    "run": "runx",
     "attack": "attack",
     "defend": "defend",
     "hurt": "hurtx",
@@ -18,13 +18,13 @@
    }
   },
   "yishuo": {
-   "character": "d4ca1420-c756-434e-9008-e6963d4af9c3",
+   "character": "73d09e99-cde2-4ec8-8756-36302a0ee7e7",
    "anims": {
     "idle": "idle",
     "run": "run",
     "attack": "attack",
     "defend": "defend",
-    "hurt": "hurt",
+    "hurt": "hurtx",
     "ko": "ko",
     "cast": "cast",
     "jump": "jump",

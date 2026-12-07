@@ -1,7 +1,7 @@
 // Everything drawn at screen resolution over the pixel world: the HUD, signs and names, dialogue boxes with portraits and
 // calligraphy names, title cards, move cards, the pause menu frame, the title screen and the touch controls.
 // The battle menus live in bui.js, the equipment / bag / shops / smith / 賭石 / stash in inv.js. Also runs talk scripts.
-import { VW, VH, clamp, ease, KAI, SANS, SIGN, rnd, canvas } from './util.js';
+import { VW, VH, clamp, ease, KAI, SANS, SIGN, rnd, canvas, ck } from './util.js';
 import { held, hit, touch, setTouchLayout, lastDevice } from './input.js';
 import { G, S, loadSaved, leadId, persist } from './game.js';
 import { MAPS, MAP_POS, TOWNS } from './world.js';
@@ -76,10 +76,10 @@ export const bx = (x) => ox + x * s, by = (y) => oy + y * s;   // the battle sta
 export function blit(buf) {
   V.fillStyle = '#000'; V.fillRect(0, 0, W, H);
   V.imageSmoothingEnabled = false;
-  V.drawImage(buf, 0, 0, VW, VH, ox, oy, VW * s, VH * s);
+  V.drawImage(buf, 0, 0, buf.width, buf.height, ox, oy, VW * s, VH * s);
 }
 // the people's layer over the scenery and its painted words
-export function blitLayer(buf) { V.imageSmoothingEnabled = false; V.drawImage(buf, 0, 0, VW, VH, ox, oy, VW * s, VH * s); }
+export function blitLayer(buf) { V.imageSmoothingEnabled = false; V.drawImage(buf, 0, 0, buf.width, buf.height, ox, oy, VW * s, VH * s); }
 // layer 'back': words painted on the scenery (behind anyone walking past), in the brush 楷書; 'front': words over the
 // people (a 首領 mark, a goal label); none: all of them (a frame drawn on one layer)
 export function drawSigns(layer) {
@@ -98,11 +98,11 @@ export function drawSigns(layer) {
 function drawNames() {
   for (const t of G.texts) { const k = t.t / 0.9; V.globalAlpha = 1 - k * k; text(t.text, wx(t.x), wy(t.y), fs(7, 13), t.col, { align: 'center', bold: true }); V.globalAlpha = 1; }
   const p = G.p; if (!p) return;
-  for (const n of G.npcs) if (!n.hidden && Math.abs(n.x - p.x) < 60 && Math.abs(n.y - p.y) < 40) text(n.name, wx(n.x), wy(n.y - (n.hero && NPC_CHARS[n.hero] ? folkTop(NPC_CHARS[n.hero], n.hero) : 52)), fs(5.5, 11), '#f4e4c0', { align: 'center', kai: true });
+  for (const n of G.npcs) if (!n.hidden && Math.abs(n.x - p.x) < 60 && Math.abs(n.y - p.y) < 40) text(n.name, wx(n.x), wy(n.y - ck(n.hero && NPC_CHARS[n.hero] ? folkTop(NPC_CHARS[n.hero], n.hero) : 52)), fs(5.5, 11), '#f4e4c0', { align: 'center', kai: true });
   if (G.prompt && UI.mode === 'play' && !UI.dlg && !G.battle) {
     const pr = G.prompt, r = pr.ref;
     const X = pr.kind === 'npc' ? r.x : pr.kind === 'door' ? r.x + r.doorX : r && r.x != null ? r.x : p.x;
-    const Y = pr.kind === 'npc' ? r.y - (r.hero && NPC_CHARS[r.hero] ? folkTop(NPC_CHARS[r.hero], r.hero) : 52) - 10 : p.y - 62;
+    const Y = pr.kind === 'npc' ? r.y - ck(r.hero && NPC_CHARS[r.hero] ? folkTop(NPC_CHARS[r.hero], r.hero) : 52) - 10 : p.y - ck(62);
     const key = touch.on ? '談' : lastDevice === 'pad' ? 'RB' : '↑/E';
     const label = key + '  ' + pr.label, size = fs(6, 12);
     V.font = F(size, 700, KAI); const w = V.measureText(label).width + size, x = wx(X), y = wy(Y) + Math.sin(G.time * 5) * u(1);
