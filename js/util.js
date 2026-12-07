@@ -51,6 +51,10 @@ export function setPxMode(fine, keep = false) {
   if (keep) try { localStorage.setItem(PX_KEY, fine ? 'fine' : 'classic'); } catch (e) { /* ignore */ }
 }
 export const ck = (v) => v * PXM.k;
+// 自動 (auto battle) is remembered: once switched on, every later battle starts on auto until it is switched off.
+export const AUTO_KEY = 'longmen-turns-auto';
+export function autoPref() { try { return localStorage.getItem(AUTO_KEY) === '1'; } catch (e) { return false; } }
+export function setAutoPref(on) { try { localStorage.setItem(AUTO_KEY, on ? '1' : '0'); } catch (e) { /* storage blocked */ } }
 export const snapR = (v) => Math.round(v * PXM.R) / PXM.R;   // onto the backing store's own pixels
 {
   let m = null;

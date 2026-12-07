@@ -1,6 +1,6 @@
 // 龍門雙奕・天機行 — boot, the frame loop, the encounter transition, battles in and out, the story's events and the hooks
 // for scripted tests (window.__jh).
-import { VW, VH, canvas, clamp, rnd, PXM, setPxMode } from './util.js';
+import { VW, VH, canvas, clamp, rnd, PXM, setPxMode, autoPref } from './util.js';
 if (document.fonts) { for (const w of [400, 700]) document.fonts.load(`${w} 16px JianghuMing`, '龍門雙奕天機行').catch(() => {}); document.fonts.load('16px JianghuKai', '悅來客棧茶').catch(() => {}); }
 import { held, hit, pollPad, bindPointer, endFrame, simHold, simPress, touch } from './input.js';
 import * as AU from './audio.js';
@@ -11,7 +11,7 @@ import { MAPS, TOWNS, TOWERS } from './world.js';
 import { HEROES } from './cast.js';
 import { BOSSES, ETYPES, GRUNTS, NPC_CHARS, bossSpec } from './chars.js';
 import { startBattle, updBattle, endBattle, battle, autoAction, choose } from './battle.js';
-import { updBattleUI, drawBattleUI } from './bui.js';
+import { updBattleUI, drawBattleUI, toggleAuto } from './bui.js';
 import { autoEquip, doGamble, openPanel, equip } from './inv.js';
 import { npcTalk, prologue, ending, onEnter, bossScene, finaleLines, ringBell, objective } from './story.js';
 import { rollDrop, seedLoot, COUNTS, makeItem, UNI } from './items.js';
@@ -98,6 +98,7 @@ function beginBattle(o, done) {
   startBattle({ ...o, line: battleLine() });
   battleDone = done;
   if (G.autoBattle) battle().auto = autoAction;
+  else if (autoPref()) { const B = battle(); B.autoOn = true; B.auto = autoAction; }   // the player left 自動 on
   AU.sfx.slash();
   AU.music(o.boss ? (BOSSES[o.boss].music || 'boss') : 'battle');
 }
@@ -293,7 +294,7 @@ const bossOfTower = { t_baolong: 'leng', t_watch: 'heixiong2', t_cave: 'tu', t_p
 window.__jh = {
   get G() { return G; }, get S() { return S; }, get UI() { return UI; }, get B() { return battle(); },
   ready: () => ready,
-  state: () => { const B = battle(); return { mode: UI.mode, map: G.mapId, x: Math.round(G.p.x), y: Math.round(G.p.y), gold: S.gold, dlg: !!UI.dlg, card: !!UI.card, menu: !!UI.menu, shop: !!UI.shop, battle: B ? { phase: B.phase, res: B.res, boss: B.boss && B.boss.name, foes: B.foes.filter((f) => !f.ko).length } : null,
+  state: () => { const B = battle(); return { mode: UI.mode, map: G.mapId, x: Math.round(G.p.x), y: Math.round(G.p.y), gold: S.gold, dlg: !!UI.dlg, card: !!UI.card, menu: !!UI.menu, shop: !!UI.shop, battle: B ? { phase: B.phase, res: B.res, auto: !!B.autoOn, boss: B.boss && B.boss.name, foes: B.foes.filter((f) => !f.ko).length } : null,
     trans: !!UI.trans, party: S.roster.map((id) => [id, S.party[id].lv, S.party[id].hp]), active: S.active.slice(), flags: { ...S.flags }, quests: { ...S.quests }, fade: UI.fade, prompt: G.prompt ? G.prompt.label : null, bag: S.bag.length, objective: objective() }; },
   // the world, n fixed steps (battles and their transitions included)
   step(n = 1, hold = {}) {
@@ -333,6 +334,7 @@ window.__jh = {
   newGame() { setSave(newSave()); join('yirui', 1); join('yishuo', 1); G.beaten = {}; G.demo = false; UI.mode = 'play'; loadMap('longmen', 'start'); handleEvents(); runScript(prologue(), {}, () => { tip('walk', '←→ 移動　K 跳　J 出手（先砍中敵人可先發制人）', '左搖桿／十字鍵移動　A 跳　X 出手', '左邊搖桿移動　「跳」「攻」在右邊'); toast('◆ 往村東走（→），跟著金色箭頭', 6); }); return this.state(); },
   gold(n) { S.gold += n; }, join(id) { join(id); },
   level(n) { for (const id of S.roster) { const m = S.party[id]; while (m.lv < n) { m.lv++; } } healAll(); },
+  toggleAuto() { const B = battle(); if (B) toggleAuto(B); return this.state(); },
   autoBattle(on = true) { G.autoBattle = on; const B = battle(); if (B) B.auto = on ? autoAction : null; },
   // finish whatever battle is running (with the automatic choices), to its end
   fightOut(max = 40000) { const B = battle(); if (!B) return null; B.auto = autoAction; const ab = G.autoBattle; G.autoBattle = true; let i = 0; while (battle() && i++ < max) this.step(1); G.autoBattle = ab; return this.state(); },

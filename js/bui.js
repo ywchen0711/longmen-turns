@@ -2,7 +2,7 @@
 // 逃跑), the lists under them, choosing a target (keys, pad or a tap on the fighter), the boss's bar with his gathering
 // power, and the results (EXP, levels and stats, new 武學 and 熟練, silver, loot). Big buttons for 844x390 phones; in
 // portrait the menus sit under the scene.
-import { VW, VH, clamp } from './util.js';
+import { VW, VH, clamp, setAutoPref } from './util.js';
 import { hit } from './input.js';
 import { G, S } from './game.js';
 import { battle, orderPreview, choose, comboReady, costOf, alive, autoAction } from './battle.js';
@@ -100,7 +100,12 @@ export function drawBattleUI(dt) {
   // 自動 (auto battle) toggle
   const sz = fs(5.5, 11);
   button(B.fast ? '倍速：開' : '倍速', W - sz * 12.6 - 6 * dpr, oy + 4 * dpr, sz * 6, sz * 2.4, !!B.fast, () => { B.fast = !B.fast; }, { size: sz });
-  button(B.autoOn ? '自動：開' : '自動', W - sz * 6 - 6 * dpr, oy + 4 * dpr, sz * 6, sz * 2.4, !!B.autoOn, () => { B.autoOn = !B.autoOn; B.auto = B.autoOn ? autoAction : null; if (B.autoOn && B.menu) choose(autoAction(B.menu.u)); }, { size: sz });
+  button(B.autoOn ? '自動：開' : '自動', W - sz * 6 - 6 * dpr, oy + 4 * dpr, sz * 6, sz * 2.4, !!B.autoOn, () => toggleAuto(B), { size: sz });
+}
+// the 自動 button: switch auto for this battle, and remember it for the next ones
+export function toggleAuto(B) {
+  B.autoOn = !B.autoOn; setAutoPref(B.autoOn); B.auto = B.autoOn ? autoAction : null;
+  if (B.autoOn && B.menu) choose(autoAction(B.menu.u));
 }
 function drawNumbers(B) {
   for (const t of B.texts) { const k = t.t / 1.1, size = fs(t.big ? 10 : 7, t.big ? 18 : 13); V.globalAlpha = 1 - k * k; text(t.text, bx(t.x), by(t.y), size * (k < 0.12 ? 1.3 - k * 2 : 1), t.col, { align: 'center', bold: true }); V.globalAlpha = 1; }
