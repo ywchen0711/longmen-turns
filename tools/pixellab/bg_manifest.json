@@ -1,0 +1,916 @@
+{
+ "sky_morning": {
+  "file": "assets/env_pl/sky_morning.png",
+  "pixellab": [
+   "356a28d4-e98b-4129-bc82-95d1dae511b2"
+  ],
+  "size": [
+   384,
+   288
+  ],
+  "spec_size": [
+   384,
+   288
+  ],
+  "tiles_x": true,
+  "notes": "create_image_pro opaque sky. Left/right edges made seamless by a min-error cut through a mirrored overlap (period = image width). Style anchor = mtn_far_morning job 0413bfe9-6a49-4293-8006-08766f42dde8 (style_copy outline/detail/shading). "
+ },
+ "sky_river": {
+  "file": "assets/env_pl/sky_river.png",
+  "pixellab": [
+   "e56d8b44-5481-4c72-bf4f-1074cfa2c585"
+  ],
+  "size": [
+   384,
+   288
+  ],
+  "spec_size": [
+   384,
+   288
+  ],
+  "tiles_x": true,
+  "notes": "create_image_pro opaque sky. Left/right edges made seamless by a min-error cut through a mirrored overlap (period = image width). Style anchor = mtn_far_morning job 0413bfe9-6a49-4293-8006-08766f42dde8 (style_copy outline/detail/shading). "
+ },
+ "sky_dusk": {
+  "file": "assets/env_pl/sky_dusk.png",
+  "pixellab": [
+   "425675ce-7fdc-475c-9f42-9b9c1dd749e7"
+  ],
+  "size": [
+   384,
+   216
+  ],
+  "spec_size": [
+   384,
+   216
+  ],
+  "tiles_x": true,
+  "notes": "create_image_pro opaque sky. Left/right edges made seamless by a min-error cut through a mirrored overlap (period = image width). Style anchor = mtn_far_morning job 0413bfe9-6a49-4293-8006-08766f42dde8 (style_copy outline/detail/shading). "
+ },
+ "sky_festival": {
+  "file": "assets/env_pl/sky_festival.png",
+  "pixellab": [
+   "1b201b6c-a8ea-4ce9-9b13-eab11579a679"
+  ],
+  "size": [
+   384,
+   224
+  ],
+  "spec_size": [
+   384,
+   224
+  ],
+  "tiles_x": true,
+  "notes": "create_image_pro opaque sky. Left/right edges made seamless by a min-error cut through a mirrored overlap (period = image width). Style anchor = mtn_far_morning job 0413bfe9-6a49-4293-8006-08766f42dde8 (style_copy outline/detail/shading). "
+ },
+ "sky_bamboo": {
+  "file": "assets/env_pl/sky_bamboo.png",
+  "pixellab": [
+   "356a28d4-e98b-4129-bc82-95d1dae511b2"
+  ],
+  "size": [
+   384,
+   288
+  ],
+  "spec_size": [
+   384,
+   288
+  ],
+  "tiles_x": true,
+  "notes": "PixelLab base sky gradient-mapped (luminance, ordered dither) onto the spec palette. Left/right edges made seamless by a min-error cut through a mirrored overlap (period = image width). "
+ },
+ "sky_market": {
+  "file": "assets/env_pl/sky_market.png",
+  "pixellab": [
+   "356a28d4-e98b-4129-bc82-95d1dae511b2"
+  ],
+  "size": [
+   384,
+   288
+  ],
+  "spec_size": [
+   384,
+   288
+  ],
+  "tiles_x": true,
+  "notes": "PixelLab base sky gradient-mapped (luminance, ordered dither) onto the spec palette. Left/right edges made seamless by a min-error cut through a mirrored overlap (period = image width). "
+ },
+ "sky_lake": {
+  "file": "assets/env_pl/sky_lake.png",
+  "pixellab": [
+   "356a28d4-e98b-4129-bc82-95d1dae511b2"
+  ],
+  "size": [
+   384,
+   288
+  ],
+  "spec_size": [
+   384,
+   288
+  ],
+  "tiles_x": true,
+  "notes": "PixelLab base sky gradient-mapped (luminance, ordered dither) onto the spec palette. Left/right edges made seamless by a min-error cut through a mirrored overlap (period = image width). "
+ },
+ "sky_snow": {
+  "file": "assets/env_pl/sky_snow.png",
+  "pixellab": [
+   "356a28d4-e98b-4129-bc82-95d1dae511b2"
+  ],
+  "size": [
+   384,
+   288
+  ],
+  "spec_size": [
+   384,
+   288
+  ],
+  "tiles_x": true,
+  "notes": "PixelLab base sky gradient-mapped (luminance, ordered dither) onto the spec palette. Left/right edges made seamless by a min-error cut through a mirrored overlap (period = image width). "
+ },
+ "sky_pass": {
+  "file": "assets/env_pl/sky_pass.png",
+  "pixellab": [
+   "356a28d4-e98b-4129-bc82-95d1dae511b2"
+  ],
+  "size": [
+   384,
+   288
+  ],
+  "spec_size": [
+   384,
+   288
+  ],
+  "tiles_x": true,
+  "notes": "PixelLab base sky gradient-mapped (luminance, ordered dither) onto the spec palette. Left/right edges made seamless by a min-error cut through a mirrored overlap (period = image width). "
+ },
+ "sky_desert": {
+  "file": "assets/env_pl/sky_desert.png",
+  "pixellab": [
+   "425675ce-7fdc-475c-9f42-9b9c1dd749e7"
+  ],
+  "size": [
+   384,
+   216
+  ],
+  "spec_size": [
+   384,
+   216
+  ],
+  "tiles_x": true,
+  "notes": "PixelLab base sky gradient-mapped (luminance, ordered dither) onto the spec palette. Left/right edges made seamless by a min-error cut through a mirrored overlap (period = image width). "
+ },
+ "sky_ridge": {
+  "file": "assets/env_pl/sky_ridge.png",
+  "pixellab": [
+   "1b201b6c-a8ea-4ce9-9b13-eab11579a679"
+  ],
+  "size": [
+   384,
+   224
+  ],
+  "spec_size": [
+   384,
+   224
+  ],
+  "tiles_x": true,
+  "notes": "night moon sky gradient-mapped to ridge palette (base includes faint far mountains). Left/right edges made seamless by a min-error cut through a mirrored overlap (period = image width). "
+ },
+ "mtn_far_morning": {
+  "file": "assets/env_pl/mtn_far_morning.png",
+  "pixellab": [
+   "0413bfe9-6a49-4293-8006-08766f42dde8"
+  ],
+  "size": [
+   384,
+   160
+  ],
+  "spec_size": [
+   544,
+   160
+  ],
+  "tiles_x": true,
+  "notes": "THE STYLE ANCHOR. Transparent sky; highest peak ~y65. Width 384 (spec 544: 544 not reachable at low cost). Left/right edges made seamless by a min-error cut through a mirrored overlap (period = image width). "
+ },
+ "mtn_far_coast": {
+  "file": "assets/env_pl/mtn_far_coast.png",
+  "pixellab": [
+   "0413bfe9-6a49-4293-8006-08766f42dde8"
+  ],
+  "size": [
+   384,
+   160
+  ],
+  "spec_size": [
+   544,
+   160
+  ],
+  "tiles_x": true,
+  "notes": "anchor gradient-mapped to coast palette. Left/right edges made seamless by a min-error cut through a mirrored overlap (period = image width). "
+ },
+ "mtn_far_snow": {
+  "file": "assets/env_pl/mtn_far_snow.png",
+  "pixellab": [
+   "ad2ec871-59d1-4e0f-b5c3-9637d2bc1eca"
+  ],
+  "size": [
+   384,
+   160
+  ],
+  "spec_size": [
+   544,
+   160
+  ],
+  "tiles_x": true,
+  "notes": "create_image_pro 528x160 or 384x160, transparent sky, silhouette top placed near the old layer top. Width below spec 768 (cost); Left/right edges made seamless by a min-error cut through a mirrored overlap (period = image width). Style anchor = mtn_far_morning job 0413bfe9-6a49-4293-8006-08766f42dde8 (style_copy outline/detail/shading). "
+ },
+ "mtn_far_pass": {
+  "file": "assets/env_pl/mtn_far_pass.png",
+  "pixellab": [
+   "a3443e09-2703-4406-87c8-3525404409b8"
+  ],
+  "size": [
+   384,
+   160
+  ],
+  "spec_size": [
+   544,
+   160
+  ],
+  "tiles_x": true,
+  "notes": "create_image_pro 528x160 or 384x160, transparent sky, silhouette top placed near the old layer top. Width below spec 768 (cost); Left/right edges made seamless by a min-error cut through a mirrored overlap (period = image width). Style anchor = mtn_far_morning job 0413bfe9-6a49-4293-8006-08766f42dde8 (style_copy outline/detail/shading). "
+ },
+ "mtn_mid_morning": {
+  "file": "assets/env_pl/mtn_mid_morning.png",
+  "pixellab": [
+   "3cc40fee-2b7b-43c3-a337-d55a0e6dd417"
+  ],
+  "size": [
+   520,
+   160
+  ],
+  "spec_size": [
+   768,
+   160
+  ],
+  "tiles_x": true,
+  "notes": "create_image_pro 528x160 or 384x160, transparent sky, silhouette top placed near the old layer top. Width below spec 768 (cost); Left/right edges made seamless by a min-error cut through a mirrored overlap (period = image width). Style anchor = mtn_far_morning job 0413bfe9-6a49-4293-8006-08766f42dde8 (style_copy outline/detail/shading). "
+ },
+ "mtn_mid_river": {
+  "file": "assets/env_pl/mtn_mid_river.png",
+  "pixellab": [
+   "419921c4-8f27-4177-a6df-9a921b0423cd"
+  ],
+  "size": [
+   384,
+   160
+  ],
+  "spec_size": [
+   768,
+   160
+  ],
+  "tiles_x": true,
+  "notes": "create_image_pro 528x160 or 384x160, transparent sky, silhouette top placed near the old layer top. Width below spec 768 (cost); Left/right edges made seamless by a min-error cut through a mirrored overlap (period = image width). Style anchor = mtn_far_morning job 0413bfe9-6a49-4293-8006-08766f42dde8 (style_copy outline/detail/shading). "
+ },
+ "mtn_mid_snow": {
+  "file": "assets/env_pl/mtn_mid_snow.png",
+  "pixellab": [
+   "941a4fef-e4f9-4569-9501-3fa9a8310324"
+  ],
+  "size": [
+   524,
+   160
+  ],
+  "spec_size": [
+   768,
+   160
+  ],
+  "tiles_x": true,
+  "notes": "create_image_pro 528x160 or 384x160, transparent sky, silhouette top placed near the old layer top. Width below spec 768 (cost); Left/right edges made seamless by a min-error cut through a mirrored overlap (period = image width). Style anchor = mtn_far_morning job 0413bfe9-6a49-4293-8006-08766f42dde8 (style_copy outline/detail/shading). "
+ },
+ "trees_morning": {
+  "file": "assets/env_pl/trees_morning.png",
+  "pixellab": [
+   "616f63e8-d4be-4449-969e-083ddb2ad7b3"
+  ],
+  "size": [
+   524,
+   160
+  ],
+  "spec_size": [
+   768,
+   160
+  ],
+  "tiles_x": true,
+  "notes": "create_image_pro 528x160 or 384x160, transparent sky, silhouette top placed near the old layer top. Width below spec 768 (cost); Left/right edges made seamless by a min-error cut through a mirrored overlap (period = image width). Style anchor = mtn_far_morning job 0413bfe9-6a49-4293-8006-08766f42dde8 (style_copy outline/detail/shading). "
+ },
+ "trees_bamboo": {
+  "file": "assets/env_pl/trees_bamboo.png",
+  "pixellab": [
+   "e41d2629-7bd6-4c1e-ba07-89857492cda8"
+  ],
+  "size": [
+   486,
+   160
+  ],
+  "spec_size": [
+   768,
+   160
+  ],
+  "tiles_x": true,
+  "notes": "create_image_pro 528x160 or 384x160, transparent sky, silhouette top placed near the old layer top. Width below spec 768 (cost); Left/right edges made seamless by a min-error cut through a mirrored overlap (period = image width). Style anchor = mtn_far_morning job 0413bfe9-6a49-4293-8006-08766f42dde8 (style_copy outline/detail/shading). "
+ },
+ "trees_snow": {
+  "file": "assets/env_pl/trees_snow.png",
+  "pixellab": [
+   "af86372e-d81c-47d2-b4fc-c53551cb841c"
+  ],
+  "size": [
+   524,
+   160
+  ],
+  "spec_size": [
+   768,
+   160
+  ],
+  "tiles_x": true,
+  "notes": "create_image_pro 528x160 or 384x160, transparent sky, silhouette top placed near the old layer top. Width below spec 768 (cost); Left/right edges made seamless by a min-error cut through a mirrored overlap (period = image width). Style anchor = mtn_far_morning job 0413bfe9-6a49-4293-8006-08766f42dde8 (style_copy outline/detail/shading). "
+ },
+ "trees_pass": {
+  "file": "assets/env_pl/trees_pass.png",
+  "pixellab": [
+   "faf675d1-573f-44bc-9cf7-f665b2f07a5b"
+  ],
+  "size": [
+   523,
+   160
+  ],
+  "spec_size": [
+   768,
+   160
+  ],
+  "tiles_x": true,
+  "notes": "create_image_pro 528x160 or 384x160, transparent sky, silhouette top placed near the old layer top. Width below spec 768 (cost); Left/right edges made seamless by a min-error cut through a mirrored overlap (period = image width). Style anchor = mtn_far_morning job 0413bfe9-6a49-4293-8006-08766f42dde8 (style_copy outline/detail/shading). "
+ },
+ "mtn_mid_coast": {
+  "file": "assets/env_pl/mtn_mid_coast.png",
+  "pixellab": [
+   "3cc40fee-2b7b-43c3-a337-d55a0e6dd417"
+  ],
+  "size": [
+   520,
+   160
+  ],
+  "spec_size": [
+   768,
+   160
+  ],
+  "tiles_x": true,
+  "notes": "mtn_mid_morning gradient-mapped to coast palette. Left/right edges made seamless by a min-error cut through a mirrored overlap (period = image width). "
+ },
+ "mtn_mid_market": {
+  "file": "assets/env_pl/mtn_mid_market.png",
+  "pixellab": [
+   "419921c4-8f27-4177-a6df-9a921b0423cd"
+  ],
+  "size": [
+   384,
+   160
+  ],
+  "spec_size": [
+   768,
+   160
+  ],
+  "tiles_x": true,
+  "notes": "mtn_mid_river (karst) gradient-mapped to market palette; first market gen rejected (broken alpha band). Left/right edges made seamless by a min-error cut through a mirrored overlap (period = image width). "
+ },
+ "crags_pass": {
+  "file": "assets/env_pl/crags_pass.png",
+  "pixellab": [
+   "57d12542-04b0-4ea0-b945-6bdbbccc7971"
+  ],
+  "size": [
+   378,
+   180
+  ],
+  "spec_size": [
+   384,
+   180
+  ],
+  "tiles_x": true,
+  "notes": "Huangshan crags, rock reaches top, opaque bottom. Left/right edges made seamless by a min-error cut through a mirrored overlap (period = image width). Style anchor = mtn_far_morning job 0413bfe9-6a49-4293-8006-08766f42dde8 (style_copy outline/detail/shading). "
+ },
+ "house_hall": {
+  "pixellab": [
+   "a89b86b3-b329-4c45-94c2-7b97390dca67"
+  ],
+  "tiles_x": false,
+  "notes": "create_image_pro 222x200 flat front elevation, transparent, roof included (no code roof needed). Approx door opening x 81-135 (double door, centre ~108), upper storey + middle eave baked in (middle eave y~95-115). Not the 3/4 view of the old walls: WALLS door/front values in js/art.js need updating if used. Neutral grey for recolour.",
+  "file": "assets/env_pl/house_hall.png",
+  "size": [
+   222,
+   200
+  ],
+  "spec_size": [
+   222,
+   200
+  ]
+ },
+ "house_shop": {
+  "pixellab": [
+   "cb6e32c2-ff2d-4b39-a97e-d0c529084aa1"
+  ],
+  "tiles_x": false,
+  "notes": "create_image_pro 233x132, transparent. Open counter x~30-110, door x~150-180; eave bottom y~45. Neutral grey for recolour.",
+  "file": "assets/env_pl/house_shop.png",
+  "size": [
+   233,
+   132
+  ],
+  "spec_size": [
+   233,
+   132
+  ]
+ },
+ "house_hut": {
+  "pixellab": [
+   "3ae25703-caf2-41df-a14d-2d8beeccbd25"
+  ],
+  "tiles_x": false,
+  "notes": "create_image_pro 174x166, transparent. Door x~96-126, small window left; eave bottom y~70. Neutral grey for recolour.",
+  "file": "assets/env_pl/house_hut.png",
+  "size": [
+   174,
+   166
+  ],
+  "spec_size": [
+   174,
+   166
+  ]
+ },
+ "house_cottage": {
+  "pixellab": [
+   "326a647f-6449-494a-8ca0-0858f6b8c09d"
+  ],
+  "tiles_x": false,
+  "notes": "create_image_pro with the style anchor (mtn_far_morning). 174x120 transparent. Door approx x~100-124; eave bottom y~45. Neutral grey for recolour.",
+  "file": "assets/env_pl/house_cottage.png",
+  "size": [
+   174,
+   120
+  ],
+  "spec_size": [
+   174,
+   120
+  ]
+ },
+ "forest_back_ridge": {
+  "pixellab": [
+   "145e646c-96a7-4ed1-b57b-6936c3abd5a9"
+  ],
+  "tiles_x": true,
+  "notes": "create_image_pro with the style anchor (mtn_far_morning). Opaque (like old fo-back-trees). Left/right edges seamless (min-error cut through a mirrored overlap; period = image width). ",
+  "file": "assets/env_pl/forest_back_ridge.png",
+  "size": [
+   384,
+   160
+  ],
+  "spec_size": [
+   384,
+   160
+  ]
+ },
+ "forest_mid_ridge": {
+  "pixellab": [
+   "a32d0110-6f16-4b3c-94cc-97e9b5348098"
+  ],
+  "tiles_x": true,
+  "notes": "create_image_pro with the style anchor (mtn_far_morning). Transparent gaps between trunks; generator drew a rounded frame, cropped, bottom 12 rows padded with the ground colour; width 376. Left/right edges seamless (min-error cut through a mirrored overlap; period = image width). ",
+  "file": "assets/env_pl/forest_mid_ridge.png",
+  "size": [
+   376,
+   160
+  ],
+  "spec_size": [
+   384,
+   160
+  ]
+ },
+ "forest_front_ridge": {
+  "pixellab": [
+   "8154c0ec-7774-47b7-b6c9-0953b0bafb48"
+  ],
+  "tiles_x": true,
+  "notes": "create_image_pro with the style anchor (mtn_far_morning). Near-black trunks + hanging canopy along the top; frame border cropped. Left/right edges seamless (min-error cut through a mirrored overlap; period = image width). ",
+  "file": "assets/env_pl/forest_front_ridge.png",
+  "size": [
+   384,
+   160
+  ],
+  "spec_size": [
+   384,
+   160
+  ]
+ },
+ "redrock_mid_dusk": {
+  "pixellab": [
+   "4d0b47e1-3d7e-4757-b1da-e6b3a36cbf4a"
+  ],
+  "tiles_x": true,
+  "notes": "create_image_pro with the style anchor (mtn_far_morning). 528x224 gen, mesa tops placed at y~95 like rp-middle; width 524 (spec 512). Left/right edges seamless (min-error cut through a mirrored overlap; period = image width). ",
+  "file": "assets/env_pl/redrock_mid_dusk.png",
+  "size": [
+   524,
+   240
+  ],
+  "spec_size": [
+   512,
+   240
+  ]
+ },
+ "redrock_mid_desert": {
+  "pixellab": [
+   "4d0b47e1-3d7e-4757-b1da-e6b3a36cbf4a"
+  ],
+  "tiles_x": true,
+  "notes": "Same image as redrock_mid_dusk rolled 200px and raised 8px (spec allows sharing; same palette). Left/right edges seamless (min-error cut through a mirrored overlap; period = image width). ",
+  "file": "assets/env_pl/redrock_mid_desert.png",
+  "size": [
+   524,
+   240
+  ],
+  "spec_size": [
+   512,
+   240
+  ]
+ },
+ "redrock_near_dusk": {
+  "pixellab": [
+   "55144510-8ced-4a14-b1d0-92a7d17990d9"
+  ],
+  "tiles_x": true,
+  "notes": "create_image_pro with the style anchor (mtn_far_morning). arches, boulders, scrub; top ~y65 like rp-near; width 524. Left/right edges seamless (min-error cut through a mirrored overlap; period = image width). ",
+  "file": "assets/env_pl/redrock_near_dusk.png",
+  "size": [
+   524,
+   240
+  ],
+  "spec_size": [
+   512,
+   240
+  ]
+ },
+ "redrock_near_desert": {
+  "pixellab": [
+   "55144510-8ced-4a14-b1d0-92a7d17990d9"
+  ],
+  "tiles_x": true,
+  "notes": "redrock_near_dusk rolled 260px (same palette in spec). Left/right edges seamless (min-error cut through a mirrored overlap; period = image width). ",
+  "file": "assets/env_pl/redrock_near_desert.png",
+  "size": [
+   524,
+   240
+  ],
+  "spec_size": [
+   512,
+   240
+  ]
+ },
+ "pagodas_market": {
+  "pixellab": [
+   "873f5f66-a8a7-42ec-be10-a3951ab98044"
+  ],
+  "tiles_x": true,
+  "notes": "create_image_pro with the style anchor (mtn_far_morning). Pagodas + rooftops + faint haze hills, grey-blue. Replaces code pagodas: old pagoda bases sat at L.y+20 (=152), so draw at y = 152-120 = 32 rather than spec screen_y 132. Width 524 (spec 768). Left/right edges seamless (min-error cut through a mirrored overlap; period = image width). ",
+  "file": "assets/env_pl/pagodas_market.png",
+  "size": [
+   524,
+   120
+  ],
+  "spec_size": [
+   768,
+   120
+  ]
+ },
+ "palace_festival": {
+  "pixellab": [
+   "1774cb92-3f45-48eb-b49b-f03048fa6ac4"
+  ],
+  "tiles_x": true,
+  "notes": "create_image_pro with the style anchor (mtn_far_morning). Night capital wall, gate towers, central pagoda, lit windows; draw at y 64 like palaceLayer. Width 524 (spec 640). Left/right edges seamless (min-error cut through a mirrored overlap; period = image width). ",
+  "file": "assets/env_pl/palace_festival.png",
+  "size": [
+   524,
+   120
+  ],
+  "spec_size": [
+   640,
+   120
+  ]
+ },
+ "tower_redrock": {
+  "pixellab": [
+   "748b5d30-4e71-4f18-8353-ccab739356e8"
+  ],
+  "tiles_x": false,
+  "tiles_y": true,
+  "notes": "create_image_pixflux (1 gen, no style ref) 400x216; top/bottom made seamless by min-error cut. Weakest panel: blocky strata and a thin sky slit with stray coloured pixels. First pixflux try rejected (figure in scene).",
+  "file": "assets/env_pl/tower_redrock.png",
+  "size": [
+   400,
+   216
+  ],
+  "spec_size": [
+   400,
+   216
+  ]
+ },
+ "tower_watch": {
+  "pixellab": [
+   "894fde96-f27b-48d1-b082-8d1518d3d565"
+  ],
+  "tiles_x": false,
+  "tiles_y": true,
+  "notes": "pixflux 400x216; a 108-row wall band (posts, braces, rainy windows) made seamless vertically, stacked twice (period 108).",
+  "file": "assets/env_pl/tower_watch.png",
+  "size": [
+   400,
+   216
+  ],
+  "spec_size": [
+   400,
+   216
+  ]
+ },
+ "tower_cave": {
+  "pixellab": [
+   "6f969eca-066e-4cdc-b983-de779c8e1069"
+  ],
+  "tiles_x": false,
+  "tiles_y": true,
+  "notes": "pixflux; 108-row band of the shaft (rock walls left/right, dark void centre, violet fungus) seamless vertically, stacked twice (period 108).",
+  "file": "assets/env_pl/tower_cave.png",
+  "size": [
+   400,
+   216
+  ],
+  "spec_size": [
+   400,
+   216
+  ]
+ },
+ "tower_pagoda": {
+  "pixellab": [
+   "bba4382f-f9c7-4fd9-8e30-0c85a21f976f"
+  ],
+  "tiles_x": false,
+  "tiles_y": true,
+  "notes": "pixflux; one storey = green/gold frieze with gilt Buddha niche over plaster between red pillars; floor removed, plaster lengthened so period = 216. Plaster is tan, not the spec red-brown.",
+  "file": "assets/env_pl/tower_pagoda.png",
+  "size": [
+   400,
+   216
+  ],
+  "spec_size": [
+   400,
+   216
+  ]
+ },
+ "tower_falls": {
+  "pixellab": [
+   "1a2e5dd3-8e11-4c46-961b-d7a9be88f48e"
+  ],
+  "tiles_x": false,
+  "tiles_y": true,
+  "notes": "pixflux; mossy cliff + waterfall right-of-centre; 108-row band seamless vertically, stacked twice (period 108).",
+  "file": "assets/env_pl/tower_falls.png",
+  "size": [
+   400,
+   216
+  ],
+  "spec_size": [
+   400,
+   216
+  ]
+ },
+ "tiles_stone": {
+  "pixellab": [
+   "46e2485f-ba39-4ed4-91e7-6a47d01b7aa7"
+  ],
+  "tiles_x": true,
+  "notes": "create_sidescroller_tileset standard (1 gen; pro was over budget), 16px wang tiles. <id>.png = plain opaque strip (64 wide, tiles horizontally): row 0 = surface (tile wang_12 x4) over body (wang_0). <id>_tileset.png = the 4x4 wang sheet (corner names in the PixelLab metadata; wang_12 = surface/middle, wang_0 = fill, wang_14 = left top corner, wang_13 = right top corner). Generic pixel-platformer look, not ink-wash.",
+  "tileset_sheet": "assets/env_pl/tiles_stone_tileset.png",
+  "file": "assets/env_pl/tiles_stone.png",
+  "size": [
+   64,
+   40
+  ],
+  "spec_size": [
+   64,
+   40
+  ]
+ },
+ "tiles_dirt": {
+  "pixellab": [
+   "ecc2f1f5-cb77-41e6-b87c-6a17afe64304"
+  ],
+  "tiles_x": true,
+  "notes": "create_sidescroller_tileset standard (1 gen; pro was over budget), 16px wang tiles. <id>.png = plain opaque strip (64 wide, tiles horizontally): row 0 = surface (tile wang_12 x4) over body (wang_0). <id>_tileset.png = the 4x4 wang sheet (corner names in the PixelLab metadata; wang_12 = surface/middle, wang_0 = fill, wang_14 = left top corner, wang_13 = right top corner). Generic pixel-platformer look, not ink-wash.",
+  "tileset_sheet": "assets/env_pl/tiles_dirt_tileset.png",
+  "file": "assets/env_pl/tiles_dirt.png",
+  "size": [
+   64,
+   40
+  ],
+  "spec_size": [
+   64,
+   40
+  ]
+ },
+ "tiles_sand": {
+  "pixellab": [
+   "7c4aa905-97f1-438c-a7a9-0fdf90a3b6fc"
+  ],
+  "tiles_x": true,
+  "notes": "create_sidescroller_tileset standard (1 gen; pro was over budget), 16px wang tiles. <id>.png = plain opaque strip (64 wide, tiles horizontally): row 0 = surface (tile wang_12 x4) over body (wang_0). <id>_tileset.png = the 4x4 wang sheet (corner names in the PixelLab metadata; wang_12 = surface/middle, wang_0 = fill, wang_14 = left top corner, wang_13 = right top corner). Generic pixel-platformer look, not ink-wash.",
+  "tileset_sheet": "assets/env_pl/tiles_sand_tileset.png",
+  "file": "assets/env_pl/tiles_sand.png",
+  "size": [
+   64,
+   40
+  ],
+  "spec_size": [
+   64,
+   40
+  ]
+ },
+ "tiles_snow": {
+  "pixellab": [
+   "d2e25bc5-9a23-4087-a58d-f4485da41db5"
+  ],
+  "tiles_x": true,
+  "notes": "create_sidescroller_tileset standard (1 gen; pro was over budget), 16px wang tiles. <id>.png = plain opaque strip (64 wide, tiles horizontally): row 0 = surface (tile wang_12 x4) over body (wang_0). <id>_tileset.png = the 4x4 wang sheet (corner names in the PixelLab metadata; wang_12 = surface/middle, wang_0 = fill, wang_14 = left top corner, wang_13 = right top corner). Generic pixel-platformer look, not ink-wash.",
+  "tileset_sheet": "assets/env_pl/tiles_snow_tileset.png",
+  "file": "assets/env_pl/tiles_snow.png",
+  "size": [
+   64,
+   40
+  ],
+  "spec_size": [
+   64,
+   40
+  ]
+ },
+ "tiles_planks": {
+  "pixellab": [
+   "e1e74f64-1905-43d3-8a53-a255a4b4c665"
+  ],
+  "tiles_x": true,
+  "notes": "create_sidescroller_tileset standard (1 gen; pro was over budget), 16px wang tiles. <id>.png = plain opaque strip (64 wide, tiles horizontally): row 0 = surface (tile wang_12 x4) over body (wang_0). <id>_tileset.png = the 4x4 wang sheet (corner names in the PixelLab metadata; wang_12 = surface/middle, wang_0 = fill, wang_14 = left top corner, wang_13 = right top corner). Generic pixel-platformer look, not ink-wash. Planks run vertically; no posts below.",
+  "tileset_sheet": "assets/env_pl/tiles_planks_tileset.png",
+  "file": "assets/env_pl/tiles_planks.png",
+  "size": [
+   64,
+   40
+  ],
+  "spec_size": [
+   64,
+   40
+  ]
+ },
+ "tiles_wood": {
+  "pixellab": [
+   "ddfc5d2f-75bf-4876-96a3-26fd41757513"
+  ],
+  "tiles_x": true,
+  "notes": "create_sidescroller_tileset standard (1 gen; pro was over budget), 16px wang tiles. <id>.png = plain opaque strip (64 wide, tiles horizontally): row 0 = surface (tile wang_12 x4) over body (wang_0). <id>_tileset.png = the 4x4 wang sheet (corner names in the PixelLab metadata; wang_12 = surface/middle, wang_0 = fill, wang_14 = left top corner, wang_13 = right top corner). Generic pixel-platformer look, not ink-wash.",
+  "tileset_sheet": "assets/env_pl/tiles_wood_tileset.png",
+  "file": "assets/env_pl/tiles_wood.png",
+  "size": [
+   64,
+   40
+  ],
+  "spec_size": [
+   64,
+   40
+  ]
+ },
+ "tiles_grass": {
+  "pixellab": [
+   "acead94f-26ba-4a96-8e41-47c65e40c8d0"
+  ],
+  "tiles_x": true,
+  "notes": "create_sidescroller_tileset pro with style image = mtn_mid_morning, 16px wang tiles. <id>.png = plain opaque strip (64 wide, tiles horizontally): row 0 = surface (tile wang_12 x4) over body (wang_0). <id>_tileset.png = the 4x4 wang sheet (corner names in the PixelLab metadata; wang_12 = surface/middle, wang_0 = fill, wang_14 = left top corner, wang_13 = right top corner). Pro took the green-grey colours of the style image, so the strip was gradient-mapped: grass band green, body brown earth. The _tileset.png sheet is the raw (green-grey) pro output. A standard grass tileset c1e5c820-2d09-4a1c-a1f3-281b6ba0218e was rejected.",
+  "tileset_sheet": "assets/env_pl/tiles_grass_tileset.png",
+  "file": "assets/env_pl/tiles_grass.png",
+  "size": [
+   64,
+   40
+  ],
+  "spec_size": [
+   64,
+   40
+  ]
+ },
+ "roof_grey": {
+  "pixellab": [
+   "7bc5e89d-11ca-48e4-8f60-957b36448a99"
+  ],
+  "tiles_x": true,
+  "notes": "create_sidescroller_tileset standard (1 gen). 64x32 opaque roof-surface strip (ridge cap row on top, tile grooves below). Left/right eave tips are not separate pieces: use the corner tiles in roof_grey_tileset.png (wang_14 = left end, wang_13 = right end) or keep paintRoof's curl for the tips.",
+  "tileset_sheet": "assets/env_pl/roof_grey_tileset.png",
+  "file": "assets/env_pl/roof_grey.png",
+  "size": [
+   64,
+   32
+  ],
+  "spec_size": [
+   64,
+   32
+  ]
+ },
+ "roof_thatch": {
+  "pixellab": [
+   "927f76e3-db12-4881-9289-c6024f33ccc6"
+  ],
+  "tiles_x": true,
+  "notes": "create_sidescroller_tileset standard (1 gen). 64x32 opaque roof-surface strip (ridge cap row on top, tile grooves below). Left/right eave tips are not separate pieces: use the corner tiles in roof_thatch_tileset.png (wang_14 = left end, wang_13 = right end) or keep paintRoof's curl for the tips.",
+  "tileset_sheet": "assets/env_pl/roof_thatch_tileset.png",
+  "file": "assets/env_pl/roof_thatch.png",
+  "size": [
+   64,
+   32
+  ],
+  "spec_size": [
+   64,
+   32
+  ]
+ },
+ "roof_snow": {
+  "pixellab": [
+   "ae6e2890-9928-4a3e-946d-694ad1f0d20a"
+  ],
+  "tiles_x": true,
+  "notes": "create_sidescroller_tileset standard (1 gen). 64x32 opaque roof-surface strip (ridge cap row on top, tile grooves below). Left/right eave tips are not separate pieces: use the corner tiles in roof_snow_tileset.png (wang_14 = left end, wang_13 = right end) or keep paintRoof's curl for the tips.",
+  "tileset_sheet": "assets/env_pl/roof_snow_tileset.png",
+  "file": "assets/env_pl/roof_snow.png",
+  "size": [
+   64,
+   32
+  ],
+  "spec_size": [
+   64,
+   32
+  ]
+ },
+ "roof_jade": {
+  "pixellab": [
+   "d7e33f41-2812-4390-942f-d763b5cc75c1"
+  ],
+  "tiles_x": true,
+  "notes": "create_sidescroller_tileset standard (1 gen). 64x32 opaque roof-surface strip (ridge cap row on top, tile grooves below). Left/right eave tips are not separate pieces: use the corner tiles in roof_jade_tileset.png (wang_14 = left end, wang_13 = right end) or keep paintRoof's curl for the tips.",
+  "tileset_sheet": "assets/env_pl/roof_jade_tileset.png",
+  "file": "assets/env_pl/roof_jade.png",
+  "size": [
+   64,
+   32
+  ],
+  "spec_size": [
+   64,
+   32
+  ]
+ },
+ "roof_gold": {
+  "pixellab": [
+   "263fd437-98c0-4cdb-b7f5-9ea24e5c90b1"
+  ],
+  "tiles_x": true,
+  "notes": "create_sidescroller_tileset standard (1 gen). 64x32 opaque roof-surface strip (ridge cap row on top, tile grooves below). Left/right eave tips are not separate pieces: use the corner tiles in roof_gold_tileset.png (wang_14 = left end, wang_13 = right end) or keep paintRoof's curl for the tips.",
+  "tileset_sheet": "assets/env_pl/roof_gold_tileset.png",
+  "file": "assets/env_pl/roof_gold.png",
+  "size": [
+   64,
+   32
+  ],
+  "spec_size": [
+   64,
+   32
+  ]
+ },
+ "roof_night": {
+  "pixellab": [
+   "51037fd0-2456-4674-8118-f9dd77c0f40f"
+  ],
+  "tiles_x": true,
+  "notes": "create_sidescroller_tileset standard (1 gen). 64x32 opaque roof-surface strip (ridge cap row on top, tile grooves below). Left/right eave tips are not separate pieces: use the corner tiles in roof_night_tileset.png (wang_14 = left end, wang_13 = right end) or keep paintRoof's curl for the tips.",
+  "tileset_sheet": "assets/env_pl/roof_night_tileset.png",
+  "file": "assets/env_pl/roof_night.png",
+  "size": [
+   64,
+   32
+  ],
+  "spec_size": [
+   64,
+   32
+  ]
+ }
+}

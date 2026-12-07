@@ -3,7 +3,7 @@
 // the cave of 黑風洞, the inside of 千佛塔, the cliff beside 天機瀑布), and drawTowerLive adds what moves (water, torches,
 // wind, glowing fungus, lanterns).
 import { VW, VH, R, px, rnd, rng, shade, mix, canvas, clamp } from './util.js';
-import { cached } from './art.js';
+import { cached, IMG } from './art.js';
 
 export const FH = 100;   // floor to floor
 export function buildTower(M) {
@@ -46,7 +46,7 @@ export function ladderAt(M, x, y, down) {
 const STY = {
   redrock: { sky: ['#3a1a2a', '#9a4a3c', '#f09a50', '#ffe0a0'], rock: ['#5a2418', '#8a4030', '#b0644a', '#d88a64'], plat: ['#6a2a1a', '#a85a3a', '#e09a70'], name: '暴龍崖' },
   watch: { sky: ['#020204', '#120c12', '#36262e', '#86687a'], wood: ['#2a1c12', '#4a3220', '#6a4a2e', '#9a7448'], plat: ['#2a1c12', '#5a4028', '#8a6a44'], name: '寨樓' },
-  cave: { rock: ['#06060a', '#141420', '#24243a', '#3a3a5a'], plat: ['#1a1a26', '#34344a', '#5a5a7a'], glow: '#b070ff', name: '黑風洞' },
+  cave: { rock: ['#06060a', '#141420', '#24243a', '#3a3a5a'], plat: ['#24243a', '#4a4a6e', '#9a9ac8'], glow: '#b070ff', name: '黑風洞' },
   pagoda: { wall: ['#3a1410', '#6a2418', '#8a3a24', '#c86a3a'], wood: ['#3a2010', '#6a4020', '#9a6a3a'], plat: ['#4a2a14', '#8a5a2a', '#c89a5a'], name: '千佛塔' },
   falls: { sky: ['#1a3040', '#3a6a7a', '#8ac0c8', '#e8faff'], rock: ['#1a2420', '#2e3e36', '#4a5e52', '#7a9080'], plat: ['#2a3a32', '#4e6658', '#8aa898'], water: ['#3a7ab8', '#7ab8e8', '#e8f8ff'], name: '天機瀑布' },
 };
@@ -61,46 +61,36 @@ function noiseRock(g, x0, y0, w, h, cols, seed, strata) {
     }
   }
 }
+// tower_redrock.png has a thin sky slit down the middle with stray violet and pink pixels (it reads as a rope): closed
+// into a dark crevice
+function redrockPanel() {
+  return cached('panel:redrock', () => {
+    const im = IMG.env_tower_redrock, c = canvas(im.width, im.height), g = c.getContext('2d'); g.drawImage(im, 0, 0);
+    const d = g.getImageData(0, 0, c.width, c.height), p = d.data;
+    for (let y = 0; y < c.height; y++) for (let x = 203; x < 218; x++) { const i = (y * c.width + x) * 4; if ((p[i + 2] > p[i + 1] + 40 && p[i + 2] > 90) || p[i + 1] > 75) { p[i] = 66; p[i + 1] = 15; p[i + 2] = 17; } }
+    g.putImageData(d, 0, 0);
+    return c;
+  });
+}
 // the whole tower body painted once (everything that does not move)
 export function paintTower(M) {
   return cached('tower:' + M.id, () => {
     const W = M.w, H = M.h, c = canvas(W, H), g = c.getContext('2d'), S = STY[M.style], r = rng(M.id.length * 31 + 7);
-    if (M.style === 'redrock') {
-      // the red rock spire: a column of strata with ragged edges, the spiral ledge path cut into it
-      for (let y = 0; y < H; y += 2) { const e = 40 + Math.sin(y * 0.03) * 14 + rnd(y) * 6, e2 = W - 40 - Math.cos(y * 0.027) * 14 - rnd(y + 9) * 6; noiseRock(g, Math.round(e), y, Math.round(e2 - e), 2, S.rock, y * 13 + 1, true); }
-      for (let i = 0; i < 26; i++) { const y = r() * H, x = 60 + r() * (W - 120); R(g, x, y, 12 + r() * 30, 1, S.rock[0]); }
-    } else if (M.style === 'watch') {
-      // timber scaffolding: four great posts, cross braces, plank walls with gaps
-      for (const x of [14, 120, 280, W - 22]) { R(g, x, 0, 8, H, S.wood[1]); R(g, x, 0, 2, H, S.wood[3]); R(g, x + 6, 0, 2, H, S.wood[0]); }
-      for (let y = H - 30; y > 0; y -= FH) for (const [a, b] of [[22, 120], [128, 280], [288, W - 22]]) { for (let k = 0; k < 1; k += 0.01) { px(g, a + (b - a) * k, y - FH * k, S.wood[2]); px(g, a + (b - a) * k, y - FH + FH * k, S.wood[2]); px(g, a + (b - a) * k, y - FH * k + 1, S.wood[0]); } }
-      for (let y = 0; y < H; y += 7) if (r() < 0.5) R(g, 0, y, W, 1, 'rgba(0,0,0,0.25)');
-    } else if (M.style === 'cave') {
-      noiseRock(g, 0, 0, W, H, S.rock, 77, false);
-      // a lighter shaft in the middle; stalactites hanging under every floor
-      const sh2 = g.createLinearGradient(0, 0, W, 0); sh2.addColorStop(0, 'rgba(0,0,0,0.6)'); sh2.addColorStop(0.5, 'rgba(40,30,70,0.15)'); sh2.addColorStop(1, 'rgba(0,0,0,0.6)');
-      g.fillStyle = sh2; g.fillRect(0, 0, W, H);
-      for (const y of M.floorY) for (let x = 10; x < W; x += 14 + Math.floor(r() * 18)) { const L = 4 + Math.floor(r() * 12); for (let i = 0; i < L; i++) R(g, x + Math.floor(i / 3) * 0, y + 6 + i, Math.max(1, 3 - Math.floor(i / 4)), 1, i < 2 ? S.rock[3] : S.rock[2]); }
-    } else if (M.style === 'pagoda') {
-      // inside the pagoda: plastered walls between red pillars, a painted frieze, a small gilt Buddha on every floor
-      R(g, 0, 0, W, H, S.wall[1]);
-      for (let y = 0; y < H; y += 3) if (rnd(y) < 0.3) R(g, 0, y, W, 1, shade(S.wall[1], -0.08));
-      for (const x of [6, 130, 262, W - 16]) { R(g, x, 0, 10, H, '#a01a14'); R(g, x + 1, 0, 2, H, '#d8402a'); R(g, x + 8, 0, 2, H, '#5a0a08'); }
-      M.floorY.forEach((y, i) => {
-        R(g, 0, y - FH + 8, W, 6, '#2a4a3a'); for (let x = 0; x < W; x += 12) { R(g, x + 2, y - FH + 9, 6, 4, i % 2 ? '#e8c040' : '#3a8a6a'); }   // the frieze
-        const bx = i % 2 ? 196 : 190, by = y; // a small Buddha in a niche
-        R(g, bx - 14, by - 46, 28, 46, '#2a0e08'); R(g, bx - 12, by - 44, 24, 44, '#4a1a10');
-        R(g, bx - 8, by - 14, 16, 12, '#d8a838'); R(g, bx - 5, by - 26, 10, 12, '#e8c050'); R(g, bx - 3, by - 33, 6, 7, '#f0d070'); px(g, bx, by - 34, '#ffe890'); R(g, bx - 10, by - 3, 20, 3, '#8a5a20');
-        for (let k = 0; k < 2; k++) { R(g, bx - 20 + k * 40, by - 10, 2, 10, '#c8a040'); px(g, bx - 20 + k * 40, by - 11, '#ffe080'); }
-      });
-    } else if (M.style === 'falls') {
-      // the wet cliff on the left two thirds, the falls on the right are drawn live
-      for (let y = 0; y < H; y += 2) { const e = W * 0.68 + Math.sin(y * 0.04) * 10; noiseRock(g, 0, y, Math.round(e), 2, S.rock, y * 7 + 3, true); }
-      for (let i = 0; i < 40; i++) { const x = r() * W * 0.6, y = r() * H; R(g, x, y, 3, 2, '#3a6a4a'); px(g, x + 1, y - 1, '#5a9a6a'); }   // moss
+    // the PixelLab wall panel of the tower (tower_<style>.png, 400 wide, seamless top to bottom), stacked from the top
+    const panel = M.style === 'redrock' ? redrockPanel() : IMG['env_tower_' + M.style];
+    for (let y = 0; y < H; y += panel.height) g.drawImage(panel, 0, y);
+    // the busy rock walls pushed back a little so the climbers, ropes and ladders read in front of them
+    const dim = { redrock: ['#2a0a14', 0.28], falls: ['#06100c', 0.2] }[M.style];
+    if (dim) { g.globalAlpha = dim[1]; R(g, 0, 0, W, H, dim[0]); g.globalAlpha = 1; }
+    if (M.style === 'pagoda') { // one storey per floor: the eaves and frieze (with its Buddha niche) over the heads, plaster below
+      M.floorY.forEach((y) => { g.drawImage(panel, 0, 0, W, 60, 0, y - FH, W, 60); g.drawImage(panel, 0, panel.height - (FH - 60), W, FH - 60, 0, y - FH + 60, W, FH - 60); });
     }
+    void r; void noiseRock;
     // floors and ledges
     for (const p of M.plats) {
       const P = S.plat, w = p.x1 - p.x0;
-      if (M.style === 'watch' || M.style === 'pagoda') { R(g, p.x0, p.y, w, 5, P[1]); R(g, p.x0, p.y, w, 1, P[2]); for (let x = p.x0; x < p.x1; x += 16) R(g, x, p.y + 1, 1, 4, P[0]); R(g, p.x0, p.y + 5, w, 2, 'rgba(0,0,0,0.4)');
+      if (M.style === 'watch' || M.style === 'pagoda') { // boards cut from the PixelLab wood strip
+        const wd = IMG.env_tiles_wood; for (let x = p.x0; x < p.x1; x += 64) g.drawImage(wd, 0, 0, Math.min(64, p.x1 - x), 6, x, p.y, Math.min(64, p.x1 - x), 6); R(g, p.x0, p.y + 6, w, 2, 'rgba(0,0,0,0.4)');
         if (M.style === 'pagoda' && !p.ledge) { // the eave of the floor below, seen from inside: a row of round tile ends
           for (let x = p.x0; x < p.x1; x += 4) R(g, x, p.y + 7, 3, 2, x % 8 ? '#2a3a4a' : '#4a5a6a'); }
       } else {
@@ -143,15 +133,16 @@ export function drawTowerBack(g, M, camX, camY, t) {
   for (let i = 0; i < 6; i++) { const y = ((rnd(i) * 400 - camY * 0.4) % 260 + 260) % 260 - 30, x = ((rnd(i + 5) * 500 + t * (4 + i)) % 480) - 60; g.globalAlpha = 0.25; R(g, x, y, 50 + i * 8, 6, '#ffffff'); R(g, x + 10, y - 4, 30, 4, '#ffffff'); g.globalAlpha = 1; }
 }
 export function drawTowerLive(g, M, ox, oy, t, behind) {
-  if (behind) { if (M.style === 'falls') drawFalls(g, M, ox, oy, t); return; }
-  if (M.style === 'falls') { for (let i = 0; i < 12; i++) { g.globalAlpha = 0.22; const x = Math.round(M.w * 0.7) + ox - 20 + rnd(i) * 80, y = (rnd(i + 8) * VH + Math.sin(t + i) * 4); R(g, x, y, 14, 6, '#ffffff'); g.globalAlpha = 1; } }
+  if (behind) return;   // the tower panels are opaque: the moving water goes over them
+  if (M.style === 'falls') { g.globalAlpha = 0.5; drawFalls(g, M, ox, oy, t); g.globalAlpha = 1; for (let i = 0; i < 12; i++) { g.globalAlpha = 0.22; const x = FALLS[0] + ox - 20 + rnd(i) * 100, y = (rnd(i + 8) * VH + Math.sin(t + i) * 4); R(g, x, y, 14, 6, '#ffffff'); g.globalAlpha = 1; } }
   drawTowerFront(g, M, ox, oy, t);
 }
+// the painted falls in tower_falls.png run between these x
+const FALLS = [234, 300];
 function drawFalls(g, M, ox, oy, t) {
   { // the falls: streaks pouring down the right third, mist at every ledge
-    const S = STY.falls, x0 = Math.round(M.w * 0.7) + ox;
-    g.fillStyle = S.water[0]; g.globalAlpha = 0.85; g.fillRect(x0, 0, VW - x0 + 40, VH); g.globalAlpha = 1;
-    for (let i = 0; i < 70; i++) { const x = x0 + rnd(i) * (M.w - M.w * 0.7), y = ((rnd(i + 3) * VH + t * (160 + rnd(i) * 120) - oy) % (VH + 30)) - 20; R(g, x, y, 1, 10 + rnd(i) * 14, i % 3 ? S.water[1] : S.water[2]); }
+    const S = STY.falls, x0 = FALLS[0] + ox;
+    for (let i = 0; i < 50; i++) { const x = x0 + rnd(i) * (FALLS[1] - FALLS[0]), y = ((rnd(i + 3) * VH + t * (160 + rnd(i) * 120) - oy) % (VH + 30)) - 20; R(g, x, y, 1, 10 + rnd(i) * 14, i % 3 ? S.water[1] : S.water[2]); }
   }
 }
 function drawTowerFront(g, M, ox, oy, t) {

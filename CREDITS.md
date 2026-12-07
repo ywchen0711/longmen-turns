@@ -58,6 +58,16 @@ the anims asked for are in `tools/pixellab/spec.json`, the PixelLab ids in `tool
 `tools/plsheets.py` downloads them and packs one sheet per character (`assets/sprites/pl/<id>.png`, numbers in
 `js/pldata.js`), drawn by `js/pl.js`. Hats, hair, masks, beards and weapons are part of that art now.
 
+**Backgrounds: generated with PixelLab** (<https://pixellab.ai>, under its [Terms of Service](https://pixellab.ai/termsofservice))
+for this game (`assets/env_pl/`): the skies, far and middle mountains, crags, tree lines, the red rock mesas and arches,
+the black forest of 古戰場, the far pagodas of 聽雨樓 and the night palace of 盟府 for every theme a map uses; the four
+houses (hall, shop, hut, cottage: flat front views with their roofs, in neutral greys, recoloured per place in the page);
+the roof strips under the code-drawn roofs of 牌坊, temples and gate towers; the ground strips; and the wall panels of the
+five towers. Made with `create_image_pro`, `create_image_pixflux` and `create_sidescroller_tileset` (the prompts in
+`tools/pixellab/spec.json` "backgrounds", the PixelLab ids, sizes and the post-processing — seamless edges, gradient
+maps, crops — in `tools/pixellab/bg_manifest.json`). They are drawn in their own colours (only the houses are
+recoloured); day/night lighting, weather and the moon halo are still added in code.
+
 Artwork created by **Luis Zuno (@ansimuz)**, <https://ansimuz.com> (CC0; credit appreciated):
 
 - **gothicvania-patreon** — <https://opengameart.org/content/gothicvania-patreons-collection>
@@ -69,8 +79,9 @@ Artwork created by **Luis Zuno (@ansimuz)**, <https://ansimuz.com> (CC0; credit 
   - the wolf (`wolf.png`, white and recoloured grey); the hell hound (`hound.png`, recoloured as wild dogs; ansimuz also
     publishes the hound under CC-BY 3.0 — credited): both now only the fallback for the PixelLab wolf and dog; the
     clouds (`assets/env/clouds.png`).
-- **gothicvania-town** — <https://opengameart.org/content/gothicvania-town> — the house walls under Chinese roofs drawn in
-  code, the crates, barrel, cart, lamp and well (`props.png`) and the cloud-and-peak sky (`sky-clouds.png`).
+- **gothicvania-town** — <https://opengameart.org/content/gothicvania-town> — the crates, barrel, cart, lamp and well
+  (`props.png`) and the cloud-and-peak sky (`sky-clouds.png`, now only in the themes no map uses). (Its house walls were
+  the houses before the PixelLab houses.)
   Its four townsfolk sheets (the old man, the bearded man, the hat man and the woman, idle and walk) were the bodies of
   every townsperson and passer-by before the PixelLab characters (still shipped and loaded as the fallback): re-dressed pixel by pixel into 64 wuxia looks (`assets/sprites/folk/*.png`, made by
   `tools/folk_npcs.py`: recoloured, with hats, hair, robes, jackets, sashes, 斗笠, 袈裟 and props drawn by hand at the
@@ -78,12 +89,14 @@ Artwork created by **Luis Zuno (@ansimuz)**, <https://ansimuz.com> (CC0; credit 
 same way; children made by taking whole rows out, guards and the giant made taller and broader by repeating whole rows
 and columns; drawn by `js/folk.js`). The pack's licence file: "Public domain
   and free to use on whatever you want, personal or commercial. Credit is not required but appreciated."
-- **gothicvania-cemetery** — <https://opengameart.org/content/gothicvania-cemetery-pack> — the moon sky, crags, graveyard
-  hill, gravestones and dead trees.
+- **gothicvania-cemetery** — <https://opengameart.org/content/gothicvania-cemetery-pack> — the moon sky, crags and graveyard
+  hill (now only in the themes no map uses), gravestones and dead trees.
 - **gothicvania-bridge-expansion** — <https://opengameart.org/content/gothicvania-bridge-expansion-pack-1> — the big tree.
-- **gothicvania-rocky-pass** — <https://opengameart.org/content/gothicvania-rocky-pass-environment> — the frontier sky and rocks.
-- **Mountain at Dusk** — <https://opengameart.org/content/mountain-at-dusk-background> — mountains and pines (recoloured).
-- **Forest Background** — <https://opengameart.org/content/forest-background> — the black forest of 古戰場.
+- **Mountain at Dusk** — <https://opengameart.org/content/mountain-at-dusk-background> — mountains and pines (recoloured;
+  now only in the themes no map uses).
+- Earlier versions also used **gothicvania-rocky-pass** (<https://opengameart.org/content/gothicvania-rocky-pass-environment>,
+  the frontier sky and rocks) and **Forest Background** (<https://opengameart.org/content/forest-background>, the black
+  forest of 古戰場); the PixelLab backgrounds replaced them and the files were removed.
 
 The code-drawn townsfolk (`js/render.js` `drawCivil`) remain only as a fallback and for 鐵無私, 白先生, 柳寒煙, 苦禪 and
 冷笑天 in their townsfolk scenes (they are the hero-sheet fighters too). That fallback uses the gothic hero sheet's idle frames above, recoloured,
@@ -94,9 +107,10 @@ Item and skill icons (`assets/sprites/icons.png`, `js/icons.js`): **496 pixel ar
 Listed CC0 by the repacker; part of the source set ("Extra 98 Free RPG Icons") is CC-BY 3.0 on OpenGameArt, so
 **credit 7Soul1** (as Moonshadow Castle II does).
 
-All backdrops are recoloured in the page onto each place's palette (each pixel's brightness mapped onto a ramp of colours).
-Drawn in code for this game: the five towers (the red rock spire of 暴龍崖, the timber watchtower of 黑風寨, the cave of 黑風洞,
-the inside of 千佛塔, the cliff and falls of 天機瀑布), ladders, ropes and stairs, roofs, 牌坊, steles, bells, tower doors,
+The pack backdrops still shipped are recoloured in the page onto each place's palette (each pixel's brightness mapped
+onto a ramp of colours). Drawn in code for this game: the floors, ladders, ropes and stairs of the towers and the moving
+water, torches and fungus over their PixelLab walls, the shape of the roofs of 牌坊, temples and gate towers (filled with
+the PixelLab roof strips), 牌坊, steles, bells, tower doors,
 lanterns, banners, stalls, boats, bamboo, willows, plum trees, the battle effects (crescents of 刀氣, the football and its
 whirlwind, palm prints, falling ice and fire, rings, the 合擊 sweep, the ultimates), the ink-and-sword-flash transition and
 the weather.

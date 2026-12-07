@@ -1,7 +1,7 @@
 // Drawing the world into the 384x216 pixel buffer: the recoloured backdrops, the scenery, the people, the fights and the
 // weather. Words (signs, plaques, names, numbers) are collected in G.wtexts and drawn at screen resolution by ui.js.
 import { VW, VH, GROUND, clamp, lerp, rnd, canvas, R, px, crescent, shade, mix, pline } from './util.js';
-import { IMG, ART, recolour, cached, buildHouse, prop, bigTree, cem, groundTile, tint, paintRoof } from './art.js';
+import { IMG, ART, recolour, cached, buildHouse, prop, bigTree, cem, groundTile, paintRoof } from './art.js';
 import * as PR from './props.js';
 import { drawBall as drawBallC } from './cast.js';
 import { A, BEAST } from './anim.js';
@@ -62,9 +62,13 @@ setPrep((M) => {
 });
 
 // ---- backdrop pieces
-function themeLayer(L, key) { return cached('layer:' + key + L.img + L.stops.join(), () => recolour(IMG[L.img], L.stops, L.gain || 1.25)); }
+// a PixelLab layer (L.pl) is drawn as painted; a pack layer is recoloured onto the theme's ramp
+function themeLayer(L, key) { return L.pl ? IMG['env_' + L.pl] : cached('layer:' + key + L.img + L.stops.join(), () => recolour(IMG[L.img], L.stops, L.gain || 1.25)); }
 function tileX(g, img, x0, y) { const w = img.width; let x = ((x0 % w) + w) % w - w; for (; x < VW; x += w) g.drawImage(img, Math.round(x), Math.round(y)); }
-function skyImg(T) { return cached('sky:' + T.sky.img + T.sky.stops.join(), () => recolour(IMG[T.sky.img], T.sky.stops, T.sky.gain || 1.25)); }
+// the sky as a canvas (its edge colours are read back below)
+function skyImg(T) { return T.sky.pl ? cached('sky:' + T.sky.pl, () => { const im = IMG['env_' + T.sky.pl], c = canvas(im.width, im.height); c.getContext('2d').drawImage(im, 0, 0); return c; })
+  : cached('sky:' + T.sky.img + T.sky.stops.join(), () => recolour(IMG[T.sky.img], T.sky.stops, T.sky.gain || 1.25)); }
+function skyEdge(T, sk, y) { return cached('skyedge:' + (T.sky.pl || T.sky.img + T.sky.stops.join()) + ':' + y, () => { const c = sk.getContext('2d').getImageData(4, y, 1, 1).data; return `rgb(${c[0]},${c[1]},${c[2]})`; }); }
 function roofline(L) {
   return cached('roofline' + L.col, () => {
     const c = canvas(400, 90), g = c.getContext('2d');
@@ -76,19 +80,6 @@ function roofline(L) {
       for (let k = 0; k < 2; k++) if ((i + k) % 3) R(g, x + 10 + k * 14, 90 - h + 8, 3, 4, L.lit);
       x += w + 2; i++;
     }
-    return c;
-  });
-}
-function palaceLayer() {
-  return cached('palace', () => {
-    const c = canvas(640, 120), g = c.getContext('2d');
-    const roof = { tiles: ['#120e20', '#181430', '#201a3c'], ridge: '#0e0a1a' };
-    const wall = tint(PR.cityWall(640, '#1a1630', '#221c3c', 34).cv, '#141024', 0.3);
-    g.drawImage(wall, 0, 120 - wall.height);
-    for (const gx of [60, 380]) { const t = tint(PR.gateTower(roof, '#1a1630', '#2a1a30', 140).cv, '#140e26', 0.45); g.drawImage(t, gx, 120 - t.height + 20); }
-    const pg = tint(PR.pagoda('#120e22', 7, 3).cv, '#120e22', 0.2); g.drawImage(pg, 280, 120 - pg.height - 20);
-    // lit windows of the far halls
-    for (let i = 0; i < 18; i++) { const x = (i * 97) % 640, y = 88 + (i * 13) % 20; R(g, x, y, 2, 2, '#ffb860'); }
     return c;
   });
 }
@@ -110,10 +101,10 @@ function drawSea(g, T, cam, t) {
 }
 function drawBackdrop(g, T, cam, t) {
   const sk = skyImg(T);
-  g.fillStyle = T.sky.stops[0]; g.fillRect(0, 0, VW, VH);
+  g.fillStyle = T.sky.stops ? T.sky.stops[0] : skyEdge(T, sk, 0); g.fillRect(0, 0, VW, VH);
   tileX(g, sk, -cam * 0.02, T.sky.y);
   // under the sky image (it ends): continue with its bottom colour
-  if (T.sky.y + sk.height < VH) { const c = sk.getContext('2d').getImageData(4, sk.height - 1, 1, 1).data; g.fillStyle = `rgb(${c[0]},${c[1]},${c[2]})`; g.fillRect(0, T.sky.y + sk.height, VW, VH); }
+  if (T.sky.y + sk.height < VH) { g.fillStyle = skyEdge(T, sk, sk.height - 1); g.fillRect(0, T.sky.y + sk.height, VW, VH); }
   if (T.light === 'night' || T.weather === 'festival') { // the moon's halo (the moon sky has one)
     g.globalCompositeOperation = 'lighter';
     const mx = 192 - cam * 0.02 % 384, my = 40;
@@ -122,9 +113,7 @@ function drawBackdrop(g, T, cam, t) {
   }
   if (T.weather === 'festival') drawSkyLanterns(g, cam, t);
   for (const L of T.layers || []) {
-    if (L.pagodas) { for (let i = 0; i < 3; i++) { const pg = PR.pagoda(L.col, 5 + (i % 2) * 2, i); const x = ((i * 520 + 120 - cam * L.par) % 1560 + 1560) % 1560 - 140; g.drawImage(pg.cv, Math.round(x), L.y - pg.cv.height + 20); } continue; }
     if (L.roofline) { tileX(g, roofline(L), -cam * L.par, L.y); R(g, 0, L.y + 90, VW, VH, L.col); continue; }
-    if (L.palace) { tileX(g, palaceLayer(), -cam * L.par, L.y); continue; }
     const im = themeLayer(L, T.sky.img);
     tileX(g, im, -cam * L.par, L.y);
     if (L.fill !== false && L === T.layers[T.layers.length - 1] && L.y + im.height < GROUND) { /* the last layer runs to the ground */ }
@@ -141,8 +130,8 @@ function drawSkyLanterns(g, cam, t) {
 
 // ---- the ground strip, following the ground line (canals left open)
 function drawGround(g, M, T, cam) {
-  const [style, cols] = T.ground, tile = groundTile(style, cols, 3);
-  const alts = (M.groundAlt || []).map(([a, b, st, c]) => [a, b, groundTile(st, c, 5)]);
+  const [style] = T.ground, tile = groundTile(style), under = groundUnder(tile);
+  const alts = (M.groundAlt || []).map(([a, b, st]) => [a, b, groundTile(st)]);
   for (let sx = 0; sx < VW; sx += 1) {
     const wx = sx + Math.floor(cam);
     if (M.canals && M.canals.some(([cx, cw]) => wx >= cx && wx < cx + cw)) continue;
@@ -150,9 +139,11 @@ function drawGround(g, M, T, cam) {
     let tl = tile; for (const [a, b, t2] of alts) if (wx >= a && wx < b) tl = t2;
     const tx = ((wx % 64) + 64) % 64;
     g.drawImage(tl, tx, 0, 1, 40, sx, gy, 1, 40);
-    if (gy + 40 < VH) R(g, sx, gy + 40, 1, VH - gy - 40, cols[0]);
+    if (gy + 40 < VH) R(g, sx, gy + 40, 1, VH - gy - 40, under);
   }
 }
+// the colour under a ground strip (the bottom row's darkest pixel), for ground that drops below the strip
+function groundUnder(tile) { return cached('gunder:' + tile.src, () => { const c = canvas(64, 1), x = c.getContext('2d'); x.drawImage(tile, 0, tile.height - 1, 64, 1, 0, 0, 64, 1); const d = x.getImageData(0, 0, 64, 1).data; let best = null, bl = 1e9; for (let i = 0; i < d.length; i += 4) { const l = d[i] + d[i + 1] + d[i + 2]; if (l < bl) { bl = l; best = `rgb(${d[i]},${d[i + 1]},${d[i + 2]})`; } } return best; }); }
 function drawCanals(g, M, cam, t) {
   for (const [cx, cw] of M.canals || []) {
     const x0 = cx - cam; if (x0 > VW || x0 + cw < 0) continue;
@@ -181,11 +172,11 @@ function drawProps(g, M, T, cam, t) {
         const top = gy - b.h + 2;
         g.drawImage(b.cv, sx, top);
         if (p.sign) { // a signboard under the eaves
-          const n = p.sign.length, bw = n * 9 + 6, cx = sx + b.front + (b.w - b.front) / 2, by = top + b.eave + 6;
+          const n = p.sign.length, bw = n * 9 + 6, cx = sx + b.sign[0], by = top + b.sign[1];
           R(g, cx - bw / 2 - 1, by - 1, bw + 2, 12, '#e0b040'); R(g, cx - bw / 2, by, bw, 10, '#24140c');
           W(p.sign, cx + cam, by + 5, { size: 8, col: '#f4d890' });
         }
-        if (p.use) for (const dx of [-14, 14]) PR.lantern(g, sx + b.door + dx, top + b.eave + (b.tier ? b.tier - b.eave + 4 : 22), t, '#d8282a', night ? 1 : 0.35);
+        if (p.use) for (const dx of [-1, 1]) PR.lantern(g, sx + b.door + dx * (b.doorW / 2 + 6), top + b.lamp, t, '#d8282a', night ? 1 : 0.35);
         break;
       }
       case 'paifang': { const pf = PR.paifang(T.roof2.thatch ? T.roof : T.roof2, '#a0201c', 132, T.roof.snow || null); g.drawImage(pf.cv, sx - pf.ax, gy - pf.ay + 2); W(p.text, p.x - pf.ax + pf.plaque[0], gy - pf.ay + 2 + pf.plaque[1], { size: 9, col: '#f4d890' }); break; }

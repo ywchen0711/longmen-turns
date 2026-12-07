@@ -2,18 +2,22 @@
 // pack backdrops and code-drawn scenery), its width, the ground line, buildings, props, folk, enemies and its boss.
 import { GROUND } from './util.js';
 
-// ---- looks. sky / layers: pack images recoloured onto ramps (dark -> light); par: parallax; y: top on screen
+// ---- looks. sky / layers: pl = a PixelLab backdrop drawn in its own colours (assets/env_pl/<pl>.png, see
+// tools/pixellab/bg_manifest.json); img + stops = a pack image recoloured onto a ramp (dark -> light), still used by the
+// themes no map uses (dawn, rain, storm, coast, snowpass, highway); par: parallax; y: top on screen
+// roofs: strip = the PixelLab roof strip (assets/env_pl/roof_<strip>.png) for the roofs drawn in code (paifang, temple,
+// gate tower); tiles / ridge = the ramp the houses' grey roofs are put on, and the ridges and eave ends
 const ROOF = {
-  grey: { tiles: ['#262a36', '#434a5c', '#69728a'], ridge: '#1c1f28', posts: '#8a2a20' },
-  greyDay: { tiles: ['#30343e', '#545c6c', '#7e8698'], ridge: '#23262e', posts: '#a03024' },
-  thatch: { tiles: ['#5a3e22', '#9a7238', '#c49a58'], thatch: true },
-  warm: { tiles: ['#3a2a26', '#5e4640', '#86685c'], ridge: '#2a1c18', posts: '#9a2a1e' },
-  night: { tiles: ['#0c0e16', '#181c28', '#2a3042'], ridge: '#08090e', posts: '#4a1a18' },
-  snow: { tiles: ['#2a2e3a', '#454c5e', '#6a7286'], ridge: '#1e212a', posts: '#8a2a20', snow: '#e4ecf8' },
-  jade: { tiles: ['#0e2a24', '#1c4a3c', '#3a7a5e'], ridge: '#0a1a16', posts: '#8a1c18', pearl: '#e8c040' },
-  gold: { tiles: ['#6a4a10', '#a8801c', '#e0b840'], ridge: '#4a3008', posts: '#9a1c18', pearl: '#ffe070' },
-  dusk: { tiles: ['#241c1e', '#3e3234', '#5e4c4a'], ridge: '#1a1214', posts: '#7a2a1e' },
-  dark: { tiles: ['#0a0808', '#161214', '#262022'], ridge: '#050404', posts: '#3a1210' },
+  grey: { strip: 'grey', tiles: ['#262a36', '#434a5c', '#69728a'], ridge: '#1c1f28', posts: '#8a2a20' },
+  greyDay: { strip: 'grey', tiles: ['#30343e', '#545c6c', '#7e8698'], ridge: '#23262e', posts: '#a03024' },
+  thatch: { strip: 'thatch', tiles: ['#5a3e22', '#9a7238', '#c49a58'], thatch: true },
+  warm: { strip: 'grey', tiles: ['#3a2a26', '#5e4640', '#86685c'], ridge: '#2a1c18', posts: '#9a2a1e' },
+  night: { strip: 'night', tiles: ['#0c0e16', '#181c28', '#2a3042'], ridge: '#08090e', posts: '#4a1a18' },
+  snow: { strip: 'snow', tiles: ['#2a2e3a', '#454c5e', '#6a7286'], ridge: '#1e212a', posts: '#8a2a20', snow: '#e4ecf8' },
+  jade: { strip: 'jade', tiles: ['#0e2a24', '#1c4a3c', '#3a7a5e'], ridge: '#0a1a16', posts: '#8a1c18', pearl: '#e8c040' },
+  gold: { strip: 'gold', tiles: ['#6a4a10', '#a8801c', '#e0b840'], ridge: '#4a3008', posts: '#9a1c18', pearl: '#ffe070' },
+  dusk: { strip: 'grey', tiles: ['#241c1e', '#3e3234', '#5e4c4a'], ridge: '#1a1214', posts: '#7a2a1e' },
+  dark: { strip: 'night', tiles: ['#0a0808', '#161214', '#262022'], ridge: '#050404', posts: '#3a1210' },
 };
 export const THEMES = {
   dawn: { // the fishing village at dawn
@@ -24,18 +28,14 @@ export const THEMES = {
     props: ['#2a1a1c', '#6a4a40', '#b88870', '#f0d0b0'], tree: ['#1e1a24', '#4a4048', '#8a7468', '#d8b090'], weather: 'gulls', light: 'dawn', npcTint: null,
   },
   morning: { // the mountain village
-    sky: { img: 'skyClouds', stops: ['#3a5a8a', '#7aa0cc', '#cfe2f4', '#ffffff'], y: -50, gain: 1.1 },
-    layers: [
-      { img: 'mdFar', stops: ['#4e6684', '#6e88a8', '#9ab2cc'], y: 10, par: 0.04, gain: 1.5 },
-      { img: 'mdMtn', stops: ['#2e4a52', '#4a6a66', '#7a9a84'], y: 40, par: 0.12, gain: 1.5 },
-      { img: 'mdTrees', stops: ['#163024', '#244a32', '#3e6e44'], y: 64, par: 0.3, gain: 1.5 },
-    ],
+    sky: { pl: 'sky_morning', y: -50 },
+    layers: [{ pl: 'mtn_far_morning', y: 10, par: 0.04 }, { pl: 'mtn_mid_morning', y: 40, par: 0.12 }, { pl: 'trees_morning', y: 64, par: 0.3 }],
     ground: ['grass', ['#4a3a28', '#7a6040', '#a08458', '#5a8a3a']], walls: ['#221e1c', '#665646', '#b4a084', '#e8dcc6'], roof: ROOF.greyDay, roof2: ROOF.thatch,
     props: ['#1e1814', '#5a4a3a', '#a08a6a', '#e0d4b8'], tree: ['#0e1a10', '#24402a', '#4a7a44', '#a8c87a'], weather: 'leaves', light: 'day',
   },
   market: { // the market town on a bright afternoon
-    sky: { img: 'skyClouds', stops: ['#4a6aa0', '#94b4dc', '#f4ead4', '#ffffff'], y: -44, gain: 1.15 },
-    layers: [{ img: 'mdMtn', stops: ['#6a7a8e', '#8a9aac', '#b4c0cc'], y: 46, par: 0.08, gain: 1.4 }, { pagodas: true, col: '#7a8494', y: 132, par: 0.15 }],
+    sky: { pl: 'sky_market', y: -44 },
+    layers: [{ pl: 'mtn_mid_market', y: 46, par: 0.08 }, { pl: 'pagodas_market', y: 32, par: 0.15 }],
     ground: ['stone', ['#4a3e38', '#8a7868', '#b8a690', '#d8c8b0']], walls: ['#2a201c', '#765c48', '#c8a886', '#f4e4c8'], roof: ROOF.greyDay, roof2: ROOF.warm,
     props: ['#2a201a', '#6a5440', '#b09070', '#ecdcc0'], tree: ['#142014', '#2e4a2a', '#5a8a44', '#c0d88a'], weather: 'none', light: 'day',
   },
@@ -46,27 +46,20 @@ export const THEMES = {
     props: ['#04060a', '#141c2a', '#34445c', '#7a8aa8'], tree: ['#030508', '#0c141c', '#1c2c36', '#3a5462'], weather: 'rain', light: 'night', warm: [255, 190, 110], npcTint: ['#0a1428', 0.32],
   },
   dusk: { // the frontier town at dusk
-    sky: { img: 'rpBack', stops: ['#3a1a2a', '#9a4a3c', '#f09a50', '#ffe0a0'], y: -24, gain: 1.15, scale: 1 },
-    layers: [
-      { img: 'rpMid', stops: ['#2a1418', '#5e3024', '#9a5a3a'], y: 0, par: 0.08, gain: 1.4 },
-      { img: 'rpNear', stops: ['#1a0c10', '#381c18', '#683a2a'], y: 26, par: 0.2, gain: 1.4 },
-    ],
+    sky: { pl: 'sky_dusk', y: -24 },
+    layers: [{ pl: 'redrock_mid_dusk', y: 0, par: 0.08 }, { pl: 'redrock_near_dusk', y: 26, par: 0.2 }],
     ground: ['sand', ['#5a3a2a', '#a07048', '#c89a6a', '#e4bc88']], walls: ['#24160e', '#6e4a30', '#c08a58', '#eac48e'], roof: ROOF.dusk, roof2: ROOF.dusk,
     props: ['#20140e', '#5e3e2a', '#a8784e', '#e8c08a'], tree: ['#1a100c', '#3a2418', '#6a4a2a', '#b08a52'], weather: 'dust', light: 'dusk', npcTint: ['#ff8040', 0.12],
   },
   snow: { // the snow village
-    sky: { img: 'skyClouds', stops: ['#4a5a7a', '#8a9ab8', '#d4dcea', '#ffffff'], y: -40, gain: 1.1 },
-    layers: [
-      { img: 'mdFar', stops: ['#7a8aa6', '#a6b4ca', '#e4ecf6'], y: 14, par: 0.04, gain: 1.4 },
-      { img: 'mdMtn', stops: ['#5a6a86', '#8a9ab4', '#dce6f2'], y: 46, par: 0.12, gain: 1.5 },
-      { img: 'mdTrees', stops: ['#2a3444', '#4a5a6e', '#a8b8cc'], y: 70, par: 0.3, gain: 1.5 },
-    ],
+    sky: { pl: 'sky_snow', y: -40 },
+    layers: [{ pl: 'mtn_far_snow', y: 14, par: 0.04 }, { pl: 'mtn_mid_snow', y: 46, par: 0.12 }, { pl: 'trees_snow', y: 70, par: 0.3 }],
     ground: ['snow', ['#7a8cac', '#c4d0e4', '#eef4ff', '#ffffff']], walls: ['#1c202c', '#565e70', '#a4acbe', '#e4e8f2'], roof: ROOF.snow, roof2: ROOF.snow,
     props: ['#1c202c', '#545c6e', '#a0aabc', '#eef2f8'], tree: ['#141820', '#3a4454', '#8a9ab0', '#eef4ff'], weather: 'snow', light: 'snow', npcTint: ['#b8c8ff', 0.1],
   },
   festival: { // the capital on the night of the lantern festival
-    sky: { img: 'skyMoon', stops: ['#04040e', '#16143a', '#3e3270', '#e8dcff'], y: -10, gain: 1.55 },
-    layers: [{ palace: true, y: 64, par: 0.1 }],
+    sky: { pl: 'sky_festival', y: -10 },
+    layers: [{ pl: 'palace_festival', y: 64, par: 0.1 }],
     ground: ['stone', ['#161014', '#342a2c', '#54464a', '#7a6a6a']], walls: ['#0c080c', '#32242a', '#7e6050', '#e0c098'], roof: ROOF.jade, roof2: ROOF.night,
     props: ['#0c080c', '#30242a', '#7a5e50', '#dcc098'], tree: ['#06060c', '#141428', '#2a3048', '#5a6488'], weather: 'festival', light: 'night', warm: [255, 200, 120], npcTint: ['#301838', 0.22],
   },
@@ -87,23 +80,19 @@ export const THEMES = {
     ground: ['grass', ['#4a3a2a', '#7a6248', '#a0865e', '#6a9a44']], props: ['#2a201a', '#6a5440', '#b09070', '#ecdcc0'], tree: ['#142014', '#2e4a2a', '#5a8a44', '#c0d88a'], weather: 'leaves', light: 'dawn',
   },
   pass: {
-    sky: { img: 'skyClouds', stops: ['#4a6a96', '#8aaed6', '#e0eef8', '#ffffff'], y: -50, gain: 1.1 },
-    layers: [
-      { img: 'mdFar', stops: ['#5a7290', '#7a94b2', '#a6bcd4'], y: 0, par: 0.04, gain: 1.5 },
-      { img: 'crags', stops: ['#2a3a44', '#4a5e66', '#7a9090'], y: 40, par: 0.1, gain: 1.8 },
-      { img: 'mdTrees', stops: ['#122a1e', '#20402c', '#3a6440'], y: 72, par: 0.3, gain: 1.5 },
-    ],
+    sky: { pl: 'sky_pass', y: -50 },
+    layers: [{ pl: 'mtn_far_pass', y: 0, par: 0.04 }, { pl: 'crags_pass', y: 40, par: 0.1 }, { pl: 'trees_pass', y: 72, par: 0.3 }],
     ground: ['dirt', ['#3a3028', '#6a5a48', '#94806a', '#5a7a3a']], props: ['#1e1814', '#5a4a3a', '#a08a6a', '#e0d4b8'], tree: ['#0e1a10', '#24402a', '#4a7a44', '#a8c87a'], weather: 'none', light: 'day',
   },
   river: {
-    sky: { img: 'skyClouds', stops: ['#3a2a4a', '#b0605a', '#f4b070', '#fff0c8'], y: -40, gain: 1.15 },
-    layers: [{ img: 'mdMtn', stops: ['#4a3a4e', '#7a5a62', '#b08a7a'], y: 40, par: 0.08, gain: 1.4 }],
+    sky: { pl: 'sky_river', y: -40 },
+    layers: [{ pl: 'mtn_mid_river', y: 40, par: 0.08 }],
     sea: { y: 140, cols: ['#2a2a44', '#5a4a62', '#c08a70', '#ffd8a0'], sun: [300, 120], river: true },
     ground: ['grass', ['#3e2e22', '#6e5438', '#94784e', '#7a8a3a']], props: ['#2a1a14', '#6a4a36', '#b08060', '#f0d0a8'], tree: ['#1a1a10', '#3a4020', '#6a7a34', '#c0c070'], weather: 'leaves', light: 'dusk',
   },
   desert: {
-    sky: { img: 'rpBack', stops: ['#2a1a30', '#8a4a4a', '#e0905a', '#ffd8a0'], y: -24, gain: 1.15 },
-    layers: [{ img: 'rpMid', stops: ['#2a1418', '#5e3024', '#9a5a3a'], y: 6, par: 0.08, gain: 1.4 }, { img: 'rpNear', stops: ['#1a0c10', '#381c18', '#683a2a'], y: 34, par: 0.22, gain: 1.4 }],
+    sky: { pl: 'sky_desert', y: -24 },
+    layers: [{ pl: 'redrock_mid_desert', y: 6, par: 0.08 }, { pl: 'redrock_near_desert', y: 34, par: 0.22 }],
     ground: ['sand', ['#5a3a2a', '#9a6a46', '#c49668', '#e0b884']], props: ['#20140e', '#5e3e2a', '#a8784e', '#e8c08a'], tree: ['#1a100c', '#3a2418', '#6a4a2a', '#b08a52'], weather: 'dust', light: 'dusk',
   },
   snowpass: {
@@ -121,21 +110,18 @@ export const THEMES = {
     ground: ['stone', ['#0c0e16', '#1e222e', '#323848', '#4a5266']], props: ['#04060a', '#141c2a', '#34445c', '#7a8aa8'], tree: ['#030508', '#0c141c', '#1c2c36', '#3a5462'], weather: 'fireflies', light: 'night', warm: [255, 200, 120], npcTint: ['#0a1428', 0.25],
   },
   ridge: {
-    sky: { img: 'skyMoon', stops: ['#020305', '#081016', '#1a2a30', '#5a7a80'], y: -20, gain: 1.6 },
-    layers: [
-      { img: 'foBack', stops: ['#03080c', '#0b1c24', '#26464e'], y: 24, par: 0.12, gain: 1.3 },
-      { img: 'foMid', stops: ['#020509', '#071219', '#173038'], y: 24, par: 0.28, gain: 1.3 },
-      { img: 'foFront', stops: ['#000102', '#02060a', '#0c1a20'], y: 24, par: 0.5, gain: 1.3 },
-    ],
+    sky: { pl: 'sky_ridge', y: -20 },
+    layers: [{ pl: 'forest_back_ridge', y: 24, par: 0.12 }, { pl: 'forest_mid_ridge', y: 24, par: 0.28 }, { pl: 'forest_front_ridge', y: 24, par: 0.5 }],
     ground: ['dirt', ['#06080a', '#141a1c', '#24302e', '#2a3a30']], props: ['#04060a', '#101820', '#2a3a44', '#5a7078'], tree: ['#020304', '#081014', '#16262c', '#2c4a50'], weather: 'fog', light: 'night', npcTint: ['#061018', 0.3],
   },
 };
 
 // themes added for 龍門
 THEMES.bamboo = { ...THEMES.coast, tree: ['#0e1a10', '#24402a', '#4a7a44', '#a8c87a'], weather: 'leaves', light: 'day',
-  sky: { img: 'skyClouds', stops: ['#3a5a6a', '#7aa0a8', '#cfe2dc', '#ffffff'], y: -50, gain: 1.1 } };
+  sky: { pl: 'sky_bamboo', y: -50 },
+  layers: [{ pl: 'mtn_far_coast', y: 18, par: 0.04 }, { pl: 'mtn_mid_coast', y: 44, par: 0.12 }, { pl: 'trees_bamboo', y: 66, par: 0.3 }] };
 THEMES.lake = { ...THEMES.river, walls: THEMES.market.walls, roof: ROOF.greyDay, roof2: ROOF.warm, sea: { y: 120, cols: ['#2a3a5a', '#4a6a8a', '#9ab8d0', '#e8f4ff'], sun: [260, 100] }, light: 'day', weather: 'none',
-  sky: { img: 'skyClouds', stops: ['#4a6a8a', '#8aaac8', '#dce8f4', '#ffffff'], y: -44, gain: 1.1 } };
+  sky: { pl: 'sky_lake', y: -44 } };
 
 // ---- the maps
 // building kinds: hut, hall, shop, cottage. use: inn | shop | smith | gamble. Towers are kind 'tower' (tower.js builds them).

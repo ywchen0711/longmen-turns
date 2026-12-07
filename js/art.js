@@ -1,6 +1,8 @@
-// The art: Moonshadow Castle II's open-licence sheets and backdrops (see CREDITS.md), loaded and recoloured per place.
-// Backdrops are recoloured the way Moonshadow's env.js does it (each pixel's brightness mapped onto a ramp of colours,
-// here with any number of stops), the houses are the gothicvania-town houses' walls under a Chinese roof drawn in code.
+// The art: the PixelLab backdrops, houses, roof and ground strips and tower panels (assets/env_pl, see CREDITS.md and
+// tools/pixellab/bg_manifest.json), drawn in their own colours; and Moonshadow Castle II's open-licence sheets (props,
+// trees, graves, the backdrops of the themes no map uses), recoloured per place the way Moonshadow's env.js does it
+// (each pixel's brightness mapped onto a ramp of colours, here with any number of stops). The PixelLab houses are
+// painted in neutral greys and recoloured per theme (walls and roof on their own ramps).
 import { canvas, hex, rgb, clamp, rnd, rng, R, px, shade, mix } from './util.js';
 import { cleanHeroSheet } from './cast.js';
 import { FOLK_LOOKS } from './folk_looks.js';
@@ -9,11 +11,18 @@ import { PL, plFile, plImgKey } from './pl.js';
 const FILES = {
   icons: 'sprites/icons.png', hero: 'sprites/hero.png', shoulder: 'sprites/hero_shoulder.png', wolf: 'sprites/wolf.png', hound: 'sprites/hound.png',
   skyClouds: 'env/sky-clouds.png', skyMoon: 'env/sky-moon.png', crags: 'env/crags.png', clouds: 'env/clouds.png', graves: 'env/graves.png',
-  houses: 'env/houses.png', props: 'env/props.png', tree: 'env/tree.png', cem: 'env/cem-objects.png',
-  mdBg: 'env/md-bg.png', mdFar: 'env/md-montain-far.png', mdMtn: 'env/md-mountains.png', mdTrees: 'env/md-trees.png', mdFg: 'env/md-foreground-trees.png',
-  foBack: 'env/fo-back-trees.png', foMid: 'env/fo-middle-trees.png', foFront: 'env/fo-front-trees.png', foLights: 'env/fo-lights.png',
-  rpBack: 'env/rp-back.png', rpMid: 'env/rp-middle.png', rpNear: 'env/rp-near.png',
+  props: 'env/props.png', tree: 'env/tree.png', cem: 'env/cem-objects.png',
+  mdFar: 'env/md-montain-far.png', mdMtn: 'env/md-mountains.png', mdTrees: 'env/md-trees.png',
 };
+// the PixelLab backgrounds: IMG['env_' + id]
+export const ENV_PL = ['sky_morning', 'sky_bamboo', 'sky_market', 'sky_river', 'sky_lake', 'sky_snow', 'sky_pass', 'sky_dusk', 'sky_desert', 'sky_ridge', 'sky_festival',
+  'mtn_far_morning', 'mtn_far_coast', 'mtn_far_snow', 'mtn_far_pass', 'mtn_mid_morning', 'mtn_mid_coast', 'mtn_mid_market', 'mtn_mid_river', 'mtn_mid_snow', 'crags_pass',
+  'trees_morning', 'trees_bamboo', 'trees_snow', 'trees_pass', 'redrock_mid_dusk', 'redrock_near_dusk', 'redrock_mid_desert', 'redrock_near_desert',
+  'forest_back_ridge', 'forest_mid_ridge', 'forest_front_ridge', 'pagodas_market', 'palace_festival',
+  'house_hall', 'house_shop', 'house_hut', 'house_cottage', 'tower_redrock', 'tower_watch', 'tower_cave', 'tower_pagoda', 'tower_falls',
+  'tiles_stone', 'tiles_grass', 'tiles_dirt', 'tiles_sand', 'tiles_snow', 'tiles_planks', 'tiles_wood',
+  'roof_grey', 'roof_thatch', 'roof_snow', 'roof_jade', 'roof_gold', 'roof_night'];
+for (const k of ENV_PL) FILES['env_' + k] = 'env_pl/' + k + '.png';
 for (const k in FOLK_LOOKS) FILES['folk_' + k] = 'sprites/folk/' + k + '.png';   // the townsfolk sheets (folk.js)
 for (const k in PL) FILES[plImgKey(k)] = plFile(k);   // the PixelLab character sheets (pl.js)
 export const IMG = {};
@@ -60,12 +69,14 @@ export function tint(im, col, k) {
   return c;
 }
 
-// ---- the houses: the walls of the three gothicvania-town houses, recoloured, under a Chinese roof drawn in code
+// ---- the houses: PixelLab flat front elevations with their roofs (house_<kind>.png), in neutral greys. In image pixels:
+// roof: the rows of each roof band (recoloured onto the theme's roof, the rest onto its walls); door: the centre of the
+// doorway and its width (where the keeper stands and the party enters); sign: the centre and top of the signboard
 const WALLS = {
-  hut: { sx: 38, sy: 124, w: 154, h: 126, front: 40, door: 98, doorW: 30 },
-  hall: { sx: 241, sy: 98, w: 202, h: 152, front: 43, door: 82, doorW: 36, tier: 80 },
-  shop: { sx: 470, sy: 160, w: 213, h: 90, front: 40, door: 165, doorW: 30 },
-  cottage: { sx: 38, sy: 170, w: 154, h: 80, front: 40, door: 98, doorW: 30 },
+  hall: { roof: [[0, 57], [92, 127]], door: 108, doorW: 54, sign: [108, 129], lamp: 138 },
+  shop: { roof: [[0, 56]], door: 165, doorW: 30, sign: [116, 59], lamp: 66 },
+  hut: { roof: [[0, 70]], door: 111, doorW: 30, sign: [87, 72], lamp: 80 },
+  cottage: { roof: [[33, 79]], door: 112, doorW: 24, sign: [112, 80], lamp: 86 },
 };
 // roof styles: tiles [groove, mid, light], ridge colour, eave tips (how far the ends curl up)
 export function paintRoof(g, x0, w, yBase, h, st, seed = 1, front = 0) {
@@ -83,7 +94,12 @@ export function paintRoof(g, x0, w, yBase, h, st, seed = 1, front = 0) {
     const side = front && x < x0 + front;   // over the house's dark side wall
     for (let y = Math.floor(yt); y < yb; y++) {
       let c;
-      if (st.thatch) {
+      const strip = st.strip && stripPx(st.strip);
+      if (strip) { // the PixelLab roof strip (64x32: ridge cap on top, tile rows below), running down the roof's slope
+        const row = y - Math.floor(yt), sy = row < 32 ? row : 8 + ((row - 8) % 24), i = (sy * 64 + (((x - Math.floor(x0)) % 64) + 64) % 64) * 4;
+        c = 'rgb(' + strip[i] + ',' + strip[i + 1] + ',' + strip[i + 2] + ')';
+        if (y >= yb - 2) c = shade(st.tiles[0], -0.2);
+      } else if (st.thatch) {
         const band = Math.floor((y - top + Math.sin(x * 0.7) * 1.5) / 3) % 2;
         c = (x * 7 + y * 3) % 11 === 0 ? T[0] : band ? T[1] : T[2];
         if (y >= yb - 2) c = T[0];
@@ -94,7 +110,7 @@ export function paintRoof(g, x0, w, yBase, h, st, seed = 1, front = 0) {
         if (y >= yb - 2) c = (x % 4 < 2) ? T[2] : T[0];   // the row of round tile ends
       }
       if (side) c = shade(c, -0.35);
-      if (st.snow && y < yt + 2 + ((x * 13) % 5 > 2 ? 2 : 1) + (x % 9 === 0 ? 1 : 0)) c = y === Math.floor(yt) ? '#ffffff' : st.snow;
+      if (st.snow && !strip && y < yt + 2 + ((x * 13) % 5 > 2 ? 2 : 1) + (x % 9 === 0 ? 1 : 0)) c = y === Math.floor(yt) ? '#ffffff' : st.snow;
       g.fillStyle = c; g.fillRect(x, y, 1, 1);
     }
     if (st.snow && x % 7 === 3 && r() < 0.6) { const L = 1 + Math.floor(r() * 3); R(g, x, yb, 1, L, '#dfeaf8'); }   // icicles
@@ -111,20 +127,41 @@ export function paintRoof(g, x0, w, yBase, h, st, seed = 1, front = 0) {
     if (st.pearl) { R(g, mid - 2, top - 5, 5, 5, st.pearl); px(g, mid, top - 6, st.pearl); }
   }
 }
-// a whole building: walls + roof (+ a middle eave on the hall); returns the canvas and where its door and eaves are
+// the pixels of a PixelLab roof strip (cached)
+function stripPx(name) { return cached('strip:' + name, () => { const im = IMG['env_roof_' + name], c = canvas(64, 32), g = c.getContext('2d'); g.drawImage(im, 0, 0); return g.getImageData(0, 0, 64, 32).data; }); }
+// a whole building: the PixelLab house with its grey roof put on the theme's roof ramp and its grey plaster, stone and
+// shadows on the theme's walls; coloured pixels (timber, posts, goods) are pulled part of the way onto the walls' ramp so
+// they sit in the theme's light. Returns the canvas and where its door and signboard are.
+const lum = (r, g, b) => (r * 0.3 + g * 0.59 + b * 0.11) / 255;
+function onRamp(S, t) { const n = S.length - 1, u = Math.max(0, Math.min(1, t)) * n, j = Math.min(n - 1, Math.floor(u)), k = u - j, a = S[j], b = S[j + 1]; return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k]; }
 export function buildHouse(kind, wallStops, roofSt, seed = 1, warm = null) {
   const key = ['house', kind, wallStops.join(), JSON.stringify(roofSt), warm && warm.join()].join('|');
   return cached(key, () => {
-    const W = WALLS[kind], ov = 10, roofH = kind === 'hall' ? 40 : kind === 'shop' ? 34 : 32;
-    const c = canvas(W.w + 2 * ov, W.h + roofH + 8), g = c.getContext('2d');
-    const wall = recolour(IMG.houses, wallStops, 1.3, [W.sx, W.sy, W.w, W.h], warm);
-    const y0 = roofH + 8;
-    g.drawImage(wall, ov, y0);
-    // red posts at the corners of the front face
-    if (roofSt.posts) { R(g, ov + W.front, y0, 4, W.h, roofSt.posts); R(g, ov + W.front + 1, y0, 1, W.h, shade(roofSt.posts, 0.25)); R(g, ov + W.w - 4, y0, 4, W.h, roofSt.posts); R(g, ov + W.w - 3, y0, 1, W.h, shade(roofSt.posts, 0.25)); }
-    paintRoof(g, 0, c.width, y0 + 2, roofH, roofSt, seed, ov + W.front - 4);
-    if (W.tier) paintRoof(g, ov + W.front - 8, W.w - W.front + 16, y0 + W.tier + 6, 11, { ...roofSt, curl: 3, snow: roofSt.snow }, seed + 3);
-    return { cv: c, w: c.width, h: c.height, door: ov + W.door, doorW: W.doorW, eave: y0, front: ov + W.front, tier: W.tier ? y0 + W.tier + 6 : 0 };
+    const W = WALLS[kind], im = IMG['env_house_' + kind], c = canvas(im.width, im.height), g = c.getContext('2d');
+    g.drawImage(im, 0, 0);
+    const d = g.getImageData(0, 0, c.width, c.height), p = d.data, w = c.width;
+    const T = roofSt.tiles, ridge = roofSt.ridge || shade(T[0], -0.3);
+    const roofRamp = [shade(ridge, -0.5), ridge, T[0], T[1], T[2], shade(T[2], roofSt.thatch ? 0.2 : 0.3)].map(hex), wallRamp = wallStops.map(hex);
+    const dark = lum(...wallRamp[1]) < 0.2;   // a night theme: the timber goes most of the way into the dark
+    const inRoof = (y) => W.roof.some(([a, b]) => y >= a && y < b);
+    for (let y = 0; y < c.height; y++) {
+      const rf = inRoof(y);
+      for (let x = 0; x < w; x++) {
+        const i = (y * w + x) * 4; if (!p[i + 3]) continue;
+        const r0 = p[i], g0 = p[i + 1], b0 = p[i + 2], mx = Math.max(r0, g0, b0), mn = Math.min(r0, g0, b0), sat = mx ? (mx - mn) / mx : 0, l = lum(r0, g0, b0);
+        if (warm && r0 > 150 && r0 - b0 > 70 && g0 > 90) continue;
+        let o;
+        if (sat < 0.22) o = rf ? onRamp(roofRamp, l / 0.62) : onRamp(wallRamp, l * 1.12);
+        else { const k = dark ? 0.7 : 0.4, q = onRamp(wallRamp, l * 1.12); o = [r0 + (q[0] - r0) * k, g0 + (q[1] - g0) * k, b0 + (q[2] - b0) * k]; }
+        p[i] = o[0]; p[i + 1] = o[1]; p[i + 2] = o[2];
+      }
+    }
+    g.putImageData(d, 0, 0);
+    if (roofSt.snow) { // snow lying on the top edge of every roof band
+      const a = g.getImageData(0, 0, c.width, c.height).data;
+      for (const [y0, y1] of W.roof) for (let x = 0; x < w; x++) for (let y = y0; y < y1; y++) if (a[(y * w + x) * 4 + 3]) { const L = 2 + ((x * 13) % 5 > 2 ? 1 : 0); R(g, x, y, 1, L, roofSt.snow); px(g, x, y, '#ffffff'); break; }
+    }
+    return { cv: c, w: c.width, h: c.height, door: W.door, doorW: W.doorW, sign: W.sign, lamp: W.lamp };
   });
 }
 
@@ -141,42 +178,6 @@ export function bigTree(stops) { return cached('tree:' + stops.join(), () => rec
 export const CEM_RECTS = { grave1: [19, 155, 21, 37], grave2: [59, 152, 27, 40], grave3: [109, 159, 27, 33], grave4: [157, 154, 19, 38], deadTree: [193, 75, 166, 117], crossGrass: [372, 127, 77, 65], bush: [480, 163, 34, 29], statue: [530, 117, 63, 75], deadTree2: [608, 75, 166, 117], bigDead: [784, 22, 176, 170] };
 export function cem(name, stops) { return cached('cem:' + name + stops.join(), () => recolour(IMG.cem, stops, 1.3, CEM_RECTS[name])); }
 
-// ---- ground strips (64 x 32), drawn in code per style
-export function groundTile(style, cols, seed = 3) {
-  return cached('ground:' + style + cols.join(), () => {
-    const c = canvas(64, 40), g = c.getContext('2d'), r = rng(seed), [d, m, l, e] = cols;
-    R(g, 0, 0, 64, 40, m);
-    if (style === 'stone') {
-      for (let row = 0; row < 5; row++) {
-        const y = 2 + row * 8, off = row % 2 ? 0 : 10;
-        for (let x = -20 + off; x < 64; x += 20) {
-          const w = 18 + Math.floor(r() * 3);
-          R(g, x + 1, y + 1, w, 6, row === 0 ? l : mix(m, l, r() * 0.5));
-          R(g, x + 1, y + 6, w, 1, d); px(g, x + 2, y + 1, e || l);
-        }
-      }
-      R(g, 0, 0, 64, 2, d); R(g, 0, 0, 64, 1, l);
-    } else if (style === 'dirt' || style === 'grass') {
-      for (let i = 0; i < 90; i++) px(g, r() * 64, 4 + r() * 36, r() < 0.5 ? d : l);
-      for (let i = 0; i < 10; i++) R(g, r() * 64, 8 + r() * 30, 3 + r() * 4, 1, d);
-      if (style === 'grass') { R(g, 0, 0, 64, 4, e); for (let x = 0; x < 64; x++) { const hh = 1 + Math.floor(r() * 4); R(g, x, 4, 1, hh, x % 3 ? e : shade(e, -0.3)); if (r() < 0.3) px(g, x, 0, shade(e, 0.3)); } }
-      else { R(g, 0, 0, 64, 2, l); }
-    } else if (style === 'sand') {
-      for (let i = 0; i < 140; i++) px(g, r() * 64, 2 + r() * 38, r() < 0.5 ? d : l);
-      R(g, 0, 0, 64, 2, l); for (let x = 0; x < 64; x += 8) R(g, x + r() * 4, 10 + r() * 20, 5, 1, d);
-    } else if (style === 'planks') {
-      for (let y = 0; y < 40; y += 6) { R(g, 0, y, 64, 1, d); for (let x = (y / 6) % 2 ? 0 : 16; x < 64; x += 32) R(g, x, y, 1, 6, d); }
-      R(g, 0, 0, 64, 1, l); for (let i = 0; i < 30; i++) px(g, r() * 64, r() * 40, l);
-      R(g, 0, 14, 64, 26, shade(m, -0.45)); for (let x = 6; x < 64; x += 16) R(g, x, 14, 4, 26, d);   // the posts under the boards
-    } else if (style === 'snow') {
-      for (let i = 0; i < 80; i++) px(g, r() * 64, 3 + r() * 37, r() < 0.6 ? d : l);
-      R(g, 0, 0, 64, 3, l); R(g, 0, 0, 64, 1, '#ffffff'); for (let x = 0; x < 64; x += 5) R(g, x + r() * 3, 3, 3, 1, l);
-    } else if (style === 'wood') {
-      for (let y = 0; y < 40; y += 5) { R(g, 0, y, 64, 1, d); }
-      for (let i = 0; i < 40; i++) px(g, r() * 64, r() * 40, l);
-      R(g, 0, 0, 64, 2, l);
-    }
-    return c;
-  });
-}
+// ---- ground strips: the PixelLab tiles_<style>.png (64 x 40, surface row on top), tiled along the ground line
+export function groundTile(style) { return IMG['env_tiles_' + style]; }
 export { clamp, rnd };
