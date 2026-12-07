@@ -4,6 +4,7 @@
 import { canvas, hex, rgb, clamp, rnd, rng, R, px, shade, mix } from './util.js';
 import { cleanHeroSheet } from './cast.js';
 import { FOLK_LOOKS } from './folk_looks.js';
+import { PL, plFile, plImgKey } from './pl.js';
 
 const FILES = {
   icons: 'sprites/icons.png', hero: 'sprites/hero.png', shoulder: 'sprites/hero_shoulder.png', wolf: 'sprites/wolf.png', hound: 'sprites/hound.png',
@@ -14,6 +15,7 @@ const FILES = {
   rpBack: 'env/rp-back.png', rpMid: 'env/rp-middle.png', rpNear: 'env/rp-near.png',
 };
 for (const k in FOLK_LOOKS) FILES['folk_' + k] = 'sprites/folk/' + k + '.png';   // the townsfolk sheets (folk.js)
+for (const k in PL) FILES[plImgKey(k)] = plFile(k);   // the PixelLab character sheets (pl.js)
 export const IMG = {};
 export const ART = {};
 

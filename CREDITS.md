@@ -50,19 +50,29 @@ Licence texts: CC-BY 3.0 <https://creativecommons.org/licenses/by/3.0/>, CC-BY 4
 
 ## Art
 
+**Characters: generated with PixelLab** (<https://pixellab.ai>, under its [Terms of Service](https://pixellab.ai/termsofservice))
+for this game. Every party member, villain, boss, foe, beast, named townsperson and passer-by is a PixelLab character
+(v3, 48 px, side view, facing east; mirrored in code) with its own animations: idle and run or walk, attack, defend,
+hurt, KO, cast, jump, climb and each fighter's special moves (`special_<n>`, one per signature skill). The prompts and
+the anims asked for are in `tools/pixellab/spec.json`, the PixelLab ids in `tools/pixellab/manifest.json`;
+`tools/plsheets.py` downloads them and packs one sheet per character (`assets/sprites/pl/<id>.png`, numbers in
+`js/pldata.js`), drawn by `js/pl.js`. Hats, hair, masks, beards and weapons are part of that art now.
+
 Artwork created by **Luis Zuno (@ansimuz)**, <https://ansimuz.com> (CC0; credit appreciated):
 
 - **gothicvania-patreon** — <https://opengameart.org/content/gothicvania-patreons-collection>
   - the gothic hero sheet (`assets/sprites/hero.png`, as Moonshadow Castle II cut it; `hero_shoulder.png`, made by Sword Qi).
-    **Every fighter, villain, foe and townsperson in the game is this one sheet** (but for the Gothicvania Town folk below), recoloured in the page from the 龍門
-    sources' minifig colours, with hair, headbands, horns, masks, beards, the football and every weapon drawn in code
-    (`js/cast.js`, `js/chars.js`; townsfolk re-dressed in `js/render.js` `drawCivil`);
+    It was every fighter, villain, foe and townsperson before the PixelLab characters; it is still shipped and loaded as
+    the fallback for any character without a PixelLab sheet (recoloured in the page, with hair, masks, beards and
+    weapons drawn in code: `js/cast.js`, `js/chars.js`, `js/render.js` `drawCivil`). (The party climbing a ladder, seen
+    from behind, is still drawn in code, `js/climb.js`.)
   - the wolf (`wolf.png`, white and recoloured grey); the hell hound (`hound.png`, recoloured as wild dogs; ansimuz also
-    publishes the hound under CC-BY 3.0 — credited); the clouds (`assets/env/clouds.png`).
+    publishes the hound under CC-BY 3.0 — credited): both now only the fallback for the PixelLab wolf and dog; the
+    clouds (`assets/env/clouds.png`).
 - **gothicvania-town** — <https://opengameart.org/content/gothicvania-town> — the house walls under Chinese roofs drawn in
   code, the crates, barrel, cart, lamp and well (`props.png`) and the cloud-and-peak sky (`sky-clouds.png`).
-  Its four townsfolk sheets (the old man, the bearded man, the hat man and the woman, idle and walk) are the bodies of
-  every townsperson and passer-by: re-dressed pixel by pixel into 64 wuxia looks (`assets/sprites/folk/*.png`, made by
+  Its four townsfolk sheets (the old man, the bearded man, the hat man and the woman, idle and walk) were the bodies of
+  every townsperson and passer-by before the PixelLab characters (still shipped and loaded as the fallback): re-dressed pixel by pixel into 64 wuxia looks (`assets/sprites/folk/*.png`, made by
   `tools/folk_npcs.py`: recoloured, with hats, hair, robes, jackets, sashes, 斗笠, 袈裟 and props drawn by hand at the
   same pixel size, lamellar armour, helmets and held props (umbrella, fans, abacus, whisk, banner, spears, club) drawn the
 same way; children made by taking whole rows out, guards and the giant made taller and broader by repeating whole rows

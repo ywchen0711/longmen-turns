@@ -14,12 +14,17 @@ import { MEMBERS } from './party.js';
 import { itemBlade } from './items.js';
 import { FOLK, drawFolk } from './folk.js';
 import { climber, CLIMB_ANCHOR } from './climb.js';
+import { PL, plIdOf, plFrame, drawPL, plImgKey, beastPl } from './pl.js';
 
 // ---- characters built on the hero sheet (cached by spec)
 const built = new Map();
 export function charOf(spec, key) {
   const k = (key || spec.id || spec.name) + (OPT.smallEyes ? ':se' : '');
-  if (!built.has(k)) { const C = buildChar(spec, { hero: IMG.hero, shoulder: IMG.shoulder }, ART.heroClean); if (spec.shrink) shrinkChar(C, spec.shrink); built.set(k, C); }
+  if (!built.has(k)) {
+    // a PixelLab sheet (pl.js): hats, hair, masks and the weapon are in the art, nothing is remapped or drawn on
+    const pl = plIdOf(spec, key);
+    if (pl && IMG[plImgKey(pl)]) { built.set(k, { ...spec, pl, P: PL[pl], img: IMG[plImgKey(pl)], pc: (c) => c }); return built.get(k); }
+    const C = buildChar(spec, { hero: IMG.hero, shoulder: IMG.shoulder }, ART.heroClean); if (spec.shrink) shrinkChar(C, spec.shrink); built.set(k, C); }
   return built.get(k);
 }
 // a shorter figure on the same sheet (奕碩, the younger brother): whole rows taken out of the torso (below the chin) and
@@ -232,7 +237,7 @@ function drawBow(g, fx, fy, drawn) {
   if (drawn) for (let i = -6; i < 12; i++) px(g, fx + i, fy, i > 9 ? '#d0d8e0' : '#8a6a4a');
 }
 // ---- townsfolk and passers-by are drawn by drawCivil below (the old code-drawn drawFolk bodies are retired)
-export function folkTop(spec) { if (spec.sprite && FOLK[spec.sprite]) return FOLK[spec.sprite].tall + 7; return spec.civil ? civHeight(spec) + 7 + (spec.acc.some((a) => a[0] === 'strawhat' || a[0] === 'taoguan' || a[0] === 'crown') ? 3 : 0) - (spec.civil.stoop >= 2 ? 2 : 0) : 52; }
+export function folkTop(spec, key) { const pl = plIdOf(spec, key || spec.id); if (pl) return PL[pl].tall + 7; if (spec.sprite && FOLK[spec.sprite]) return FOLK[spec.sprite].tall + 7; return spec.civil ? civHeight(spec) + 7 + (spec.acc.some((a) => a[0] === 'strawhat' || a[0] === 'taoguan' || a[0] === 'crown') ? 3 : 0) - (spec.civil.stoop >= 2 ? 2 : 0) : 52; }
 function limb(g, x0, y0, x1, y1, w, col, edge) { // a sleeve: a thick pixel line with an outline
   const n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0)));
   for (let i = 0; i <= n; i++) { const x = lerp(x0, x1, i / n), y = lerp(y0, y1, i / n); R(g, x - w / 2 - 1, y - w / 2 - 1, w + 2, w + 2, edge); }
@@ -434,6 +439,13 @@ export function drawHuman(g, C, anim, frame, x, y, face, o = {}) {
   OG.clearRect(0, 0, OFF.width, OFF.height);
   const tt = o.t ?? G.time;
   const B = C.blade || {};
+  if (C.pl) { // a PixelLab sheet: the frame for this move, the eye flash at the sheet's eye
+    const { a, f } = plFrame(C.P, anim, frame, { t: tt, at: o.at, walk: o.walk });
+    drawPL(OG, C.img, C.P, a, f, AX, AY);
+    if (o.eyeFlash && a === 'idle') eyeFlash(OG, AX - C.P.ax + C.P.eye[0], AY - C.P.ay + C.P.eye[1], o.eyeFlash);
+    finishActor(g, x, y, face, { ...o, rot: 0 });
+    return;
+  }
   if (C.sprite && FOLK[C.sprite] && anim === 'idle') { drawFolk(OG, C.sprite, tt, o.walk ?? null, AX, AY); finishActor(g, x, y, face, o); return; }   // a hand-drawn townsfolk sheet (folk.js)
   if (C.civil && anim === 'idle') { drawCivil(OG, C, ((frame % 4) + 4) % 4, tt, o); finishActor(g, x, y, face, o); return; }
   if (anim === 'idle') {
@@ -482,6 +494,14 @@ function finishActor(g, x, y, face, o) {
   g.restore();
 }
 export function drawBeast(g, key, anim, frame, x, y, face, o = {}) {
+  const pl = beastPl(key);
+  if (pl) { // a PixelLab beast: idle / run / attack / hurt / ko, facing east
+    OG.clearRect(0, 0, OFF.width, OFF.height);
+    const P = PL[pl], { a, f } = plFrame(P, anim, frame, { t: o.t ?? G.time, at: o.at, beast: true });
+    drawPL(OG, IMG[plImgKey(pl)], P, a, f, AX, AY);
+    finishActor(g, x, y, face, { ...o, rot: 0 });
+    return;
+  }
   const Bs = BEAST[key], a = Bs[anim] || Bs.run, f = ((frame | 0) % a.n + a.n) % a.n, img = key === 'wolf' ? IMG.wolf : ART[key] || IMG[key];
   OG.clearRect(0, 0, OFF.width, OFF.height);
   OG.drawImage(img, f * a.w, a.y, a.w, a.h, AX - Math.round(a.ax), AY - a.ay[f], a.w, a.h);
@@ -612,9 +632,19 @@ const FALL = {
 export function headCut(e) {
   const C = charOf(e.spec, 'boss:' + (e.spec.v || e.type)), P = POSES[C.pose] || POSES.down, VF = 0;
   const body = canvas(100, 84), head = canvas(48, 48), bg = body.getContext('2d'), hg = head.getContext('2d');
-  const fr = drawFigure(bg, C, VF, 35, 32, P.fist, P.ang, { part: 'body', a: G.time, blade: false });
-  drawFigure(hg, C, VF, 14, 18, P.fist, P.ang, { part: 'head', a: G.time });
-  const face = e.face, x0 = e.x, y0 = groundAt(e.x), neck = y0 - 43 + 13 + HEADO[VF][1];
+  let fr, neck;
+  const face = e.face, x0 = e.x, y0 = groundAt(e.x);
+  if (C.pl) { // a PixelLab sheet: the idle's first frame, cut under the head box (the weapon is in the art and stays with the body)
+    const Q = C.P, [hx, hy, hw, hh] = Q.head, cut = hy + hh;
+    bg.drawImage(C.img, 0, Q.anims.idle.row * Q.h, Q.w, Q.h, 47 - Q.ax, 75 - Q.ay, Q.w, Q.h);
+    bg.clearRect(47 - Q.ax + hx - 2, 75 - Q.ay, hw + 4, cut);
+    hg.drawImage(C.img, hx - 2, Q.anims.idle.row * Q.h, hw + 4, cut, 26 - Q.ax + hx - 2, 61 - Q.ay, hw + 4, cut);
+    fr = { fx: 0, fy: 0 }; neck = y0 - Q.ay + cut;
+  } else {
+    fr = drawFigure(bg, C, VF, 35, 32, P.fist, P.ang, { part: 'body', a: G.time, blade: false });
+    drawFigure(hg, C, VF, 14, 18, P.fist, P.ang, { part: 'head', a: G.time });
+    neck = y0 - 43 + 13 + HEADO[VF][1];
+  }
   // the head's flight: thrown up and back, two bounces, a roll
   const path = []; let hx = x0 - face * 2, hy = neck - 4, vx = -face * 50, vy = -150, r = 0, vr = -face * 12;
   for (let i = 0; i < 240 * 4; i++) { path.push([hx, hy, r]); vy += 520 / 240; hx += vx / 240; hy += vy / 240; r += vr / 240; if (hy > y0 - 5) { hy = y0 - 5; if (vy > 45) { vy = -vy * 0.36; vx *= 0.55; vr *= 0.45; } else { vy = 0; vx *= 0.98; vr = vx / 4.5; } } }
@@ -631,12 +661,12 @@ export function headCut(e) {
     g.save(); g.beginPath(); g.rect(-100, -100, VW + 200, y0 + 101); g.clip();
     g.translate(Math.round(X + st), y0); if (face < 0) g.scale(-1, 1);
     // the dropped weapon
-    if (t > FALL - 0.05 && C.blade && !C.unarmed) { const k = clamp((t - FALL + 0.05) / 0.3); drawBlade(g, bladeFist[0] - 12 - 3 * k, lerp(bladeFist[1] - 43, -2, k * k), lerp(P.ang, 0, k), C.blade, 1, -1, null, { a: 0 }); }
+    if (t > FALL - 0.05 && C.blade && !C.unarmed && !C.pl) { const k = clamp((t - FALL + 0.05) / 0.3); drawBlade(g, bladeFist[0] - 12 - 3 * k, lerp(bladeFist[1] - 43, -2, k * k), lerp(P.ang, 0, k), C.blade, 1, -1, null, { a: 0 }); }
     g.save(); g.translate(-12, 0); g.scale(1, 1 - 0.4 * tk * tk); g.rotate(tip); g.translate(12, 0);
     g.drawImage(body, 0, 30 + 32, 100, 84 - 62, -12 - 35, -43 + 30, 100, 84 - 62);
     g.drawImage(body, 0, 0, 100, 62, -12 - 35, -43 - 32 + sink, 100, 62);
     g.restore();
-    if (t < FALL - 0.05 && C.blade && !C.unarmed) drawBlade(g, bladeFist[0] - 12, bladeFist[1] - 43 + sink, P.ang, C.blade, 1, -1, null, { a: 0 });
+    if (t < FALL - 0.05 && C.blade && !C.unarmed && !C.pl) drawBlade(g, bladeFist[0] - 12, bladeFist[1] - 43 + sink, P.ang, C.blade, 1, -1, null, { a: 0 });
     g.restore();
     // the head (before it comes free it sits on the body)
     const i = Math.min(path.length - 1, Math.floor(Math.max(0, t - sep) * 240)), [hx2, hy2, rr] = t < sep ? [x0, neck - 6, 0] : path[i];
@@ -702,6 +732,12 @@ function drawLight(g, T) {
 export function portraitOf(spec, key, size = 40) {
   return cached('portrait:' + (key || spec.id) + size + (OPT.smallEyes ? 'se' : ''), () => {
     const c = canvas(size, size), g = c.getContext('2d');
+    const C0 = charOf(spec, key);
+    if (C0.pl) { // the sheet's head and shoulders: the head in the middle, near the top
+      const P = C0.P, hx = P.head[0] + P.head[2] / 2 - P.ax;
+      drawPL(g, C0.img, P, 'idle', 0, Math.round(size / 2 - hx), Math.round(size * 0.12) + P.ay - P.head[1]);
+      return c;
+    }
     if (spec.sprite && FOLK[spec.sprite]) { const S = FOLK[spec.sprite]; drawFolk(g, spec.sprite, 0, null, Math.round(size / 2), Math.round(size * 0.14) + S.tall + 1); return c; }   // a sheet's head and shoulders
     const C = charOf(spec, key);
     const P = spec.unarmed ? null : POSES[spec.pose || 'down'];
@@ -736,7 +772,7 @@ function drawFoes(g, t) {
       continue;
     }
     const T = ETYPES[e.type];
-    if (T.kind === 'beast') drawBeast(g, T.sprite, 'run', Math.abs(e.vx) > 5 ? Math.floor(e.at * 10) : 0, sx, e.y, e.face, o);
+    if (T.kind === 'beast') drawBeast(g, T.sprite, beastPl(T.sprite) && Math.abs(e.vx) <= 5 ? 'idle' : 'run', Math.abs(e.vx) > 5 ? Math.floor(e.at * 10) : 0, sx, e.y, e.face, o);
     else drawHuman(g, charOf(GRUNTS[e.type], 'grunt:' + e.type), Math.abs(e.vx) > 8 ? 'run' : 'idle', Math.abs(e.vx) > 8 ? Math.floor(e.at * 14) % 12 : Math.floor(e.at * 6) % 4, sx, e.y, e.face, { ...o, alpha: GRUNTS[e.type].ghost ? 0.7 + 0.15 * Math.sin(t * 3) : 1 });
     if (e.elite) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.35; for (let i = 0; i < 6; i++) { const a = t * 3 + i; px(g, sx + Math.cos(a) * 10, e.y - 20 + Math.sin(a * 1.3) * 18, ELITE_AURA); } g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
     if (e.st === 'chase' && e.alert > 0.5 && Math.floor(t * 8) % 2) { R(g, sx - 1, e.y - 52, 2, 5, '#ff4030'); R(g, sx - 1, e.y - 46, 2, 2, '#ff4030'); }
@@ -877,11 +913,20 @@ export function renderBattle(g, B) {
     if (u.elite) o.tint = [u.elite.col, 0.2 + 0.1 * Math.sin(t * 6)];
     if (u.charge) o.tint = ['#ff3a3a', 0.25 + 0.2 * Math.sin(t * 18)];
     if (u.ghost) o.alpha = 0.72;
+    const C = u.kind === 'beast' ? null : unitChar(u), sheet = C ? C.pl : beastPl(u.sprite);
     if (dead) { o.rot = -Math.min(1, u.dieT * 4) * (Math.PI / 2 - 0.15); o.alpha = Math.max(0, 1.2 - u.dieT); }
+    if (dead && sheet) o.alpha = clamp(1 - (u.dieT - 0.7) / 0.5);   // a sheet's ko plays out, then he fades
     let anim = u.anim, frame = u.frame;
-    if (u.ko && u.side === 'p') { anim = 'hurt'; frame = 2; o.rot = -(Math.PI / 2 - 0.15); o.alpha = 0.8; }
+    if (u.ko) { anim = 'hurt'; frame = 2; if (u.side === 'p') { o.rot = -(Math.PI / 2 - 0.15); o.alpha = 0.8; } }
     else if (anim === 'idle') frame = Math.floor(u.at * 6) % 4;
     if (u.flash > 0 && !u.ko) { anim = 'hurt'; frame = 1; }
+    if (u.victory && !u.ko) { anim = 'attack'; frame = 3; }
+    if (sheet) { // a sheet's anims run on their own clock from the moment they begin (the blows of an attack follow the code's frames)
+      if (u._plT == null) u._plT = t;   // set by battle.js updBattle when the move changes
+      if (anim !== 'idle' && anim !== 'run' && !(anim === 'attack' && u.kind !== 'beast')) o.at = t - u._plT;
+      if (!u.ko && u.hitT != null && t - u.hitT < 0.42 && (anim === 'idle' || anim === 'crouch' || anim === 'hurt')) { anim = 'hurt'; frame = 1; o.at = t - u.hitT; }   // the whole recoil, not just the flash
+      if (u.ko && u.side === 'p') o.alpha = 0.9;
+    }
     if (u.boss && !u.ko) { // a boss's presence: his qi rising round him like flame
       const q = (u.spec && u.spec.qi) || { mid: '#ff5040', light: '#ffc0a0' };
       g.globalCompositeOperation = 'lighter';
@@ -889,9 +934,8 @@ export function renderBattle(g, B) {
       g.globalAlpha = 0.12 + 0.05 * Math.sin(t * 3); g.fillStyle = q.mid; g.beginPath(); g.ellipse(Math.round(u.x), Math.round(u.y - 22), 18, 28, 0, 0, Math.PI * 2); g.fill();
       g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
     }
-    if (u.victory && !u.ko) { anim = 'attack'; frame = 3; }
-    if (u.kind === 'beast') drawBeast(g, u.sprite, 'run', anim === 'run' ? Math.floor(u.at * 10) : 0, u.x, u.y, u.face, o);
-    else drawHuman(g, unitChar(u), anim, frame, u.x, u.y, u.face, o);
+    if (u.kind === 'beast') drawBeast(g, u.sprite, sheet ? anim : 'run', anim === 'run' ? Math.floor(u.at * 10) : 0, u.x, u.y, u.face, o);
+    else drawHuman(g, C, anim, frame, u.x, u.y, u.face, o);
     if (u.side === 'p' && u.defend) { g.globalCompositeOperation = 'lighter'; crescent(g, u.x + 10, u.y - 22, 20, 4, 0, '#8ab0ff', 0.6, 0.6); g.globalCompositeOperation = 'source-over'; }
     if (u.status.shield) { g.globalAlpha = 0.25 + 0.1 * Math.sin(t * 4); g.strokeStyle = '#e8f0ff'; g.beginPath(); g.ellipse(Math.round(u.x), Math.round(u.y - 20), 16, 24, 0, 0, Math.PI * 2); g.stroke(); g.globalAlpha = 1; }
     if (u.charge) { // gathering power: rings of light closing in

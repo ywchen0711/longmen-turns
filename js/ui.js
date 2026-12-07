@@ -98,11 +98,11 @@ export function drawSigns(layer) {
 function drawNames() {
   for (const t of G.texts) { const k = t.t / 0.9; V.globalAlpha = 1 - k * k; text(t.text, wx(t.x), wy(t.y), fs(7, 13), t.col, { align: 'center', bold: true }); V.globalAlpha = 1; }
   const p = G.p; if (!p) return;
-  for (const n of G.npcs) if (!n.hidden && Math.abs(n.x - p.x) < 60 && Math.abs(n.y - p.y) < 40) text(n.name, wx(n.x), wy(n.y - (n.hero && NPC_CHARS[n.hero] ? folkTop(NPC_CHARS[n.hero]) : 52)), fs(5.5, 11), '#f4e4c0', { align: 'center', kai: true });
+  for (const n of G.npcs) if (!n.hidden && Math.abs(n.x - p.x) < 60 && Math.abs(n.y - p.y) < 40) text(n.name, wx(n.x), wy(n.y - (n.hero && NPC_CHARS[n.hero] ? folkTop(NPC_CHARS[n.hero], n.hero) : 52)), fs(5.5, 11), '#f4e4c0', { align: 'center', kai: true });
   if (G.prompt && UI.mode === 'play' && !UI.dlg && !G.battle) {
     const pr = G.prompt, r = pr.ref;
     const X = pr.kind === 'npc' ? r.x : pr.kind === 'door' ? r.x + r.doorX : r && r.x != null ? r.x : p.x;
-    const Y = pr.kind === 'npc' ? r.y - (r.hero && NPC_CHARS[r.hero] ? folkTop(NPC_CHARS[r.hero]) : 52) - 10 : p.y - 62;
+    const Y = pr.kind === 'npc' ? r.y - (r.hero && NPC_CHARS[r.hero] ? folkTop(NPC_CHARS[r.hero], r.hero) : 52) - 10 : p.y - 62;
     const key = touch.on ? '談' : lastDevice === 'pad' ? 'RB' : '↑/E';
     const label = key + '  ' + pr.label, size = fs(6, 12);
     V.font = F(size, 700, KAI); const w = V.measureText(label).width + size, x = wx(X), y = wy(Y) + Math.sin(G.time * 5) * u(1);

@@ -1,0 +1,835 @@
+{
+ "entries": {
+  "yirui": {
+   "character": "c9b9b124-89c1-4e36-8c85-07230852a0ee",
+   "anims": {
+    "idle": "idle",
+    "run": "run",
+    "attack": "attack",
+    "defend": "defend",
+    "hurt": "hurtx",
+    "ko": "ko",
+    "cast": "cast",
+    "jump": "jump",
+    "climb": "climb",
+    "special_1": "special_1",
+    "special_2": "special_2",
+    "special_3": "special_3"
+   }
+  },
+  "yishuo": {
+   "character": "d4ca1420-c756-434e-9008-e6963d4af9c3",
+   "anims": {
+    "idle": "idle",
+    "run": "run",
+    "attack": "attack",
+    "defend": "defend",
+    "hurt": "hurt",
+    "ko": "ko",
+    "cast": "cast",
+    "jump": "jump",
+    "climb": "climb",
+    "special_1": "special_1",
+    "special_2": "special_2",
+    "special_3": "special_3"
+   }
+  },
+  "liu": {
+   "character": "55c7252c-6139-4b3f-8986-ce4e7dd3e461",
+   "anims": {
+    "idle": "idle",
+    "run": "run",
+    "attack": "attack",
+    "defend": "defend",
+    "hurt": "hurt",
+    "ko": "ko",
+    "cast": "cast",
+    "jump": "jump",
+    "climb": "climb",
+    "special_1": "special_1",
+    "special_2": "special_2",
+    "special_3": "special_3",
+    "special_4": "special_4"
+   }
+  },
+  "kuchan": {
+   "character": "2530e19b-bb63-442b-b703-e92d1034137f",
+   "anims": {
+    "idle": "idle",
+    "run": "run",
+    "attack": "attackx",
+    "defend": "defend",
+    "hurt": "hurtx",
+    "ko": "ko",
+    "cast": "cast",
+    "jump": "jump",
+    "climb": "climb",
+    "special_1": "special_1",
+    "special_2": "special_2x",
+    "special_3": "special_3",
+    "special_4": "special_4",
+    "special_5": "special_5"
+   }
+  },
+  "leng": {
+   "character": "d1e8370f-232d-4ada-bc52-65512372ac94",
+   "anims": {
+    "idle": "idle",
+    "run": "run",
+    "attack": "attack",
+    "defend": "defendx",
+    "hurt": "hurt",
+    "ko": "ko",
+    "cast": "cast",
+    "jump": "jump",
+    "climb": "climb",
+    "special_1": "special_1",
+    "special_2": "special_2",
+    "special_3": "special_3",
+    "special_4": "special_4"
+   }
+  },
+  "heixiong": {
+   "character": "acbda5b8-f58a-447b-9dea-f86d51a4d5b9",
+   "anims": {
+    "idle": "idle",
+    "run": "run",
+    "attack": "attack",
+    "defend": "defendx",
+    "hurt": "hurt",
+    "ko": "ko",
+    "special_1": "special_1",
+    "special_2": "special_2x",
+    "special_3": "special_3x"
+   }
+  },
+  "daoba": {
+   "character": "50b085c2-571c-4da7-b8c7-533e561cd8dc",
+   "anims": {
+    "idle": "idle",
+    "run": "run",
+    "attack": "attackx",
+    "defend": "defendx",
+    "hurt": "hurt",
+    "ko": "ko",
+    "special_1": "special_1",
+    "special_2": "special_2",
+    "special_3": "special_3x"
+   }
+  },
+  "yirong": {
+   "character": "097d9ac5-fcba-4d31-93b9-f85123aff445",
+   "anims": {
+    "idle": "idle",
+    "run": "run",
+    "defend": "defend",
+    "attack": "attack",
+    "ko": "ko",
+    "hurt": "hurt",
+    "special_1": "special_1",
+    "special_2": "special_2",
+    "special_3": "special_3"
+   }
+  },
+  "tie": {
+   "character": "9839efa5-f056-4291-9d56-d2a64fe44ab3",
+   "anims": {
+    "idle": "idle",
+    "run": "run",
+    "attack": "attack",
+    "defend": "defend",
+    "hurt": "hurt",
+    "ko": "ko",
+    "special_1": "special_1",
+    "special_2": "special_2",
+    "special_3": "special_3"
+   }
+  },
+  "tuqianqiu": {
+   "character": "1382711d-30cc-4bb2-9846-61600a357eb1",
+   "anims": {
+    "idle": "idle",
+    "run": "run",
+    "attack": "attack",
+    "defend": "defend",
+    "hurt": "hurt",
+    "ko": "ko",
+    "special_1": "special_1",
+    "special_2": "special_2",
+    "special_3": "special_3"
+   }
+  },
+  "guimian": {
+   "character": "93e5b0aa-9637-4c1e-802e-1917e74fd3c1",
+   "anims": {
+    "idle": "idle",
+    "run": "run",
+    "attack": "attack",
+    "defend": "defend",
+    "hurt": "hurt",
+    "ko": "ko",
+    "special_1": "special_1",
+    "special_2": "special_2"
+   }
+  },
+  "baixs": {
+   "character": "6458b3ac-c477-407d-9640-346477adcebe",
+   "anims": {
+    "idle": "idle",
+    "run": "run",
+    "attack": "attackx",
+    "defend": "defend",
+    "hurt": "hurt",
+    "ko": "ko",
+    "special_1": "special_1",
+    "special_2": "special_2"
+   }
+  },
+  "situ": {
+   "character": "67a4f8de-1848-4fbe-b772-4808c9e812c4",
+   "anims": {
+    "idle": "idle",
+    "run": "run",
+    "defend": "defend",
+    "hurt": "hurt",
+    "ko": "ko",
+    "special_1": "special_1",
+    "special_2": "special_2",
+    "attack": "attackx",
+    "special_3": "special_3"
+   }
+  },
+  "louluo": {
+   "character": "c809b28b-b0d8-4098-8eff-7105f45257de",
+   "anims": {
+    "idle": "idle",
+    "attack": "attack",
+    "defend": "defend",
+    "run": "runx",
+    "hurt": "hurt",
+    "ko": "ko"
+   }
+  },
+  "biaoshou": {
+   "character": "9880168d-e9fb-480b-b40e-564822e689a4",
+   "anims": {
+    "idle": "idle",
+    "run": "run",
+    "attack": "attack",
+    "defend": "defend",
+    "hurt": "hurt",
+    "ko": "ko",
+    "special_1": "special_1"
+   }
+  },
+  "langya": {
+   "character": "0cd07300-c63c-4526-91fd-9ac0ef3edc87",
+   "anims": {
+    "idle": "idle",
+    "run": "run",
+    "attack": "attack",
+    "defend": "defend",
+    "hurt": "hurt",
+    "ko": "ko",
+    "special_1": "special_1"
+   }
+  },
+  "zhifa": {
+   "character": "36017153-ebe7-4f58-bd2f-c6ccc319bee3",
+   "anims": {
+    "idle": "idle",
+    "run": "run",
+    "attack": "attack",
+    "defend": "defend",
+    "hurt": "hurt",
+    "ko": "ko",
+    "special_1": "special_1"
+   }
+  },
+  "cike": {
+   "character": "e9d2aee1-eb75-41e1-bd8b-832f7ca1a0b5",
+   "anims": {
+    "idle": "idle",
+    "attack": "attack",
+    "defend": "defend",
+    "hurt": "hurt",
+    "ko": "ko",
+    "run": "runx",
+    "special_1": "special_1"
+   }
+  },
+  "youming": {
+   "character": "4da29a3d-13da-47fc-a320-f53e8d05e056",
+   "anims": {
+    "idle": "idle",
+    "run": "run",
+    "attack": "attack",
+    "defend": "defend",
+    "hurt": "hurt",
+    "ko": "ko",
+    "special_1": "special_1",
+    "special_2": "special_2"
+   }
+  },
+  "xuedao": {
+   "character": "05c3871e-8b8a-4c61-9865-c4a8e99792a2",
+   "anims": {
+    "idle": "idle",
+    "run": "run",
+    "defend": "defend",
+    "hurt": "hurt",
+    "ko": "ko",
+    "attack": "attackx",
+    "special_1": "special_1"
+   }
+  },
+  "wanghun": {
+   "character": "a3dd26f3-9476-4801-bb75-49f3eeebed0e",
+   "anims": {
+    "idle": "idle",
+    "run": "run",
+    "attack": "attack",
+    "defend": "defend",
+    "hurt": "hurt",
+    "ko": "ko",
+    "special_1": "special_1"
+   }
+  },
+  "jiaseng": {
+   "character": "9c0d206e-7d87-4186-86f8-16ed018485ec",
+   "anims": {
+    "attack": "attack",
+    "defend": "defend",
+    "hurt": "hurt",
+    "idle": "idlex",
+    "run": "runx",
+    "ko": "ko"
+   }
+  },
+  "puppet": {
+   "character": "382ea031-a9e4-4dbe-af9e-2fe80125ee4e",
+   "anims": {
+    "idle": "idlex",
+    "run": "run",
+    "attack": "attackx",
+    "defend": "defend",
+    "hurt": "hurt",
+    "ko": "ko"
+   }
+  },
+  "hufu": {
+   "character": "feae4682-2033-48fb-8f2a-e8c32fd4c79f",
+   "anims": {
+    "idle": "idle",
+    "run": "runx",
+    "attack": "attack",
+    "defend": "defend",
+    "hurt": "hurt",
+    "ko": "ko"
+   }
+  },
+  "wolf": {
+   "character": "9792d61f-e52f-4c34-9962-e7c89f6d14cd",
+   "anims": {
+    "idle": "idle",
+    "run": "run",
+    "attack": "attack",
+    "hurt": "hurt",
+    "ko": "ko"
+   }
+  },
+  "dog": {
+   "character": "85c7ef4d-c28c-4194-9fb4-e7dbc8a5bcde",
+   "anims": {
+    "idle": "idle",
+    "run": "run",
+    "attack": "attack",
+    "hurt": "hurt",
+    "ko": "ko"
+   }
+  },
+  "f_changfeng": {
+   "character": "f4d12b56-fe76-4767-ad4e-c046baea7875",
+   "anims": {
+    "idle": "idle",
+    "walk": "walk"
+   }
+  },
+  "f_zhanggui": {
+   "character": "d24e9dd0-fb6a-4ddd-839f-f16c8e1635ec",
+   "anims": {
+    "idle": "idle",
+    "walk": "walk"
+   }
+  },
+  "f_xiaohu": {
+   "character": "ac9534ab-edd3-4086-aa21-6f86d7bd5d80",
+   "anims": {
+    "idle": "idle",
+    "walk": "walk"
+   }
+  },
+  "f_alian": {
+   "character": "9ae8c555-0446-4608-8a7d-4f2105a1f0a5",
+   "anims": {
+    "idle": "idle",
+    "walk": "walk"
+   }
+  },
+  "f_abo": {
+   "character": "2987f9ad-107e-43cb-886a-005247d5bfbf",
+   "anims": {
+    "idle": "idle",
+    "walk": "walk"
+   }
+  },
+  "f_dashen": {
+   "character": "37468d3f-9e58-4013-bde7-1bb4e41c05c1",
+   "anims": {
+    "idle": "idle",
+    "walk": "walk"
+   }
+  },
+  "f_xiaofan": {
+   "character": "b05721a0-11e0-4392-afff-6c985a688292",
+   "anims": {
+    "idle": "idle",
+    "walk": "walk"
+   }
+  },
+  "f_shouhou": {
+   "character": "f009d260-d182-406d-a9a1-3ccfb0eca5fd",
+   "anims": {
+    "idle": "idle",
+    "walk": "walk"
+   }
+  },
+  "f_qian": {
+   "character": "e597579f-0e2c-467b-998d-9e708035939f",
+   "anims": {
+    "idle": "idle",
+    "walk": "walk"
+   }
+  },
+  "f_wen": {
+   "character": "8986e374-2591-43e1-b5db-2d2cf5bc75ff",
+   "anims": {
+    "idle": "idle",
+    "walk": "walk"
+   }
+  },
+  "f_jia": {
+   "character": "5597bcb3-a7eb-4ddd-9975-c382103b8b6f",
+   "anims": {
+    "idle": "idle",
+    "walk": "walk"
+   }
+  },
+  "f_hu": {
+   "character": "7cd8a7c2-6745-4dab-807d-be3442d879c1",
+   "anims": {
+    "idle": "idle",
+    "walk": "walk"
+   }
+  },
+  "f_xiaolian": {
+   "character": "294bb3e9-0472-4555-a3d5-1ae438c72ed6",
+   "anims": {
+    "idle": "idle",
+    "walk": "walk"
+   }
+  },
+  "f_yuweng": {
+   "character": "6e790c52-4456-44bf-88e5-d0595a64c4aa",
+   "anims": {
+    "idle": "idle",
+    "walk": "walk"
+   }
+  },
+  "f_wendui": {
+   "character": "f3e4c8eb-c6af-43d7-9257-f7b785900580",
+   "anims": {
+    "idle": "idle",
+    "walk": "walk"
+   }
+  },
+  "f_wudadan": {
+   "character": "692fc15e-7820-4604-a548-23f386bec1bb",
+   "anims": {
+    "idle": "idle",
+    "walk": "walk"
+   }
+  },
+  "f_niubao": {
+   "character": "43a0a668-72d8-4c11-9408-5458687e2b61",
+   "anims": {
+    "idle": "idle",
+    "walk": "walk"
+   }
+  },
+  "f_mojide": {
+   "character": "128cbe68-16cd-4315-b44c-34624c6ed769",
+   "anims": {
+    "idle": "idle",
+    "walk": "walk"
+   }
+  },
+  "f_aman": {
+   "character": "d9f47261-5880-4535-b00f-04a8f89a5c99",
+   "anims": {
+    "idle": "idle",
+    "walk": "walk"
+   }
+  },
+  "f_liaokong": {
+   "character": "32753c33-08a5-4dec-9c70-8a195419be83",
+   "anims": {
+    "idle": "idle",
+    "walk": "walk"
+   }
+  },
+  "f_jingci": {
+   "character": "16150400-c1a3-41d8-a699-97e6da8111c1",
+   "anims": {
+    "idle": "idle",
+    "walk": "walk"
+   }
+  },
+  "f_chu": {
+   "character": "f41c1b4e-86fd-4b54-a85c-bb0c84de887b",
+   "anims": {
+    "idle": "idle",
+    "walk": "walk"
+   }
+  },
+  "f_huo": {
+   "character": "2f73e454-f3a8-4c86-bad3-e49d88025e84",
+   "anims": {
+    "idle": "idle",
+    "walk": "walk"
+   }
+  },
+  "f_tie_npc": {
+   "character": "9839efa5-f056-4291-9d56-d2a64fe44ab3",
+   "anims": {
+    "idle": "folk_idle",
+    "walk": "folk_walk"
+   }
+  },
+  "f_bai_npc": {
+   "character": "6458b3ac-c477-407d-9640-346477adcebe",
+   "anims": {
+    "idle": "folk_idle",
+    "walk": "folk_walk"
+   }
+  },
+  "f_liu_folk": {
+   "character": "55c7252c-6139-4b3f-8986-ce4e7dd3e461",
+   "anims": {
+    "idle": "folk_idle",
+    "walk": "folk_walk"
+   }
+  },
+  "f_kuchan_folk": {
+   "character": "2530e19b-bb63-442b-b703-e92d1034137f",
+   "anims": {
+    "idle": "folk_idle",
+    "walk": "folk_walk"
+   }
+  },
+  "f_leng_folk": {
+   "character": "d1e8370f-232d-4ada-bc52-65512372ac94",
+   "anims": {
+    "idle": "folk_idle",
+    "walk": "folk_walk"
+   }
+  },
+  "cand:1": {
+   "character": "7221bd25-4902-4e9a-b7b0-6c034f1bff98",
+   "anims": {
+    "idle": "idle",
+    "walk": "walk"
+   }
+  },
+  "cand:2": {
+   "character": "6c8bf91a-102b-471b-885c-08e5aeadb13f",
+   "anims": {
+    "idle": "idle",
+    "walk": "walk"
+   }
+  },
+  "cand:4": {
+   "character": "c5eda9bd-d186-4751-9ad1-9c6a36da514b",
+   "anims": {
+    "idle": "idle",
+    "walk": "walk"
+   }
+  },
+  "cand:5": {
+   "character": "561668c9-f4cf-4e82-ad35-7ce0af92c68d",
+   "anims": {
+    "idle": "idle",
+    "walk": "walk"
+   }
+  },
+  "cand:7": {
+   "character": "e74d0413-264b-4bd3-82d5-5c47f1ee708b",
+   "anims": {
+    "idle": "idle",
+    "walk": "walk"
+   }
+  },
+  "cand:8": {
+   "character": "d05569b8-dd29-4312-959d-8d42d3903b4f",
+   "anims": {
+    "idle": "idle",
+    "walk": "walk"
+   }
+  },
+  "cand:9": {
+   "character": "c0a26ef3-aaa8-41c3-b011-e060aaddb484",
+   "anims": {
+    "idle": "idle",
+    "walk": "walk"
+   }
+  },
+  "cand:14": {
+   "character": "70028ecf-4ce9-4861-811e-897a3bcb2ca1",
+   "anims": {
+    "idle": "idle",
+    "walk": "walk"
+   }
+  },
+  "cand:15": {
+   "character": "58ddcf3e-ff34-4943-84e4-a91b921c6af7",
+   "anims": {
+    "idle": "idle",
+    "walk": "walk"
+   }
+  },
+  "cand:16": {
+   "character": "27b3d657-008e-4fae-9cb4-fc70695e7092",
+   "anims": {
+    "idle": "idle",
+    "walk": "walk"
+   }
+  },
+  "cand:17": {
+   "character": "af6bb9ab-a977-4a91-aebc-304198a497a4",
+   "anims": {
+    "idle": "idle",
+    "walk": "walk"
+   }
+  },
+  "cand:18": {
+   "character": "851124f2-9ed6-4cb8-a03d-bacfcbac1ebf",
+   "anims": {
+    "idle": "idle",
+    "walk": "walk"
+   }
+  },
+  "cand:19": {
+   "character": "b8ac522f-0d5d-475c-a9ab-cd2bff1734a6",
+   "anims": {
+    "idle": "idle",
+    "walk": "walk"
+   }
+  },
+  "cand:21": {
+   "character": "9d800db8-abe9-4755-8403-4d47a7612250",
+   "anims": {
+    "idle": "idle",
+    "walk": "walk"
+   }
+  },
+  "cand:22": {
+   "character": "35391b57-c502-4e99-b4d3-09e5fb42ab9b",
+   "anims": {
+    "idle": "idle",
+    "walk": "walk"
+   }
+  },
+  "cand:23": {
+   "character": "997e76c8-975a-4556-b1d8-87a95d79666d",
+   "anims": {
+    "idle": "idle",
+    "walk": "walk"
+   }
+  },
+  "cand:24": {
+   "character": "b0a18ae8-533d-492b-b86b-faa6338e555f",
+   "anims": {
+    "idle": "idle",
+    "walk": "walk"
+   }
+  },
+  "cand:25": {
+   "character": "bb521373-f61c-424c-8fcc-09d98a10d2d4",
+   "anims": {
+    "idle": "idle",
+    "walk": "walk"
+   }
+  },
+  "cand:26": {
+   "character": "03ce6f32-ea58-4267-a678-3ab2221743f0",
+   "anims": {
+    "idle": "idle",
+    "walk": "walk"
+   }
+  },
+  "cand:27": {
+   "character": "d0d79b3e-d3b9-4439-bd30-cc92550b8252",
+   "anims": {
+    "idle": "idle",
+    "walk": "walk"
+   }
+  },
+  "cand:29": {
+   "character": "53188719-fc20-4bcc-a61b-4dd94f6c7509",
+   "anims": {
+    "idle": "idle",
+    "walk": "walk"
+   }
+  },
+  "cand:30": {
+   "character": "211825cd-61d4-452b-8c22-ca7eb1e829b0",
+   "anims": {
+    "idle": "idle",
+    "walk": "walk"
+   }
+  },
+  "cand:31": {
+   "character": "cebf325a-c75f-4523-9ddb-fc64b7537098",
+   "anims": {
+    "idle": "idle",
+    "walk": "walk"
+   }
+  },
+  "cand:32": {
+   "character": "457c871c-4ade-4218-bec5-fe2a1e492345",
+   "anims": {
+    "idle": "idle",
+    "walk": "walk"
+   }
+  },
+  "cand:33": {
+   "character": "0e11ef89-b5c5-4ad0-ad3b-626906065afa",
+   "anims": {
+    "idle": "idle",
+    "walk": "walk"
+   }
+  },
+  "cand:34": {
+   "character": "670e17d0-c899-47e1-8070-c5f43bf02165",
+   "anims": {
+    "idle": "idle",
+    "walk": "walk"
+   }
+  },
+  "cand:36": {
+   "character": "1f792fbe-944e-4977-bbf8-2ab187030c0a",
+   "anims": {
+    "idle": "idle",
+    "walk": "walk"
+   }
+  },
+  "cand:37": {
+   "character": "3a1db548-8225-404c-a00e-d6557b25f710",
+   "anims": {
+    "idle": "idle",
+    "walk": "walk"
+   }
+  },
+  "cand:38": {
+   "character": "2b1c1796-5d02-4447-a8ab-23fa8debb2d4",
+   "anims": {
+    "idle": "idle",
+    "walk": "walk"
+   }
+  },
+  "cand:39": {
+   "character": "053205b0-80a7-4d62-a404-39b9bfdeec15",
+   "anims": {
+    "idle": "idle",
+    "walk": "walk"
+   }
+  },
+  "cand:40": {
+   "character": "e4a1f380-d061-404c-a8d9-ca799cad71b8",
+   "anims": {
+    "idle": "idle",
+    "walk": "walk"
+   }
+  },
+  "cand:41": {
+   "character": "af336b54-fc8b-4364-8c42-61d882913f09",
+   "anims": {
+    "idle": "idle",
+    "walk": "walk"
+   }
+  },
+  "cand:42": {
+   "character": "e7704e17-62bc-4fa8-ae8b-7a0322adfb9a",
+   "anims": {
+    "idle": "idle",
+    "walk": "walk"
+   }
+  },
+  "cand:43": {
+   "character": "b108c35d-8a62-40bd-b306-1c86ac0205fb",
+   "anims": {
+    "idle": "idle",
+    "walk": "walk"
+   }
+  },
+  "cand:44": {
+   "character": "abf4beee-86b8-4585-b70b-2a308f367b0f",
+   "anims": {
+    "idle": "idle",
+    "walk": "walk"
+   }
+  },
+  "cand:45": {
+   "character": "ccff516c-6345-4438-995f-fc88b8025118",
+   "anims": {
+    "idle": "idle",
+    "walk": "walk"
+   }
+  },
+  "cand:46": {
+   "character": "d7e25a27-8dff-4f66-a849-f60eb0b30d15",
+   "anims": {
+    "idle": "idle",
+    "walk": "walk"
+   }
+  },
+  "cand:47": {
+   "character": "406a0813-bf87-419a-9fdb-d3c412fadc48",
+   "anims": {
+    "idle": "idle",
+    "walk": "walk"
+   }
+  },
+  "cand:48": {
+   "character": "52c81ea8-005d-4527-9fb2-71c138a4af26",
+   "anims": {
+    "idle": "idle",
+    "walk": "walk"
+   }
+  },
+  "cand:49": {
+   "character": "586da469-e148-41f1-bdf7-151592f617fb",
+   "anims": {
+    "idle": "idle",
+    "walk": "walk"
+   }
+  },
+  "cand:50": {
+   "character": "5c904f8f-284c-4dc2-ac6a-580e2c584814",
+   "anims": {
+    "idle": "idle",
+    "walk": "walk"
+   }
+  }
+ }
+}

@@ -1,0 +1,3818 @@
+{
+ "game": "龍門雙奕・天機行",
+ "screen": [
+  384,
+  216
+ ],
+ "generated_from": "js/cast.js, js/chars.js, js/candidates.js, js/party.js, js/battle.js, js/world.js, js/art.js, js/tower.js, tools/folk_npcs.py",
+ "defaults": {
+  "human": {
+   "tool": "create_character",
+   "mode": "v3",
+   "size": 48,
+   "view": "side"
+  },
+  "beast": {
+   "tool": "create_character",
+   "mode": "standard (or v3 with a side-view reference)",
+   "body_type": "quadruped",
+   "template": "dog",
+   "size": 48,
+   "view": "side"
+  },
+  "direction_used": "east (code mirrors for west)"
+ },
+ "characters": [
+  {
+   "id": "yirui",
+   "name": "奕叡",
+   "kind": "party",
+   "code_ref": "js/cast.js:507",
+   "description": "Young male swordsman, slim athletic build, fair skin, calm determined face. Black hair in a high ponytail tied with a silver ring, bright blue headband whose two tails fly behind. Indigo long robe over white inner shirt, black belt with silver trim, dark navy trousers, a jade-green tassel at the hip. Holds a ring-pommel dao saber: steel blade, gold guard, red-wrapped grip, faint cyan glow. Chinese wuxia, side-view pixel art game sprite",
+   "pixellab": {
+    "tool": "create_character",
+    "mode": "v3",
+    "size": 48,
+    "view": "side"
+   },
+   "scale": 1,
+   "qi_colour": "#3ab8ff",
+   "battle_pose": "shoulder (saber resting on shoulder)",
+   "specials": [
+    {
+     "anim": "special_1",
+     "skill_id": "yidao",
+     "skill_name": "一刀啟程",
+     "action": "sheathes saber to gather qi, raises it overhead with both hands, then slashes straight down, launching an upright half-moon blue blade wave along the ground"
+    },
+    {
+     "anim": "special_2",
+     "skill_id": "duanshui",
+     "skill_name": "二式斷水",
+     "action": "spins the saber in a wide horizontal arc then thrusts it skyward; icy shards rain down ahead of him"
+    },
+    {
+     "anim": "special_3",
+     "skill_id": "gudao",
+     "skill_name": "〔孤刀萬里〕",
+     "action": "deep crouch, saber drawn back low, explosive forward lunge with a long horizontal slash releasing a huge blue crescent wave"
+    }
+   ],
+   "anims": [
+    "idle",
+    "run",
+    "attack",
+    "defend",
+    "hurt",
+    "ko",
+    "cast",
+    "jump",
+    "climb",
+    "special_1",
+    "special_2",
+    "special_3"
+   ]
+  },
+  {
+   "id": "yishuo",
+   "name": "奕碩",
+   "kind": "party",
+   "code_ref": "js/cast.js:512",
+   "description": "Boy martial artist about twelve, small wiry build (drawn at 0.86 scale), fair skin, cheeky grin with a mole at the mouth corner and rosy cheeks. Spiky black hair, red headband with short tails. Vermilion short jacket crossed over a white collar with gold trim, his brother's indigo sash, dark navy trousers. Unarmed, a white leather kickball at his feet. Chinese wuxia, side-view pixel art game sprite",
+   "pixellab": {
+    "tool": "create_character",
+    "mode": "v3",
+    "size": 48,
+    "view": "side"
+   },
+   "scale": 0.86,
+   "qi_colour": "#4ad8a0",
+   "note": "attack anim = a kick (the ball is a separate projectile drawn in code)",
+   "specials": [
+    {
+     "anim": "special_1",
+     "skill_id": "xuanfeng",
+     "skill_name": "旋風球",
+     "action": "flicks the ball up, green wind swirls around it into a small whirlwind, he spins and volleys it hard forward"
+    },
+    {
+     "anim": "special_2",
+     "skill_id": "luoye",
+     "skill_name": "落葉回旋踢",
+     "action": "three quick curling kicks in a row, the ball arcing like a falling leaf each time, landing between kicks"
+    },
+    {
+     "anim": "special_3",
+     "skill_id": "sanyun",
+     "skill_name": "〔一球散雲〕",
+     "action": "leaps high, bicycle-kicks the ball downward crackling with yellow lightning, lands in a low crouch"
+    }
+   ],
+   "anims": [
+    "idle",
+    "run",
+    "attack",
+    "defend",
+    "hurt",
+    "ko",
+    "cast",
+    "jump",
+    "climb",
+    "special_1",
+    "special_2",
+    "special_3"
+   ]
+  },
+  {
+   "id": "liu",
+   "name": "柳寒煙",
+   "kind": "party",
+   "code_ref": "js/cast.js:517",
+   "description": "Elegant young woman swordswoman, slender, very pale skin, red lips, cold aloof expression. Black hair in a high bun with a silver hairpin and long hair flowing down her back. Pure white robe over a pale ice-blue long skirt, steel-blue sash. Holds a slender straight white jian sword with a pale tassel and a faint frosty glow. Chinese wuxia, side-view pixel art game sprite",
+   "pixellab": {
+    "tool": "create_character",
+    "mode": "v3",
+    "size": 48,
+    "view": "side"
+   },
+   "scale": 1,
+   "qi_colour": "#9ae8ff",
+   "battle_pose": "guard",
+   "specials": [
+    {
+     "anim": "special_1",
+     "skill_id": "xuejian",
+     "skill_name": "寒江雪劍",
+     "action": "a single fast lunging thrust then an upward flick of the sword, frost trailing from the blade"
+    },
+    {
+     "anim": "special_2",
+     "skill_id": "shuangfei",
+     "skill_name": "霜飛雪落",
+     "action": "twirls the sword overhead in a circle, snowflakes and ice shards fall from the sky ahead"
+    },
+    {
+     "anim": "special_3",
+     "skill_id": "guanghan",
+     "skill_name": "一劍光寒",
+     "action": "still pause, then a blinding dash past the target with one horizontal cut, sword ending extended behind her"
+    },
+    {
+     "anim": "special_4",
+     "skill_id": "bingfeng",
+     "skill_name": "冰封千里",
+     "action": "plunges the sword point into the ground, a sheet of ice spreads forward and ice pillars burst up"
+    }
+   ],
+   "anims": [
+    "idle",
+    "run",
+    "attack",
+    "defend",
+    "hurt",
+    "ko",
+    "cast",
+    "jump",
+    "climb",
+    "special_1",
+    "special_2",
+    "special_3",
+    "special_4"
+   ]
+  },
+  {
+   "id": "kuchan",
+   "name": "苦禪",
+   "kind": "party",
+   "code_ref": "js/cast.js:522",
+   "description": "Elderly Buddhist abbot, sturdy broad build, warm tan skin, always smiling with squinting eyes. Shaved bald head, long white eyebrows and a long white beard. Apricot-yellow monk robe under a red kasaya draped over one shoulder, wooden prayer beads round the neck. Holds an upright tall wooden monk staff topped with a gold spade head and jingling gold rings. Chinese wuxia, side-view pixel art game sprite",
+   "pixellab": {
+    "tool": "create_character",
+    "mode": "v3",
+    "size": 48,
+    "view": "side"
+   },
+   "scale": 1,
+   "qi_colour": "#ffc040",
+   "battle_pose": "pole (staff upright)",
+   "specials": [
+    {
+     "anim": "special_1",
+     "skill_id": "dabei",
+     "skill_name": "大悲掌",
+     "action": "plants the staff, steps forward and pushes one open palm, a golden palm print of qi flies out"
+    },
+    {
+     "anim": "special_2",
+     "skill_id": "shizi",
+     "skill_name": "獅子吼",
+     "action": "plants feet wide, inhales, then roars with mouth wide open, a golden ring of sound bursting outward"
+    },
+    {
+     "anim": "special_3",
+     "skill_id": "cibei",
+     "skill_name": "慈悲為懷",
+     "action": "palms pressed together in prayer, eyes closed, a soft golden halo glows and spreads around him"
+    },
+    {
+     "anim": "special_4",
+     "skill_id": "guixi",
+     "skill_name": "龜息功",
+     "action": "kneels, breathes slowly and extends both hands downward, passing a stream of golden qi to a fallen ally"
+    },
+    {
+     "anim": "special_5",
+     "skill_id": "rulai",
+     "skill_name": "如來神掌",
+     "action": "raises the staff, then thrusts a giant open palm forward; a huge glowing golden Buddha palm sweeps ahead"
+    }
+   ],
+   "anims": [
+    "idle",
+    "run",
+    "attack",
+    "defend",
+    "hurt",
+    "ko",
+    "cast",
+    "jump",
+    "climb",
+    "special_1",
+    "special_2",
+    "special_3",
+    "special_4",
+    "special_5"
+   ]
+  },
+  {
+   "id": "leng",
+   "name": "冷笑天",
+   "kind": "party",
+   "code_ref": "js/cast.js:527",
+   "description": "Tall arrogant warlord nicknamed the Tyrant Dragon, very pale skin, cold sneer, dark red eyes. Long flowing silver-white hair with side locks, a gold headband with twin dragon horns set with a red gem. Black robe patterned with golden dragon scales, crimson lining and cape. Holds a long spear with a gold-and-red head that glows red. Chinese wuxia, side-view pixel art game sprite",
+   "pixellab": {
+    "tool": "create_character",
+    "mode": "v3",
+    "size": 48,
+    "view": "side"
+   },
+   "scale": 1,
+   "qi_colour": "#ff3a4a",
+   "battle_pose": "pole (spear upright)",
+   "also_boss": "boss 'leng' (js/chars.js:101) uses this same look on 暴龍崖",
+   "specials": [
+    {
+     "anim": "special_1",
+     "skill_id": "xiaojin",
+     "skill_name": "笑盡天下",
+     "action": "throws head back laughing three times, gathers crimson qi in both hands and double-palm pushes a huge red palm print forward"
+    },
+    {
+     "anim": "special_2",
+     "skill_id": "hengsao",
+     "skill_name": "橫掃千軍",
+     "action": "dashes in and spins the spear in a full 360 degree horizontal sweep, red arc around him"
+    },
+    {
+     "anim": "special_3",
+     "skill_id": "fentian",
+     "skill_name": "焚天",
+     "action": "thrusts the spear to the sky, fire rains down ahead, his cape whipping in heat"
+    },
+    {
+     "anim": "special_4",
+     "skill_id": "tuntian",
+     "skill_name": "暴龍吞天",
+     "action": "rears back, a red dragon-shaped flame coils round his arm, he lunges and blasts a giant fire palm forward"
+    }
+   ],
+   "anims": [
+    "idle",
+    "run",
+    "attack",
+    "defend",
+    "hurt",
+    "ko",
+    "cast",
+    "jump",
+    "climb",
+    "special_1",
+    "special_2",
+    "special_3",
+    "special_4"
+   ]
+  },
+  {
+   "id": "heixiong",
+   "name": "黑熊",
+   "kind": "villain",
+   "code_ref": "js/cast.js:542",
+   "description": "Bandit chief of the Black Wind stronghold, huge hulking bear-like build, tan skin, fierce yellow eyes, thick bushy black beard. Bare head with short black hair, a brown bear pelt worn over his shoulders with the bear's head. Dark brown leather vest, red leather belt, dark trousers. Carries a heavy wooden spiked wolf-tooth club with iron rings resting on his shoulder. Chinese wuxia, side-view pixel art game sprite",
+   "pixellab": {
+    "tool": "create_character",
+    "mode": "v3",
+    "size": 48,
+    "view": "side"
+   },
+   "boss_ids": [
+    "heixiong1",
+    "heixiong2"
+   ],
+   "code_ref_boss": "js/chars.js:92,107",
+   "specials": [
+    {
+     "anim": "special_1",
+     "skill_id": "ult 黑熊撼山",
+     "skill_name": "〔黑熊撼山〕",
+     "action": "raises the club high with both hands and smashes it into the ground, a shockwave of rocks bursts outward"
+    },
+    {
+     "anim": "special_2",
+     "skill_id": "ult 熊撼寨樓",
+     "skill_name": "〔熊撼寨樓〕",
+     "action": "leaps up and lands with a double-handed club slam, the ground cracking, dust exploding all around"
+    },
+    {
+     "anim": "special_3",
+     "skill_id": "lulin",
+     "skill_name": "綠林好漢",
+     "action": "beats his chest and bellows a war cry with the club raised, rallying his men"
+    }
+   ],
+   "anims": [
+    "idle",
+    "run",
+    "attack",
+    "defend",
+    "hurt",
+    "ko",
+    "special_1",
+    "special_2",
+    "special_3"
+   ]
+  },
+  {
+   "id": "daoba",
+   "name": "刀疤",
+   "kind": "villain",
+   "code_ref": "js/cast.js:546",
+   "description": "Bandit second-in-command, lean hard build, tan skin, glaring red eyes, dark stubble, a long red scar slashing diagonally from brow to chin. Sides of the head shaved, dark hair tied in a topknot on the crown. Plain grey robe, dark grey sash and trousers. Holds a big broad chipped dao saber low at his side, notched grey blade. Chinese wuxia, side-view pixel art game sprite",
+   "pixellab": {
+    "tool": "create_character",
+    "mode": "v3",
+    "size": 48,
+    "view": "side"
+   },
+   "boss_ids": [
+    "daoba",
+    "yirong (phase 2 unmask)"
+   ],
+   "code_ref_boss": "js/chars.js:113,100",
+   "specials": [
+    {
+     "anim": "special_1",
+     "skill_id": "hendao",
+     "skill_name": "狠刀",
+     "action": "a brutal overhead chop with both hands, the notched blade biting down"
+    },
+    {
+     "anim": "special_2",
+     "skill_id": "ult 亡命一刀",
+     "skill_name": "〔亡命一刀〕",
+     "action": "reckless all-in charge, leaping forward with the saber swung from behind his back in one huge cleave"
+    },
+    {
+     "anim": "special_3",
+     "skill_id": "ult 缺口連斬",
+     "skill_name": "〔缺口連斬〕",
+     "action": "a flurry of five wild slashes back and forth, advancing a step each cut"
+    }
+   ],
+   "anims": [
+    "idle",
+    "run",
+    "attack",
+    "defend",
+    "hurt",
+    "ko",
+    "special_1",
+    "special_2",
+    "special_3"
+   ]
+  },
+  {
+   "id": "yirong",
+   "name": "柳寒煙？",
+   "kind": "villain",
+   "code_ref": "js/cast.js:550",
+   "description": "Disguised assassin wearing the face of the pale swordswoman: slender woman, pale skin, black hair in a high bun with a dull silver hairpin and long hair behind, but eyes glowing red with a sinister smirk. White robe over a grey-blue skirt, steel-blue sash. Holds a short dark curved dagger in a reverse grip. Chinese wuxia, side-view pixel art game sprite",
+   "pixellab": {
+    "tool": "create_character",
+    "mode": "v3",
+    "size": 48,
+    "view": "side"
+   },
+   "boss_ids": [
+    "yirong"
+   ],
+   "code_ref_boss": "js/chars.js:98",
+   "unmask_to": "daoba at 55% hp",
+   "specials": [
+    {
+     "anim": "special_1",
+     "skill_id": "jiajian",
+     "skill_name": "〔假寒江劍〕",
+     "action": "an imitation sword lunge with the dagger, a thin trail of fake frost"
+    },
+    {
+     "anim": "special_2",
+     "skill_id": "yirong",
+     "skill_name": "〔易容換影〕",
+     "action": "blurs into afterimages, the face flickering, then reappears in a crouched stance"
+    },
+    {
+     "anim": "special_3",
+     "skill_id": "ult 缺口連斬",
+     "skill_name": "〔缺口連斬〕",
+     "action": "rapid reverse-grip dagger slashes, three cuts in a spinning combo"
+    }
+   ],
+   "anims": [
+    "idle",
+    "run",
+    "attack",
+    "defend",
+    "hurt",
+    "ko",
+    "special_1",
+    "special_2",
+    "special_3"
+   ]
+  },
+  {
+   "id": "tie",
+   "name": "鐵無私",
+   "kind": "villain",
+   "code_ref": "js/cast.js:554",
+   "description": "Stern deputy alliance leader and head of the law hall, solid upright build, tan skin, severe frown, thick black handlebar moustache. Black official wusha gauze hat with side wings. Long black-iron grey robe with dark red lining and inner robe. Holds a square iron ruler like a short club, an iron chain coiled at his waist. Chinese wuxia, side-view pixel art game sprite",
+   "pixellab": {
+    "tool": "create_character",
+    "mode": "v3",
+    "size": 48,
+    "view": "side"
+   },
+   "boss_ids": [
+    "tie1",
+    "tie2"
+   ],
+   "code_ref_boss": "js/chars.js:95,116",
+   "specials": [
+    {
+     "anim": "special_1",
+     "skill_id": "tiechi",
+     "skill_name": "〔鐵尺斷案〕",
+     "action": "a precise overhead strike with the iron ruler like a judge's gavel"
+    },
+    {
+     "anim": "special_2",
+     "skill_id": "tiesuo",
+     "skill_name": "鐵鎖連環",
+     "action": "whirls the iron chain overhead then flings it forward in a long lashing sweep"
+    },
+    {
+     "anim": "special_3",
+     "skill_id": "ult 鐵面無私 / 律條千鈞",
+     "skill_name": "鐵面無私",
+     "action": "slams the ruler down then hurls the chain in a wide binding arc, eyes blazing"
+    }
+   ],
+   "anims": [
+    "idle",
+    "run",
+    "attack",
+    "defend",
+    "hurt",
+    "ko",
+    "special_1",
+    "special_2",
+    "special_3"
+   ]
+  },
+  {
+   "id": "tuqianqiu",
+   "name": "屠千秋",
+   "kind": "villain",
+   "code_ref": "js/cast.js:558",
+   "description": "Cult master of the Netherworld Sect, slender, deathly pale skin, violet glowing eyes, polite cruel smile. Long ink-black hair with a single snow-white streak, a silver demon half-mask covering half his face. Deep purple long robe, white bone prayer beads. Holds an open white bone folding fan with a purple motif and violet glow. Chinese wuxia, side-view pixel art game sprite",
+   "pixellab": {
+    "tool": "create_character",
+    "mode": "v3",
+    "size": 48,
+    "view": "side"
+   },
+   "boss_ids": [
+    "tu"
+   ],
+   "code_ref_boss": "js/chars.js:110",
+   "specials": [
+    {
+     "anim": "special_1",
+     "skill_id": "ult 暴雨梨花",
+     "skill_name": "暴雨梨花",
+     "action": "snaps the bone fan open and sweeps it, a storm of tiny needles sprays forward"
+    },
+    {
+     "anim": "special_2",
+     "skill_id": "ult 萬毒噬心",
+     "skill_name": "萬毒噬心",
+     "action": "raises the fan, green-purple poison mist swirls up around him and rolls forward"
+    },
+    {
+     "anim": "special_3",
+     "skill_id": "wuduzhang",
+     "skill_name": "五毒掌",
+     "action": "steps in and strikes with a glowing green-purple poison palm"
+    }
+   ],
+   "anims": [
+    "idle",
+    "run",
+    "attack",
+    "defend",
+    "hurt",
+    "ko",
+    "special_1",
+    "special_2",
+    "special_3"
+   ]
+  },
+  {
+   "id": "guimian",
+   "name": "鬼面護法",
+   "kind": "villain",
+   "code_ref": "js/cast.js:563",
+   "description": "Silent masked enforcer of the Netherworld Sect, lean, pale. Blood-red pointed hood and cloak, a white fanged oni demon mask with red markings, red light glowing from the eye holes. Dark red-black robe underneath. Unarmed, hands held low and clawed, ready to strike with a deadly palm. Chinese wuxia, side-view pixel art game sprite",
+   "pixellab": {
+    "tool": "create_character",
+    "mode": "v3",
+    "size": 48,
+    "view": "side"
+   },
+   "boss_ids": [
+    "guimian"
+   ],
+   "code_ref_boss": "js/chars.js:104",
+   "specials": [
+    {
+     "anim": "special_1",
+     "skill_id": "youmingzhang",
+     "skill_name": "幽冥掌",
+     "action": "glides forward and thrusts a palm wreathed in red ghostly qi"
+    },
+    {
+     "anim": "special_2",
+     "skill_id": "ult 幽冥鬼爪",
+     "skill_name": "幽冥鬼爪",
+     "action": "crouches, then lunges with both hands as giant red spectral claws raking down"
+    }
+   ],
+   "anims": [
+    "idle",
+    "run",
+    "attack",
+    "defend",
+    "hurt",
+    "ko",
+    "special_1",
+    "special_2"
+   ]
+  },
+  {
+   "id": "baixs",
+   "name": "白先生",
+   "kind": "villain",
+   "code_ref": "js/cast.js:567",
+   "description": "Teahouse storyteller, average build, fair skin, knowing smile, black goatee and thin moustache. Black square scholar cap. Long-sleeved pale blue-grey scholar robe, slate-blue sash. Holds a folding paper fan with gold rim in his right hand and a wooden gavel block (xingmu) in his left. Chinese wuxia, side-view pixel art game sprite",
+   "pixellab": {
+    "tool": "create_character",
+    "mode": "v3",
+    "size": 48,
+    "view": "side"
+   },
+   "boss_ids": [
+    "bai"
+   ],
+   "code_ref_boss": "js/chars.js:119",
+   "unmask_to": "situ at 50% hp",
+   "specials": [
+    {
+     "anim": "special_1",
+     "skill_id": "xingmu",
+     "skill_name": "〔醒木驚堂〕",
+     "action": "raises the wooden gavel and slams it down, a shockwave ring bursting out"
+    },
+    {
+     "anim": "special_2",
+     "skill_id": "sanfen",
+     "skill_name": "〔三分真話〕",
+     "action": "flicks the fan open with a flourish, a sharp gust of grey qi darts forward"
+    }
+   ],
+   "anims": [
+    "idle",
+    "run",
+    "attack",
+    "defend",
+    "hurt",
+    "ko",
+    "special_1",
+    "special_2"
+   ]
+  },
+  {
+   "id": "situ",
+   "name": "司徒鎮岳",
+   "kind": "villain",
+   "code_ref": "js/cast.js:572",
+   "description": "Martial alliance grandmaster, tall imposing older man, fair skin, violet glowing eyes. Long grey-white hair and a long grey-white beard, a gold crown set with a green gem. Wine-purple brocade robe with gold trim, gold belt; an old burn scar on his wrist. Unarmed, both palms glowing with purple qi. Chinese wuxia, side-view pixel art game sprite",
+   "pixellab": {
+    "tool": "create_character",
+    "mode": "v3",
+    "size": 48,
+    "view": "side"
+   },
+   "boss_ids": [
+    "bai (phase 2 unmask)"
+   ],
+   "code_ref_boss": "js/chars.js:121",
+   "specials": [
+    {
+     "anim": "special_1",
+     "skill_id": "tianjizhang",
+     "skill_name": "天機掌",
+     "action": "a single calm step and a devastating open palm strike, a purple palm print exploding forward"
+    },
+    {
+     "anim": "special_2",
+     "skill_id": "ult 萬象歸一",
+     "skill_name": "萬象歸一",
+     "action": "raises both arms, purple qi gathers into a sphere above him, then he thrusts both palms forward releasing a huge wave"
+    },
+    {
+     "anim": "special_3",
+     "skill_id": "gongdao",
+     "skill_name": "〔盟主公道〕",
+     "action": "stands tall with arms spread, a regal purple aura flaring up around him"
+    }
+   ],
+   "anims": [
+    "idle",
+    "run",
+    "attack",
+    "defend",
+    "hurt",
+    "ko",
+    "special_1",
+    "special_2",
+    "special_3"
+   ]
+  },
+  {
+   "id": "louluo",
+   "name": "黑風寨嘍囉",
+   "kind": "grunt",
+   "code_ref": "js/chars.js:21",
+   "description": "Rank-and-file mountain bandit, average build, tan skin, yellow eyes, rough stubble. Dark brown cloth cap and a brown kerchief. Brown leather jerkin, red belt, dark trousers. Carries a plain steel dao saber resting on his shoulder, thuggish sneer. Chinese wuxia, side-view pixel art game sprite",
+   "pixellab": {
+    "tool": "create_character",
+    "mode": "v3",
+    "size": 48,
+    "view": "side"
+   },
+   "anims": [
+    "idle",
+    "run",
+    "attack",
+    "defend",
+    "hurt",
+    "ko"
+   ]
+  },
+  {
+   "id": "biaoshou",
+   "name": "黑風寨鏢手",
+   "kind": "grunt",
+   "code_ref": "js/chars.js:23",
+   "description": "Bandit dart thrower, lean agile build, warm skin, narrow eyes above a brown cloth face mask. Black cap with a brown headband tied behind. Dark brown fitted jacket, dark leather belt, black trousers. Holds a short dark curved knife in reverse grip, throwing darts at the belt. Chinese wuxia, side-view pixel art game sprite",
+   "pixellab": {
+    "tool": "create_character",
+    "mode": "v3",
+    "size": 48,
+    "view": "side"
+   },
+   "specials": [
+    {
+     "anim": "special_1",
+     "skill_id": "dart",
+     "skill_name": "飛鏢",
+     "action": "a quick sidearm flick throwing a dart forward"
+    }
+   ],
+   "anims": [
+    "idle",
+    "run",
+    "attack",
+    "defend",
+    "hurt",
+    "ko",
+    "special_1"
+   ]
+  },
+  {
+   "id": "langya",
+   "name": "狼牙棒手",
+   "kind": "grunt",
+   "code_ref": "js/chars.js:25",
+   "description": "Bald brute bandit, heavy muscular build, tan skin, yellow eyes, scruffy dark beard. Shaved head. Brown sleeveless leather jerkin, dark belt, dark trousers. Carries a big wooden spiked wolf-tooth club with iron rings on his shoulder. Full body, menacing combat stance. Chinese wuxia, side-view pixel art game sprite",
+   "pixellab": {
+    "tool": "create_character",
+    "mode": "v3",
+    "size": 48,
+    "view": "side"
+   },
+   "specials": [
+    {
+     "anim": "special_1",
+     "skill_id": "smash",
+     "skill_name": "掄棍",
+     "action": "swings the spiked club in a wide overhead arc and slams it down"
+    }
+   ],
+   "anims": [
+    "idle",
+    "run",
+    "attack",
+    "defend",
+    "hurt",
+    "ko",
+    "special_1"
+   ]
+  },
+  {
+   "id": "zhifa",
+   "name": "執法堂弟子",
+   "kind": "grunt",
+   "code_ref": "js/chars.js:27",
+   "description": "Law hall disciple, disciplined upright stance, warm skin. Black constable cap with a red band. Black-grey uniform robe with a red collar and red sash. Holds a long spear upright with a red tassel below the steel head, an iron chain at the belt. Chinese wuxia, side-view pixel art game sprite",
+   "pixellab": {
+    "tool": "create_character",
+    "mode": "v3",
+    "size": 48,
+    "view": "side"
+   },
+   "specials": [
+    {
+     "anim": "special_1",
+     "skill_id": "chain",
+     "skill_name": "鐵鎖",
+     "action": "whirls an iron chain and throws it forward to bind"
+    }
+   ],
+   "anims": [
+    "idle",
+    "run",
+    "attack",
+    "defend",
+    "hurt",
+    "ko",
+    "special_1"
+   ]
+  },
+  {
+   "id": "cike",
+   "name": "易容刺客",
+   "kind": "grunt",
+   "code_ref": "js/chars.js:29",
+   "description": "Disguise assassin, lean, warm skin, red glinting eyes. Dark hair in a topknot, a dark grey cloth mask over the lower face with trailing tails. Ash-grey robe, dark grey sash and trousers. Holds a short dark curved knife in a reverse grip. Chinese wuxia, side-view pixel art game sprite",
+   "pixellab": {
+    "tool": "create_character",
+    "mode": "v3",
+    "size": 48,
+    "view": "side"
+   },
+   "specials": [
+    {
+     "anim": "special_1",
+     "skill_id": "smoke",
+     "skill_name": "煙遁",
+     "action": "throws a smoke pellet at his feet and vanishes in grey smoke, reappearing crouched"
+    }
+   ],
+   "anims": [
+    "idle",
+    "run",
+    "attack",
+    "defend",
+    "hurt",
+    "ko",
+    "special_1"
+   ]
+  },
+  {
+   "id": "youming",
+   "name": "幽冥刺客",
+   "kind": "grunt",
+   "code_ref": "js/chars.js:31",
+   "description": "Netherworld cult assassin, slim, very pale skin, violet glowing eyes. Purple hood, a dark purple face mask. Purple robe, black belt, black trousers, faint violet aura. Holds a short dark dagger in reverse grip, poison darts ready. Chinese wuxia, side-view pixel art game sprite",
+   "pixellab": {
+    "tool": "create_character",
+    "mode": "v3",
+    "size": 48,
+    "view": "side"
+   },
+   "specials": [
+    {
+     "anim": "special_1",
+     "skill_id": "pdart",
+     "skill_name": "毒鏢",
+     "action": "flicks a glowing green poison dart forward"
+    },
+    {
+     "anim": "special_2",
+     "skill_id": "pfog",
+     "skill_name": "毒霧",
+     "action": "spreads both arms, releasing a cloud of green poison fog"
+    }
+   ],
+   "anims": [
+    "idle",
+    "run",
+    "attack",
+    "defend",
+    "hurt",
+    "ko",
+    "special_1",
+    "special_2"
+   ]
+  },
+  {
+   "id": "xuedao",
+   "name": "血刀客",
+   "kind": "grunt",
+   "code_ref": "js/chars.js:33",
+   "description": "Blood Blade sect swordsman, wiry, tan skin, orange-red eyes, dark stubble. White-grey hair in a ponytail under a cap. Blood-red robe, black belt, dark red trousers. Holds a long blood-red curved saber low, the blade glowing red. Chinese wuxia, side-view pixel art game sprite",
+   "pixellab": {
+    "tool": "create_character",
+    "mode": "v3",
+    "size": 48,
+    "view": "side"
+   },
+   "specials": [
+    {
+     "anim": "special_1",
+     "skill_id": "rend",
+     "skill_name": "血刀",
+     "action": "a vicious rising slash with the glowing red saber, a trail of blood-red light"
+    }
+   ],
+   "anims": [
+    "idle",
+    "run",
+    "attack",
+    "defend",
+    "hurt",
+    "ko",
+    "special_1"
+   ]
+  },
+  {
+   "id": "wanghun",
+   "name": "古戰場亡魂",
+   "kind": "grunt",
+   "code_ref": "js/chars.js:35",
+   "description": "Ghost soldier of an ancient battlefield, translucent pale green-grey figure, hollow glowing green eyes, faint green aura. Old bronze Zhou-dynasty helmet with a crest, ragged grey-green armour robe. Holds a pale ghostly dao saber on his shoulder. Semi-transparent, eerie. Chinese wuxia, side-view pixel art game sprite",
+   "pixellab": {
+    "tool": "create_character",
+    "mode": "v3",
+    "size": 48,
+    "view": "side"
+   },
+   "ghost": true,
+   "render_alpha": 0.72,
+   "specials": [
+    {
+     "anim": "special_1",
+     "skill_id": "wail",
+     "skill_name": "鬼哭",
+     "action": "throws head back and wails, a green ghostly ring spreading out"
+    }
+   ],
+   "anims": [
+    "idle",
+    "run",
+    "attack",
+    "defend",
+    "hurt",
+    "ko",
+    "special_1"
+   ]
+  },
+  {
+   "id": "jiaseng",
+   "name": "假和尚",
+   "kind": "grunt",
+   "code_ref": "js/chars.js:37",
+   "description": "Fake monk impostor, stocky, warm skin, shifty orange eyes, stubble on a shaved bald head. Dull ochre-brown monk robe, wooden prayer beads with a gold bead. Holds a plain wooden quarterstaff upright. Full body, menacing combat stance. Chinese wuxia, side-view pixel art game sprite",
+   "pixellab": {
+    "tool": "create_character",
+    "mode": "v3",
+    "size": 48,
+    "view": "side"
+   },
+   "anims": [
+    "idle",
+    "run",
+    "attack",
+    "defend",
+    "hurt",
+    "ko"
+   ]
+  },
+  {
+   "id": "puppet",
+   "name": "天機傀儡",
+   "kind": "grunt",
+   "code_ref": "js/chars.js:39",
+   "description": "Mechanical wooden puppet warrior, stiff jointed body of pale wood with brass fittings, glowing teal eyes. Gold brass helmet, teal-green cloth tunic, brown leather straps. Holds a square wooden paddle blade in a guard stance, faint teal glow at the joints. Chinese wuxia, side-view pixel art game sprite",
+   "pixellab": {
+    "tool": "create_character",
+    "mode": "v3",
+    "size": 48,
+    "view": "side"
+   },
+   "anims": [
+    "idle",
+    "run",
+    "attack",
+    "defend",
+    "hurt",
+    "ko"
+   ]
+  },
+  {
+   "id": "hufu",
+   "name": "盟主府護衛",
+   "kind": "grunt",
+   "code_ref": "js/chars.js:41",
+   "description": "Alliance mansion guard, tall burly build, tan skin, black beard. Gold Zhou-style helmet with a maroon crest. Maroon-purple robe under gold scale armour, dark belt. Carries a long heavy zhanmadao horse-cutter saber with a bronze blade on his shoulder. Chinese wuxia, side-view pixel art game sprite",
+   "pixellab": {
+    "tool": "create_character",
+    "mode": "v3",
+    "size": 48,
+    "view": "side"
+   },
+   "anims": [
+    "idle",
+    "run",
+    "attack",
+    "defend",
+    "hurt",
+    "ko"
+   ]
+  },
+  {
+   "id": "wolf",
+   "name": "山狼",
+   "kind": "beast",
+   "code_ref": "js/chars.js:50 (sprite wolfGrey, js/anim.js:15-16)",
+   "description": "Lean grey mountain wolf, cool grey fur darker along the back, pale underside, yellow eyes, bared fangs, bushy tail. About 46x21 px running. Menacing, low to the ground. Four-legged animal seen from the side, full body, lean muscles, clear readable silhouette at small size, slightly stylized proportions. Chinese wuxia, side-view pixel art game sprite",
+   "quadruped": true,
+   "template": "dog",
+   "pixellab": {
+    "tool": "create_character",
+    "mode": "standard (or v3 with a side-view reference)",
+    "body_type": "quadruped",
+    "template": "dog",
+    "size": 48,
+    "view": "side"
+   },
+   "note": "code key wolfGrey (recoloured wolf.png); skill 狼嚎 howl uses the idle/defend pose",
+   "anims": [
+    "idle",
+    "run",
+    "attack",
+    "hurt",
+    "ko"
+   ]
+  },
+  {
+   "id": "dog",
+   "name": "野狗",
+   "kind": "beast",
+   "code_ref": "js/chars.js:51 (sprite hound, js/anim.js:17-18)",
+   "description": "Scrawny feral wild dog, dark brown fur with tan muzzle and legs, ragged ears, snarling. About 42x24 px standing. Hungry and aggressive. Four-legged animal seen from the side, full body, lean muscles, clear readable silhouette at small size, slightly stylized proportions. Chinese wuxia, side-view pixel art game sprite",
+   "quadruped": true,
+   "template": "dog",
+   "pixellab": {
+    "tool": "create_character",
+    "mode": "standard (or v3 with a side-view reference)",
+    "body_type": "quadruped",
+    "template": "dog",
+    "size": 48,
+    "view": "side"
+   },
+   "note": "code key hound (recoloured hound.png)",
+   "anims": [
+    "idle",
+    "run",
+    "attack",
+    "hurt",
+    "ko"
+   ]
+  },
+  {
+   "id": "f_changfeng",
+   "name": "奕長風",
+   "kind": "npc",
+   "code_ref": "js/chars.js:160",
+   "description": "Middle-aged master of the Longmen saber manor, father of the two brothers, upright dignified build, fair skin, grey beard. Grey hair in a topknot with a small gold crown. Dark teal long robe with gold trim, indigo sash, cream inner collar. A ring-pommel saber at his hip, hand on the hilt, stern but kind. Chinese wuxia, side-view pixel art game sprite",
+   "folk_sheet": "changfeng",
+   "pixellab": {
+    "tool": "create_character",
+    "mode": "v3",
+    "size": 48,
+    "view": "side"
+   },
+   "anims": [
+    "idle",
+    "walk"
+   ]
+  },
+  {
+   "id": "f_zhanggui",
+   "name": "掌櫃",
+   "kind": "npc",
+   "code_ref": "js/chars.js:161",
+   "description": "Village innkeeper, short and fat with a big belly, warm skin, short beard, friendly smile. Gold-ochre head wrap. Brown jacket, dark trousers, white apron. Holds a wooden abacus. Full body, standing relaxed in a natural idle pose, clear readable silhouette at small size, ordinary person of a Song-dynasty Chinese town. Chinese wuxia, side-view pixel art game sprite",
+   "folk_sheet": "shopkeep",
+   "pixellab": {
+    "tool": "create_character",
+    "mode": "v3",
+    "size": 48,
+    "view": "side"
+   },
+   "anims": [
+    "idle",
+    "walk"
+   ]
+  },
+  {
+   "id": "f_xiaohu",
+   "name": "小虎",
+   "kind": "npc",
+   "code_ref": "js/chars.js:162",
+   "description": "Village boy about eight, small, warm skin, mischievous. Black hair in a little topknot with a red band. Bright blue short jacket, cream trousers. Fidgety, a white kickball under his arm. Full body, standing relaxed in a natural idle pose, clear readable silhouette at small size, ordinary person of a Song-dynasty Chinese town. Chinese wuxia, side-view pixel art game sprite",
+   "folk_sheet": "boy",
+   "pixellab": {
+    "tool": "create_character",
+    "mode": "v3",
+    "size": 48,
+    "view": "side"
+   },
+   "anims": [
+    "idle",
+    "walk"
+   ]
+  },
+  {
+   "id": "f_alian",
+   "name": "阿蓮",
+   "kind": "npc",
+   "code_ref": "js/chars.js:163",
+   "description": "Little village girl about seven, small, fair skin, cheerful. Black hair in twin buns with a pink flower. Pink top and rose-red skirt with a yellow sash. Full body, standing relaxed in a natural idle pose, clear readable silhouette at small size, ordinary person of a Song-dynasty Chinese town. Chinese wuxia, side-view pixel art game sprite",
+   "folk_sheet": "girl",
+   "pixellab": {
+    "tool": "create_character",
+    "mode": "v3",
+    "size": 48,
+    "view": "side"
+   },
+   "anims": [
+    "idle",
+    "walk"
+   ]
+  },
+  {
+   "id": "f_abo",
+   "name": "阿伯",
+   "kind": "npc",
+   "code_ref": "js/chars.js:164",
+   "description": "Old village blacksmith, stout stooped build, tan skin, shaven head, short grey stubble beard. Brown work jacket, dark trousers, dark leather apron. Holds a small iron smithing hammer. Full body, standing relaxed in a natural idle pose, clear readable silhouette at small size, ordinary person of a Song-dynasty Chinese town. Chinese wuxia, side-view pixel art game sprite",
+   "folk_sheet": "smithold",
+   "pixellab": {
+    "tool": "create_character",
+    "mode": "v3",
+    "size": 48,
+    "view": "side"
+   },
+   "anims": [
+    "idle",
+    "walk"
+   ]
+  },
+  {
+   "id": "f_dashen",
+   "name": "大嬸",
+   "kind": "npc",
+   "code_ref": "js/chars.js:165",
+   "description": "Plump village auntie, middle-aged, fair skin, kindly. Black hair in a bun with a gold pin. Dusty rose blouse and long skirt, off-white apron. Wiping her hands. Full body, standing relaxed in a natural idle pose, clear readable silhouette at small size, ordinary person of a Song-dynasty Chinese town. Chinese wuxia, side-view pixel art game sprite",
+   "folk_sheet": "villager",
+   "pixellab": {
+    "tool": "create_character",
+    "mode": "v3",
+    "size": 48,
+    "view": "side"
+   },
+   "anims": [
+    "idle",
+    "walk"
+   ]
+  },
+  {
+   "id": "f_xiaofan",
+   "name": "小販",
+   "kind": "npc",
+   "code_ref": "js/chars.js:166",
+   "description": "Village peddler, slim, warm skin, small goatee. Brown head wrap. Green short jacket rolled at the sleeves, brown trousers, gold sash. A woven basket of red fruit on his arm. Full body, standing relaxed in a natural idle pose, clear readable silhouette at small size, ordinary person of a Song-dynasty Chinese town. Chinese wuxia, side-view pixel art game sprite",
+   "folk_sheet": "peddler",
+   "pixellab": {
+    "tool": "create_character",
+    "mode": "v3",
+    "size": 48,
+    "view": "side"
+   },
+   "anims": [
+    "idle",
+    "walk"
+   ]
+  },
+  {
+   "id": "f_shouhou",
+   "name": "瘦猴",
+   "kind": "npc",
+   "code_ref": "js/chars.js:168",
+   "description": "Skinny petty crook nicknamed Thin Monkey, tall and gangly, tan skin, shifty grin, stubble. Spiky brown hair under a dark brown head wrap. Faded brown short jacket, grey-brown trousers. Fidgeting restlessly. Full body, standing relaxed in a natural idle pose, clear readable silhouette at small size, ordinary person of a Song-dynasty Chinese town. Chinese wuxia, side-view pixel art game sprite",
+   "folk_sheet": "rogue",
+   "pixellab": {
+    "tool": "create_character",
+    "mode": "v3",
+    "size": 48,
+    "view": "side"
+   },
+   "anims": [
+    "idle",
+    "walk"
+   ]
+  },
+  {
+   "id": "f_qian",
+   "name": "錢萬里",
+   "kind": "npc",
+   "code_ref": "js/chars.js:169",
+   "description": "Rich merchant and gambling house owner, fat with a big belly, fair skin, smug. Black official-style hat with a red band. Golden-yellow robe with dark red inner robe and pale gold trim. Holds a black abacus with gold beads. Chinese wuxia, side-view pixel art game sprite",
+   "folk_sheet": "merchant",
+   "pixellab": {
+    "tool": "create_character",
+    "mode": "v3",
+    "size": 48,
+    "view": "side"
+   },
+   "anims": [
+    "idle",
+    "walk"
+   ]
+  },
+  {
+   "id": "f_wen",
+   "name": "溫如玉",
+   "kind": "npc",
+   "code_ref": "js/chars.js:170",
+   "description": "Refined teahouse innkeeper, slim, fair skin, gentle smile, clean-shaven. Dark green square scholar cap. Jade-green long robe, dark green sash. Holds a small abacus. Full body, standing relaxed in a natural idle pose, clear readable silhouette at small size, ordinary person of a Song-dynasty Chinese town. Chinese wuxia, side-view pixel art game sprite",
+   "folk_sheet": "innkeeper",
+   "pixellab": {
+    "tool": "create_character",
+    "mode": "v3",
+    "size": 48,
+    "view": "side"
+   },
+   "anims": [
+    "idle",
+    "walk"
+   ]
+  },
+  {
+   "id": "f_jia",
+   "name": "賈八方",
+   "kind": "npc",
+   "code_ref": "js/chars.js:171",
+   "description": "Travelling general-goods trader, stocky, warm skin, short beard and goatee. Blue-grey head wrap. Rust-orange jacket, brown trousers, blue sash. A basket of goods on his arm. Full body, standing relaxed in a natural idle pose, clear readable silhouette at small size, ordinary person of a Song-dynasty Chinese town. Chinese wuxia, side-view pixel art game sprite",
+   "folk_sheet": "trader",
+   "pixellab": {
+    "tool": "create_character",
+    "mode": "v3",
+    "size": 48,
+    "view": "side"
+   },
+   "anims": [
+    "idle",
+    "walk"
+   ]
+  },
+  {
+   "id": "f_hu",
+   "name": "胡半仙",
+   "kind": "npc",
+   "code_ref": "js/chars.js:172",
+   "description": "Old fortune teller, thin slightly stooped, warm skin, grey goatee. Grey hair in a topknot with a cream Taoist crown. Dark navy robe with a cream sash. Holds a horsetail whisk and a fortune-telling banner pole. Full body, standing relaxed in a natural idle pose, clear readable silhouette at small size, ordinary person of a Song-dynasty Chinese town. Chinese wuxia, side-view pixel art game sprite",
+   "folk_sheet": "seer",
+   "pixellab": {
+    "tool": "create_character",
+    "mode": "v3",
+    "size": 48,
+    "view": "side"
+   },
+   "anims": [
+    "idle",
+    "walk"
+   ]
+  },
+  {
+   "id": "f_xiaolian",
+   "name": "小蓮",
+   "kind": "npc",
+   "code_ref": "js/chars.js:174",
+   "description": "Little girl about seven, the pavilion's servant, fair skin, bright eyes, red lips. Black hair in twin buns tied with red ribbons. White top and pink skirt with a red sash, holding a white kickball. Full body, standing relaxed in a natural idle pose, clear readable silhouette at small size, ordinary person of a Song-dynasty Chinese town. Chinese wuxia, side-view pixel art game sprite",
+   "folk_sheet": "girl2",
+   "pixellab": {
+    "tool": "create_character",
+    "mode": "v3",
+    "size": 48,
+    "view": "side"
+   },
+   "anims": [
+    "idle",
+    "walk"
+   ]
+  },
+  {
+   "id": "f_yuweng",
+   "name": "獨臂漁翁",
+   "kind": "npc",
+   "code_ref": "js/chars.js:175",
+   "description": "One-armed old fisherman, stooped, tan weathered skin, long white beard. Wide conical bamboo douli hat over white hair. Grey-green patched jacket, empty right sleeve. Holds a long bamboo fishing rod, a fish basket at his hip. Full body, standing relaxed in a natural idle pose, clear readable silhouette at small size, ordinary person of a Song-dynasty Chinese town. Chinese wuxia, side-view pixel art game sprite",
+   "folk_sheet": "onearm",
+   "pixellab": {
+    "tool": "create_character",
+    "mode": "v3",
+    "size": 48,
+    "view": "side"
+   },
+   "anims": [
+    "idle",
+    "walk"
+   ]
+  },
+  {
+   "id": "f_wendui",
+   "name": "文對仗",
+   "kind": "npc",
+   "code_ref": "js/chars.js:176",
+   "description": "Tall thin scholar who sells couplets, fair skin, goatee, prim. Black square scholar cap. Off-white long robe with a dark charcoal vest and sash. Holds an open pale blue folding fan. Full body, standing relaxed in a natural idle pose, clear readable silhouette at small size, ordinary person of a Song-dynasty Chinese town. Chinese wuxia, side-view pixel art game sprite",
+   "folk_sheet": "poet",
+   "pixellab": {
+    "tool": "create_character",
+    "mode": "v3",
+    "size": 48,
+    "view": "side"
+   },
+   "anims": [
+    "idle",
+    "walk"
+   ]
+  },
+  {
+   "id": "f_wudadan",
+   "name": "武大膽",
+   "kind": "npc",
+   "code_ref": "js/chars.js:178",
+   "description": "Burly frontier blacksmith, tall broad build, tan skin, full black beard, bold. Red head wrap. Dark brown work jacket, dark trousers, leather apron. Holds a smithing hammer. Full body, standing relaxed in a natural idle pose, clear readable silhouette at small size, ordinary person of a Song-dynasty Chinese town. Chinese wuxia, side-view pixel art game sprite",
+   "folk_sheet": "smith",
+   "pixellab": {
+    "tool": "create_character",
+    "mode": "v3",
+    "size": 48,
+    "view": "side"
+   },
+   "anims": [
+    "idle",
+    "walk"
+   ]
+  },
+  {
+   "id": "f_niubao",
+   "name": "牛飽飽",
+   "kind": "npc",
+   "code_ref": "js/chars.js:179",
+   "description": "Short fat bun-shop cook, round belly, warm skin, jolly. White head wrap. Cream cook's jacket with red trim, grey trousers, white apron. Wiping his hands. Full body, standing relaxed in a natural idle pose, clear readable silhouette at small size, ordinary person of a Song-dynasty Chinese town. Chinese wuxia, side-view pixel art game sprite",
+   "folk_sheet": "cook",
+   "pixellab": {
+    "tool": "create_character",
+    "mode": "v3",
+    "size": 48,
+    "view": "side"
+   },
+   "anims": [
+    "idle",
+    "walk"
+   ]
+  },
+  {
+   "id": "f_mojide",
+   "name": "莫記得",
+   "kind": "npc",
+   "code_ref": "js/chars.js:180",
+   "description": "Forgetful old herb-shop keeper, small stooped, white hair in a low bun, grey goatee-like chin tuft. Muted purple top and dark purple skirt, lavender sash. Leans on a wooden cane, herb basket with a green box on her back. Chinese wuxia, side-view pixel art game sprite",
+   "folk_sheet": "oldwoman",
+   "pixellab": {
+    "tool": "create_character",
+    "mode": "v3",
+    "size": 48,
+    "view": "side"
+   },
+   "anims": [
+    "idle",
+    "walk"
+   ]
+  },
+  {
+   "id": "f_aman",
+   "name": "阿蠻",
+   "kind": "npc",
+   "code_ref": "js/chars.js:181",
+   "description": "Fierce young tribal woman, lean, tan skin, red war paint on the cheeks. Long black hair with a yellow-and-red headband. Jade-green top, dark green skirt, yellow sash. Arms folded, a short curved knife at her side. Full body, standing relaxed in a natural idle pose, clear readable silhouette at small size, ordinary person of a Song-dynasty Chinese town. Chinese wuxia, side-view pixel art game sprite",
+   "folk_sheet": "aman",
+   "pixellab": {
+    "tool": "create_character",
+    "mode": "v3",
+    "size": 48,
+    "view": "side"
+   },
+   "anims": [
+    "idle",
+    "walk"
+   ]
+  },
+  {
+   "id": "f_liaokong",
+   "name": "了空",
+   "kind": "npc",
+   "code_ref": "js/chars.js:183",
+   "description": "Young novice monk boy about ten, small, warm skin, innocent. Shaved bald head. Saffron-orange robe with a dark red sash, wooden prayer beads. Palms pressed together in prayer. Full body, standing relaxed in a natural idle pose, clear readable silhouette at small size, ordinary person of a Song-dynasty Chinese town. Chinese wuxia, side-view pixel art game sprite",
+   "folk_sheet": "novice",
+   "pixellab": {
+    "tool": "create_character",
+    "mode": "v3",
+    "size": 48,
+    "view": "side"
+   },
+   "anims": [
+    "idle",
+    "walk"
+   ]
+  },
+  {
+   "id": "f_jingci",
+   "name": "靜慈師太",
+   "kind": "npc",
+   "code_ref": "js/chars.js:184",
+   "description": "Buddhist nun abbess, middle-aged, fair skin, serene. Brownish hood covering her head. Light beige-grey robe and long skirt, dark sash, red prayer beads. Holds a white horsetail whisk, praying. Full body, standing relaxed in a natural idle pose, clear readable silhouette at small size, ordinary person of a Song-dynasty Chinese town. Chinese wuxia, side-view pixel art game sprite",
+   "folk_sheet": "abbess",
+   "pixellab": {
+    "tool": "create_character",
+    "mode": "v3",
+    "size": 48,
+    "view": "side"
+   },
+   "anims": [
+    "idle",
+    "walk"
+   ]
+  },
+  {
+   "id": "f_chu",
+   "name": "楚天闊",
+   "kind": "npc",
+   "code_ref": "js/chars.js:185",
+   "description": "Tall long-legged wandering swordsman, slim, fair skin, clean-shaven, confident. Black hair in a long ponytail with a white ribbon. Royal blue long robe with white trim and sash. A straight jian sword with a blue tassel at his hip, hand on the hilt. Chinese wuxia, side-view pixel art game sprite",
+   "folk_sheet": "chu",
+   "pixellab": {
+    "tool": "create_character",
+    "mode": "v3",
+    "size": 48,
+    "view": "side"
+   },
+   "anims": [
+    "idle",
+    "walk"
+   ]
+  },
+  {
+   "id": "f_huo",
+   "name": "霍天下",
+   "kind": "npc",
+   "code_ref": "js/chars.js:187",
+   "description": "Big bold innkeeper of the capital, former general, tall broad stout build, warm skin, full black beard. Black hair in a topknot with a gold pin. Bright red jacket with gold trim and gold sash, dark red trousers. A sword with a gold tassel, arms folded. Chinese wuxia, side-view pixel art game sprite",
+   "folk_sheet": "huo",
+   "pixellab": {
+    "tool": "create_character",
+    "mode": "v3",
+    "size": 48,
+    "view": "side"
+   },
+   "anims": [
+    "idle",
+    "walk"
+   ]
+  },
+  {
+   "id": "f_tie_npc",
+   "name": "鐵無私",
+   "kind": "npc",
+   "code_ref": "js/chars.js:188",
+   "reuse_sprite_of": "tie",
+   "description": "Stern deputy alliance leader and head of the law hall, solid upright build, tan skin, severe frown, thick black handlebar moustache. Black official wusha gauze hat with side wings. Long black-iron grey robe with dark red lining and inner robe. Holds a square iron ruler like a short club, an iron chain coiled at his waist. Chinese wuxia, side-view pixel art game sprite",
+   "anims": [
+    "idle",
+    "walk"
+   ],
+   "note": "same person as the fighter 'tie'; the code keeps the fighter figure for continuity (js/chars.js:240). Generate idle/walk as extra animations on the 'tie' PixelLab character, no new character."
+  },
+  {
+   "id": "f_bai_npc",
+   "name": "白先生",
+   "kind": "npc",
+   "code_ref": "js/chars.js:190",
+   "reuse_sprite_of": "baixs",
+   "description": "Teahouse storyteller, average build, fair skin, knowing smile, black goatee and thin moustache. Black square scholar cap. Long-sleeved pale blue-grey scholar robe, slate-blue sash. Holds a folding paper fan with gold rim in his right hand and a wooden gavel block (xingmu) in his left. Chinese wuxia, side-view pixel art game sprite",
+   "anims": [
+    "idle",
+    "walk"
+   ],
+   "note": "same person as the fighter 'baixs'; the code keeps the fighter figure for continuity (js/chars.js:240). Generate idle/walk as extra animations on the 'baixs' PixelLab character, no new character."
+  },
+  {
+   "id": "f_liu_folk",
+   "name": "柳寒煙",
+   "kind": "npc",
+   "code_ref": "js/chars.js:191",
+   "reuse_sprite_of": "liu",
+   "description": "Elegant young woman swordswoman, slender, very pale skin, red lips, cold aloof expression. Black hair in a high bun with a silver hairpin and long hair flowing down her back. Pure white robe over a pale ice-blue long skirt, steel-blue sash. Holds a slender straight white jian sword with a pale tassel and a faint frosty glow. Chinese wuxia, side-view pixel art game sprite",
+   "anims": [
+    "idle",
+    "walk"
+   ],
+   "note": "same person as the fighter 'liu'; the code keeps the fighter figure for continuity (js/chars.js:240). Generate idle/walk as extra animations on the 'liu' PixelLab character, no new character."
+  },
+  {
+   "id": "f_kuchan_folk",
+   "name": "苦禪",
+   "kind": "npc",
+   "code_ref": "js/chars.js:192",
+   "reuse_sprite_of": "kuchan",
+   "description": "Elderly Buddhist abbot, sturdy broad build, warm tan skin, always smiling with squinting eyes. Shaved bald head, long white eyebrows and a long white beard. Apricot-yellow monk robe under a red kasaya draped over one shoulder, wooden prayer beads round the neck. Holds an upright tall wooden monk staff topped with a gold spade head and jingling gold rings. Chinese wuxia, side-view pixel art game sprite",
+   "anims": [
+    "idle",
+    "walk"
+   ],
+   "note": "same person as the fighter 'kuchan'; the code keeps the fighter figure for continuity (js/chars.js:240). Generate idle/walk as extra animations on the 'kuchan' PixelLab character, no new character."
+  },
+  {
+   "id": "f_leng_folk",
+   "name": "冷笑天",
+   "kind": "npc",
+   "code_ref": "js/chars.js:193",
+   "reuse_sprite_of": "leng",
+   "description": "Tall arrogant warlord nicknamed the Tyrant Dragon, very pale skin, cold sneer, dark red eyes. Long flowing silver-white hair with side locks, a gold headband with twin dragon horns set with a red gem. Black robe patterned with golden dragon scales, crimson lining and cape. Holds a long spear with a gold-and-red head that glows red. Chinese wuxia, side-view pixel art game sprite",
+   "anims": [
+    "idle",
+    "walk"
+   ],
+   "note": "same person as the fighter 'leng'; the code keeps the fighter figure for continuity (js/chars.js:240). Generate idle/walk as extra animations on the 'leng' PixelLab character, no new character."
+  },
+  {
+   "id": "cand:1",
+   "name": "小童",
+   "kind": "npc",
+   "code_ref": "js/candidates.js:23",
+   "description": "Small child about five, fair skin, round face. Black hair in a tiny topknot with a gold band. Green short jacket, cream trousers, gold sash. Fidgeting playfully. Full body, standing relaxed in a natural idle pose, clear readable silhouette at small size, ordinary person of a Song-dynasty Chinese town. Chinese wuxia, side-view pixel art game sprite",
+   "folk_sheet": "boy2",
+   "townsfolk": true,
+   "towns": [
+    "longmen"
+   ],
+   "pixellab": {
+    "tool": "create_character",
+    "mode": "v3",
+    "size": 48,
+    "view": "side"
+   },
+   "anims": [
+    "idle",
+    "walk"
+   ]
+  },
+  {
+   "id": "cand:2",
+   "name": "牧童",
+   "kind": "npc",
+   "code_ref": "js/candidates.js:24",
+   "description": "Cowherd boy about eight, tan skin, barefoot in straw sandals. Small conical straw douli hat. Faded khaki short jacket, cream rolled trousers. Holds a bamboo flute. Full body, standing relaxed in a natural idle pose, clear readable silhouette at small size, ordinary person of a Song-dynasty Chinese town. Chinese wuxia, side-view pixel art game sprite",
+   "folk_sheet": "cowherd",
+   "townsfolk": true,
+   "towns": [
+    "longmen"
+   ],
+   "pixellab": {
+    "tool": "create_character",
+    "mode": "v3",
+    "size": 48,
+    "view": "side"
+   },
+   "anims": [
+    "idle",
+    "walk"
+   ]
+  },
+  {
+   "id": "cand:4",
+   "name": "書僮",
+   "kind": "npc",
+   "code_ref": "js/candidates.js:26",
+   "description": "Scholar's page boy about nine, fair skin, neat. Small round cap. Slate-blue long robe with a dark blue sash. Hugging a bundle of scrolls and books. Full body, standing relaxed in a natural idle pose, clear readable silhouette at small size, ordinary person of a Song-dynasty Chinese town. Chinese wuxia, side-view pixel art game sprite",
+   "folk_sheet": "pageboy",
+   "townsfolk": true,
+   "towns": [
+    "qianfo"
+   ],
+   "pixellab": {
+    "tool": "create_character",
+    "mode": "v3",
+    "size": 48,
+    "view": "side"
+   },
+   "anims": [
+    "idle",
+    "walk"
+   ]
+  },
+  {
+   "id": "cand:5",
+   "name": "小沙彌",
+   "kind": "npc",
+   "code_ref": "js/candidates.js:27",
+   "description": "Little novice monk about eight, shaved bald head, warm skin. Plain grey robe with a dark grey sash. Palms together in prayer, gliding quietly. Full body, standing relaxed in a natural idle pose, clear readable silhouette at small size, ordinary person of a Song-dynasty Chinese town. Chinese wuxia, side-view pixel art game sprite",
+   "folk_sheet": "novice2",
+   "townsfolk": true,
+   "towns": [
+    "qianfo"
+   ],
+   "pixellab": {
+    "tool": "create_character",
+    "mode": "v3",
+    "size": 48,
+    "view": "side"
+   },
+   "anims": [
+    "idle",
+    "walk"
+   ]
+  },
+  {
+   "id": "cand:7",
+   "name": "採茶少女",
+   "kind": "npc",
+   "code_ref": "js/candidates.js:30",
+   "description": "Tea-picking girl about fifteen, fair skin. Black hair in twin plaits with pink-red ribbons. Beige blouse, sage-green skirt, coral sash. A bamboo tea basket on her arm. Full body, standing relaxed in a natural idle pose, clear readable silhouette at small size, ordinary person of a Song-dynasty Chinese town. Chinese wuxia, side-view pixel art game sprite",
+   "folk_sheet": "teapicker",
+   "townsfolk": true,
+   "towns": [
+    "hanjiang"
+   ],
+   "pixellab": {
+    "tool": "create_character",
+    "mode": "v3",
+    "size": 48,
+    "view": "side"
+   },
+   "anims": [
+    "idle",
+    "walk"
+   ]
+  },
+  {
+   "id": "cand:8",
+   "name": "鐵匠學徒",
+   "kind": "npc",
+   "code_ref": "js/candidates.js:31",
+   "description": "Blacksmith apprentice teenager, tan skin, sooty. Brown head wrap. Brown short jacket with rolled sleeves, khaki trousers, dark leather apron. Holds a small hammer. Full body, standing relaxed in a natural idle pose, clear readable silhouette at small size, ordinary person of a Song-dynasty Chinese town. Chinese wuxia, side-view pixel art game sprite",
+   "folk_sheet": "apprentice",
+   "townsfolk": true,
+   "towns": [
+    "longmen"
+   ],
+   "pixellab": {
+    "tool": "create_character",
+    "mode": "v3",
+    "size": 48,
+    "view": "side"
+   },
+   "anims": [
+    "idle",
+    "walk"
+   ]
+  },
+  {
+   "id": "cand:9",
+   "name": "採藥少年",
+   "kind": "npc",
+   "code_ref": "js/candidates.js:32",
+   "description": "Herb-gathering youth, warm skin. Cream head wrap. Olive-green short jacket, tan trousers. A wicker basket of green herbs on his back, a gourd at the hip. Full body, standing relaxed in a natural idle pose, clear readable silhouette at small size, ordinary person of a Song-dynasty Chinese town. Chinese wuxia, side-view pixel art game sprite",
+   "folk_sheet": "herbboy",
+   "townsfolk": true,
+   "towns": [
+    "longmen"
+   ],
+   "pixellab": {
+    "tool": "create_character",
+    "mode": "v3",
+    "size": 48,
+    "view": "side"
+   },
+   "anims": [
+    "idle",
+    "walk"
+   ]
+  },
+  {
+   "id": "cand:14",
+   "name": "包子鋪老闆",
+   "kind": "npc",
+   "code_ref": "js/candidates.js:38",
+   "description": "Stout steamed-bun seller, round belly, warm skin. White head wrap. Slate-blue jacket, dark blue trousers, cream sash. Balances a carrying pole with two steamer baskets of white buns. Full body, standing relaxed in a natural idle pose, clear readable silhouette at small size, ordinary person of a Song-dynasty Chinese town. Chinese wuxia, side-view pixel art game sprite",
+   "folk_sheet": "bunseller",
+   "townsfolk": true,
+   "towns": [
+    "tingyu"
+   ],
+   "pixellab": {
+    "tool": "create_character",
+    "mode": "v3",
+    "size": 48,
+    "view": "side"
+   },
+   "anims": [
+    "idle",
+    "walk"
+   ]
+  },
+  {
+   "id": "cand:15",
+   "name": "村夫",
+   "kind": "npc",
+   "code_ref": "js/candidates.js:40",
+   "description": "Ordinary farmer, average build, warm skin. Red head wrap. Khaki-brown short jacket with rolled sleeves, grey-brown trousers, straw sandals. Plain and hardworking. Full body, standing relaxed in a natural idle pose, clear readable silhouette at small size, ordinary person of a Song-dynasty Chinese town. Chinese wuxia, side-view pixel art game sprite",
+   "folk_sheet": "farmer",
+   "townsfolk": true,
+   "towns": [
+    "longmen",
+    "shoupo"
+   ],
+   "pixellab": {
+    "tool": "create_character",
+    "mode": "v3",
+    "size": 48,
+    "view": "side"
+   },
+   "anims": [
+    "idle",
+    "walk"
+   ]
+  },
+  {
+   "id": "cand:16",
+   "name": "挑夫",
+   "kind": "npc",
+   "code_ref": "js/candidates.js:41",
+   "description": "Porter with a carrying pole, tan skin, moustache. Conical straw douli hat. Brown short jacket, khaki trousers, cream leg wraps, straw sandals. A bamboo pole with loads on each end on his shoulder. Full body, standing relaxed in a natural idle pose, clear readable silhouette at small size, ordinary person of a Song-dynasty Chinese town. Chinese wuxia, side-view pixel art game sprite",
+   "folk_sheet": "porter",
+   "townsfolk": true,
+   "towns": [
+    "hanjiang",
+    "shoupo"
+   ],
+   "pixellab": {
+    "tool": "create_character",
+    "mode": "v3",
+    "size": 48,
+    "view": "side"
+   },
+   "anims": [
+    "idle",
+    "walk"
+   ]
+  },
+  {
+   "id": "cand:17",
+   "name": "店小二",
+   "kind": "npc",
+   "code_ref": "js/candidates.js:42",
+   "description": "Restaurant waiter, slim, warm skin, clean-shaven. White head wrap. Slate-grey short jacket, charcoal trousers, cream apron, a towel over the shoulder. Full body, standing relaxed in a natural idle pose, clear readable silhouette at small size, ordinary person of a Song-dynasty Chinese town. Chinese wuxia, side-view pixel art game sprite",
+   "folk_sheet": "waiter",
+   "townsfolk": true,
+   "towns": [
+    "tingyu"
+   ],
+   "pixellab": {
+    "tool": "create_character",
+    "mode": "v3",
+    "size": 48,
+    "view": "side"
+   },
+   "anims": [
+    "idle",
+    "walk"
+   ]
+  },
+  {
+   "id": "cand:18",
+   "name": "撐傘姑娘",
+   "kind": "npc",
+   "code_ref": "js/candidates.js:43",
+   "description": "Graceful young woman, fair skin. Black hair in a bun with a pink flower. Soft pink blouse, mauve long skirt, blue sash. Holds a blue oil-paper umbrella over her head. Full body, standing relaxed in a natural idle pose, clear readable silhouette at small size, ordinary person of a Song-dynasty Chinese town. Chinese wuxia, side-view pixel art game sprite",
+   "folk_sheet": "umbrella",
+   "townsfolk": true,
+   "towns": [
+    "hanjiang",
+    "qianfo"
+   ],
+   "pixellab": {
+    "tool": "create_character",
+    "mode": "v3",
+    "size": 48,
+    "view": "side"
+   },
+   "anims": [
+    "idle",
+    "walk"
+   ]
+  },
+  {
+   "id": "cand:19",
+   "name": "書生",
+   "kind": "npc",
+   "code_ref": "js/candidates.js:44",
+   "description": "Young scholar, slim, fair skin, clean-shaven. Black square scholar cap. Off-white long robe with charcoal collar and sash. Holds a small folding fan. Full body, standing relaxed in a natural idle pose, clear readable silhouette at small size, ordinary person of a Song-dynasty Chinese town. Chinese wuxia, side-view pixel art game sprite",
+   "folk_sheet": "scholar",
+   "townsfolk": true,
+   "towns": [
+    "hanjiang"
+   ],
+   "pixellab": {
+    "tool": "create_character",
+    "mode": "v3",
+    "size": 48,
+    "view": "side"
+   },
+   "anims": [
+    "idle",
+    "walk"
+   ]
+  },
+  {
+   "id": "cand:21",
+   "name": "郎中",
+   "kind": "npc",
+   "code_ref": "js/candidates.js:46",
+   "description": "Elderly herbal doctor, stooped, fair skin. Grey hair in a topknot. Muted jade-green jacket, dark green trousers. Carries a wooden medicine box and herbs, a gourd at the hip. Full body, standing relaxed in a natural idle pose, clear readable silhouette at small size, ordinary person of a Song-dynasty Chinese town. Chinese wuxia, side-view pixel art game sprite",
+   "folk_sheet": "herbalist",
+   "townsfolk": true,
+   "towns": [
+    "tingyu"
+   ],
+   "pixellab": {
+    "tool": "create_character",
+    "mode": "v3",
+    "size": 48,
+    "view": "side"
+   },
+   "anims": [
+    "idle",
+    "walk"
+   ]
+  },
+  {
+   "id": "cand:22",
+   "name": "樵夫",
+   "kind": "npc",
+   "code_ref": "js/candidates.js:47",
+   "description": "Old woodcutter, stooped, tan skin, black beard. Olive-green head wrap. Brown jacket and trousers, straw sandals. A bundle of firewood and an axe on his back. Full body, standing relaxed in a natural idle pose, clear readable silhouette at small size, ordinary person of a Song-dynasty Chinese town. Chinese wuxia, side-view pixel art game sprite",
+   "folk_sheet": "woodcutter",
+   "townsfolk": true,
+   "towns": [
+    "longmen",
+    "shoupo"
+   ],
+   "pixellab": {
+    "tool": "create_character",
+    "mode": "v3",
+    "size": 48,
+    "view": "side"
+   },
+   "anims": [
+    "idle",
+    "walk"
+   ]
+  },
+  {
+   "id": "cand:23",
+   "name": "漁夫",
+   "kind": "npc",
+   "code_ref": "js/candidates.js:48",
+   "description": "Old fisherman, stooped, tan skin. Wide conical bamboo douli hat. Blue-grey patched jacket, rolled trousers, straw sandals. A long fishing rod and a fish basket. Full body, standing relaxed in a natural idle pose, clear readable silhouette at small size, ordinary person of a Song-dynasty Chinese town. Chinese wuxia, side-view pixel art game sprite",
+   "folk_sheet": "fisher",
+   "townsfolk": true,
+   "towns": [
+    "hanjiang"
+   ],
+   "pixellab": {
+    "tool": "create_character",
+    "mode": "v3",
+    "size": 48,
+    "view": "side"
+   },
+   "anims": [
+    "idle",
+    "walk"
+   ]
+  },
+  {
+   "id": "cand:24",
+   "name": "獵戶",
+   "kind": "npc",
+   "code_ref": "js/candidates.js:49",
+   "description": "Hunter, sturdy, tan skin, moustache. Black hair in a topknot with a tan band. Brown short jacket with a fur collar, dark trousers. Holds a hunting spear. Full body, standing relaxed in a natural idle pose, clear readable silhouette at small size, ordinary person of a Song-dynasty Chinese town. Chinese wuxia, side-view pixel art game sprite",
+   "folk_sheet": "hunter",
+   "townsfolk": true,
+   "towns": [
+    "longmen",
+    "shoupo"
+   ],
+   "pixellab": {
+    "tool": "create_character",
+    "mode": "v3",
+    "size": 48,
+    "view": "side"
+   },
+   "anims": [
+    "idle",
+    "walk"
+   ]
+  },
+  {
+   "id": "cand:25",
+   "name": "瘦高賬房",
+   "kind": "npc",
+   "code_ref": "js/candidates.js:51",
+   "description": "Tall thin accountant, fair skin, goatee. Dark round cap. Grey-green long robe with a charcoal sash. Holds a wooden abacus. Full body, standing relaxed in a natural idle pose, clear readable silhouette at small size, ordinary person of a Song-dynasty Chinese town. Chinese wuxia, side-view pixel art game sprite",
+   "folk_sheet": "clerk",
+   "townsfolk": true,
+   "towns": [
+    "tingyu"
+   ],
+   "pixellab": {
+    "tool": "create_character",
+    "mode": "v3",
+    "size": 48,
+    "view": "side"
+   },
+   "anims": [
+    "idle",
+    "walk"
+   ]
+  },
+  {
+   "id": "cand:26",
+   "name": "高個道士",
+   "kind": "npc",
+   "code_ref": "js/candidates.js:52",
+   "description": "Tall thin Taoist priest, fair skin, long white beard. Grey hair in a topknot with a cream crown. Slate-blue robe with white trim and navy sash. Holds a horsetail whisk. Full body, standing relaxed in a natural idle pose, clear readable silhouette at small size, ordinary person of a Song-dynasty Chinese town. Chinese wuxia, side-view pixel art game sprite",
+   "folk_sheet": "taoist",
+   "townsfolk": true,
+   "towns": [
+    "qianfo",
+    "mengfu"
+   ],
+   "pixellab": {
+    "tool": "create_character",
+    "mode": "v3",
+    "size": 48,
+    "view": "side"
+   },
+   "anims": [
+    "idle",
+    "walk"
+   ]
+  },
+  {
+   "id": "cand:27",
+   "name": "長腿遊俠",
+   "kind": "npc",
+   "code_ref": "js/candidates.js:53",
+   "description": "Long-legged wandering swordsman, slim, fair skin, clean-shaven. Black hair in a long ponytail with a dark red ribbon. Charcoal-navy long robe, dark red sash. A straight sword with a red tassel at his hip. Full body, standing relaxed in a natural idle pose, clear readable silhouette at small size, ordinary person of a Song-dynasty Chinese town. Chinese wuxia, side-view pixel art game sprite",
+   "folk_sheet": "xia",
+   "townsfolk": true,
+   "towns": [
+    "hanjiang"
+   ],
+   "pixellab": {
+    "tool": "create_character",
+    "mode": "v3",
+    "size": 48,
+    "view": "side"
+   },
+   "anims": [
+    "idle",
+    "walk"
+   ]
+  },
+  {
+   "id": "cand:29",
+   "name": "鏢師",
+   "kind": "npc",
+   "code_ref": "js/candidates.js:56",
+   "description": "Caravan escort guard, broad build, warm skin, moustache. Red head wrap. Brown leather lamellar vest over a dark red jacket, gold sash, dark trousers. Holds a long spear. Full body, standing relaxed in a natural idle pose, clear readable silhouette at small size, ordinary person of a Song-dynasty Chinese town. Chinese wuxia, side-view pixel art game sprite",
+   "folk_sheet": "escort",
+   "townsfolk": true,
+   "towns": [
+    "shoupo",
+    "mengfu"
+   ],
+   "pixellab": {
+    "tool": "create_character",
+    "mode": "v3",
+    "size": 48,
+    "view": "side"
+   },
+   "anims": [
+    "idle",
+    "walk"
+   ]
+  },
+  {
+   "id": "cand:30",
+   "name": "衙役",
+   "kind": "npc",
+   "code_ref": "js/candidates.js:57",
+   "description": "Yamen constable, average build, warm skin. Black constable cap with a red band. Red tunic over a black robe, gold trim and sash. Holds a short black baton. Full body, standing relaxed in a natural idle pose, clear readable silhouette at small size, ordinary person of a Song-dynasty Chinese town. Chinese wuxia, side-view pixel art game sprite",
+   "folk_sheet": "yayi",
+   "townsfolk": true,
+   "towns": [
+    "mengfu"
+   ],
+   "pixellab": {
+    "tool": "create_character",
+    "mode": "v3",
+    "size": 48,
+    "view": "side"
+   },
+   "anims": [
+    "idle",
+    "walk"
+   ]
+  },
+  {
+   "id": "cand:31",
+   "name": "城門守衛",
+   "kind": "npc",
+   "code_ref": "js/candidates.js:58",
+   "description": "City gate guard, tall sturdy, warm skin. Iron helmet with a red plume. Grey iron armour over a dark red tunic, dark trousers. Holds a long spear upright, marching stiffly. Full body, standing relaxed in a natural idle pose, clear readable silhouette at small size, ordinary person of a Song-dynasty Chinese town. Chinese wuxia, side-view pixel art game sprite",
+   "folk_sheet": "guard",
+   "townsfolk": true,
+   "towns": [
+    "mengfu"
+   ],
+   "pixellab": {
+    "tool": "create_character",
+    "mode": "v3",
+    "size": 48,
+    "view": "side"
+   },
+   "anims": [
+    "idle",
+    "walk"
+   ]
+  },
+  {
+   "id": "cand:32",
+   "name": "將軍",
+   "kind": "npc",
+   "code_ref": "js/candidates.js:59",
+   "description": "Imperial general, tall powerful, warm skin, black beard. Gold helmet with a red plume. Gold scale armour over a dark red robe, red cape. A sword with a red tassel, hand on hilt. Full body, standing relaxed in a natural idle pose, clear readable silhouette at small size, ordinary person of a Song-dynasty Chinese town. Chinese wuxia, side-view pixel art game sprite",
+   "folk_sheet": "general",
+   "townsfolk": true,
+   "towns": [
+    "mengfu"
+   ],
+   "pixellab": {
+    "tool": "create_character",
+    "mode": "v3",
+    "size": 48,
+    "view": "side"
+   },
+   "anims": [
+    "idle",
+    "walk"
+   ]
+  },
+  {
+   "id": "cand:33",
+   "name": "搬運力士",
+   "kind": "npc",
+   "code_ref": "js/candidates.js:60",
+   "description": "Burly dock strongman, very broad shoulders, tan skin, shaven head, full black beard. Brown sleeveless jacket, dark trousers. Arms folded. Full body, standing relaxed in a natural idle pose, clear readable silhouette at small size, ordinary person of a Song-dynasty Chinese town. Chinese wuxia, side-view pixel art game sprite",
+   "folk_sheet": "strongman",
+   "townsfolk": true,
+   "towns": [
+    "shoupo",
+    "mengfu"
+   ],
+   "pixellab": {
+    "tool": "create_character",
+    "mode": "v3",
+    "size": 48,
+    "view": "side"
+   },
+   "anims": [
+    "idle",
+    "walk"
+   ]
+  },
+  {
+   "id": "cand:34",
+   "name": "駝背老翁",
+   "kind": "npc",
+   "code_ref": "js/candidates.js:62",
+   "description": "Hunchbacked old man, stooped, white hair in a topknot, long white beard. Brown jacket, grey trousers. Leans on a cane with a blue cloth bundle on his back. Full body, standing relaxed in a natural idle pose, clear readable silhouette at small size, ordinary person of a Song-dynasty Chinese town. Chinese wuxia, side-view pixel art game sprite",
+   "folk_sheet": "oldman",
+   "townsfolk": true,
+   "towns": [
+    "longmen",
+    "qianfo"
+   ],
+   "pixellab": {
+    "tool": "create_character",
+    "mode": "v3",
+    "size": 48,
+    "view": "side"
+   },
+   "anims": [
+    "idle",
+    "walk"
+   ]
+  },
+  {
+   "id": "cand:36",
+   "name": "白髮長老",
+   "kind": "npc",
+   "code_ref": "js/candidates.js:64",
+   "description": "Tall venerable elder master, long white hair and long white beard, fair skin. Pale grey long robe, dark grey sash. Holds a tall wooden staff. Full body, standing relaxed in a natural idle pose, clear readable silhouette at small size, ordinary person of a Song-dynasty Chinese town. Chinese wuxia, side-view pixel art game sprite",
+   "folk_sheet": "elderm",
+   "townsfolk": true,
+   "towns": [
+    "qianfo",
+    "mengfu"
+   ],
+   "pixellab": {
+    "tool": "create_character",
+    "mode": "v3",
+    "size": 48,
+    "view": "side"
+   },
+   "anims": [
+    "idle",
+    "walk"
+   ]
+  },
+  {
+   "id": "cand:37",
+   "name": "老學究",
+   "kind": "npc",
+   "code_ref": "js/candidates.js:65",
+   "description": "Old pedantic scholar, slightly stooped, grey hair and grey beard. Black square scholar cap. Slate-blue long robe, dark sash. Holding a scroll. Full body, standing relaxed in a natural idle pose, clear readable silhouette at small size, ordinary person of a Song-dynasty Chinese town. Chinese wuxia, side-view pixel art game sprite",
+   "folk_sheet": "oldscholar",
+   "townsfolk": true,
+   "towns": [
+    "hanjiang"
+   ],
+   "pixellab": {
+    "tool": "create_character",
+    "mode": "v3",
+    "size": 48,
+    "view": "side"
+   },
+   "anims": [
+    "idle",
+    "walk"
+   ]
+  },
+  {
+   "id": "cand:38",
+   "name": "賣花婆婆",
+   "kind": "npc",
+   "code_ref": "js/candidates.js:66",
+   "description": "Old flower-selling granny, short and stooped, grey hair in a low bun with a pink flower. Dusty brown top, dark brown skirt, blue sash. A basket of flowers on her arm. Full body, standing relaxed in a natural idle pose, clear readable silhouette at small size, ordinary person of a Song-dynasty Chinese town. Chinese wuxia, side-view pixel art game sprite",
+   "folk_sheet": "flowerwoman",
+   "townsfolk": true,
+   "towns": [
+    "longmen"
+   ],
+   "pixellab": {
+    "tool": "create_character",
+    "mode": "v3",
+    "size": 48,
+    "view": "side"
+   },
+   "anims": [
+    "idle",
+    "walk"
+   ]
+  },
+  {
+   "id": "cand:39",
+   "name": "巨漢山賊",
+   "kind": "npc",
+   "code_ref": "js/candidates.js:68",
+   "description": "Giant hulking mountain bandit, very tall and broad, tan skin, full black beard, scar on the face. Black topknot. Dark brown jacket with fur collar, dark trousers, red sash. A spiked wooden club on his shoulder. Full body, standing relaxed in a natural idle pose, clear readable silhouette at small size, ordinary person of a Song-dynasty Chinese town. Chinese wuxia, side-view pixel art game sprite",
+   "folk_sheet": "bandit",
+   "townsfolk": true,
+   "towns": [
+    "shoupo"
+   ],
+   "pixellab": {
+    "tool": "create_character",
+    "mode": "v3",
+    "size": 48,
+    "view": "side"
+   },
+   "anims": [
+    "idle",
+    "walk"
+   ]
+  },
+  {
+   "id": "cand:40",
+   "name": "魁梧武僧",
+   "kind": "npc",
+   "code_ref": "js/candidates.js:69",
+   "description": "Huge burly warrior monk, shaved head, tan skin, black beard. Saffron robe with a red kasaya over one shoulder, prayer beads. Holds a tall staff with gold rings. Full body, standing relaxed in a natural idle pose, clear readable silhouette at small size, ordinary person of a Song-dynasty Chinese town. Chinese wuxia, side-view pixel art game sprite",
+   "folk_sheet": "monk",
+   "townsfolk": true,
+   "towns": [
+    "qianfo"
+   ],
+   "pixellab": {
+    "tool": "create_character",
+    "mode": "v3",
+    "size": 48,
+    "view": "side"
+   },
+   "anims": [
+    "idle",
+    "walk"
+   ]
+  },
+  {
+   "id": "cand:41",
+   "name": "婀娜舞姬",
+   "kind": "npc",
+   "code_ref": "js/candidates.js:70",
+   "description": "Graceful slender dancer, fair skin. Black hair in an elaborate bun with gold pins and a pink flower. Pale pink blouse, magenta flowing skirt, gold sash. Holds a pink folding fan. Full body, standing relaxed in a natural idle pose, clear readable silhouette at small size, ordinary person of a Song-dynasty Chinese town. Chinese wuxia, side-view pixel art game sprite",
+   "folk_sheet": "dancer",
+   "townsfolk": true,
+   "towns": [
+    "hanjiang"
+   ],
+   "pixellab": {
+    "tool": "create_character",
+    "mode": "v3",
+    "size": 48,
+    "view": "side"
+   },
+   "anims": [
+    "idle",
+    "walk"
+   ]
+  },
+  {
+   "id": "cand:42",
+   "name": "貴婦",
+   "kind": "npc",
+   "code_ref": "js/candidates.js:71",
+   "description": "Tall noblewoman, fair skin, red lips. Black hair in a high bun with a gold crown. Lilac blouse, deep purple long skirt with gold trim and sash. Hands clasped elegantly. Full body, standing relaxed in a natural idle pose, clear readable silhouette at small size, ordinary person of a Song-dynasty Chinese town. Chinese wuxia, side-view pixel art game sprite",
+   "folk_sheet": "noble",
+   "townsfolk": true,
+   "towns": [
+    "mengfu"
+   ],
+   "pixellab": {
+    "tool": "create_character",
+    "mode": "v3",
+    "size": 48,
+    "view": "side"
+   },
+   "anims": [
+    "idle",
+    "walk"
+   ]
+  },
+  {
+   "id": "cand:43",
+   "name": "官老爺",
+   "kind": "npc",
+   "code_ref": "js/candidates.js:72",
+   "description": "Fat magistrate official, big belly, fair skin, moustache and goatee. Black official hat with side wings. Crimson official robe with a gold square rank badge and gold sash. Hands behind his back. Full body, standing relaxed in a natural idle pose, clear readable silhouette at small size, ordinary person of a Song-dynasty Chinese town. Chinese wuxia, side-view pixel art game sprite",
+   "folk_sheet": "official",
+   "townsfolk": true,
+   "towns": [
+    "mengfu"
+   ],
+   "pixellab": {
+    "tool": "create_character",
+    "mode": "v3",
+    "size": 48,
+    "view": "side"
+   },
+   "anims": [
+    "idle",
+    "walk"
+   ]
+  },
+  {
+   "id": "cand:44",
+   "name": "師爺",
+   "kind": "npc",
+   "code_ref": "js/candidates.js:73",
+   "description": "Thin magistrate's advisor, shrewd, warm skin, handlebar moustache and goatee. Black square cap. Dark green long robe, dark sash. Holds a small folding fan. Full body, standing relaxed in a natural idle pose, clear readable silhouette at small size, ordinary person of a Song-dynasty Chinese town. Chinese wuxia, side-view pixel art game sprite",
+   "folk_sheet": "advisor",
+   "townsfolk": true,
+   "towns": [
+    "mengfu"
+   ],
+   "pixellab": {
+    "tool": "create_character",
+    "mode": "v3",
+    "size": 48,
+    "view": "side"
+   },
+   "anims": [
+    "idle",
+    "walk"
+   ]
+  },
+  {
+   "id": "cand:45",
+   "name": "尼姑",
+   "kind": "npc",
+   "code_ref": "js/candidates.js:74",
+   "description": "Buddhist nun, fair skin, calm. White hood covering her head. Grey robe and long skirt, dark sash, red prayer beads. Palms together in prayer. Full body, standing relaxed in a natural idle pose, clear readable silhouette at small size, ordinary person of a Song-dynasty Chinese town. Chinese wuxia, side-view pixel art game sprite",
+   "folk_sheet": "nun",
+   "townsfolk": true,
+   "towns": [
+    "qianfo"
+   ],
+   "pixellab": {
+    "tool": "create_character",
+    "mode": "v3",
+    "size": 48,
+    "view": "side"
+   },
+   "anims": [
+    "idle",
+    "walk"
+   ]
+  },
+  {
+   "id": "cand:46",
+   "name": "胡商",
+   "kind": "npc",
+   "code_ref": "js/candidates.js:75",
+   "description": "Foreign Silk Road merchant, stocky, tan skin, full brown beard. White turban with a red jewel. Teal jacket with gold trim, mustard trousers, red sash. A purple cloth bundle. Full body, standing relaxed in a natural idle pose, clear readable silhouette at small size, ordinary person of a Song-dynasty Chinese town. Chinese wuxia, side-view pixel art game sprite",
+   "folk_sheet": "hushang",
+   "townsfolk": true,
+   "towns": [
+    "tingyu"
+   ],
+   "pixellab": {
+    "tool": "create_character",
+    "mode": "v3",
+    "size": 48,
+    "view": "side"
+   },
+   "anims": [
+    "idle",
+    "walk"
+   ]
+  },
+  {
+   "id": "cand:47",
+   "name": "說書人",
+   "kind": "npc",
+   "code_ref": "js/candidates.js:76",
+   "description": "Teahouse storyteller, average build, fair skin, black goatee. Black square scholar cap. Pale blue-grey long robe, slate sash. Holds a folding fan with gold rim. Full body, standing relaxed in a natural idle pose, clear readable silhouette at small size, ordinary person of a Song-dynasty Chinese town. Chinese wuxia, side-view pixel art game sprite",
+   "folk_sheet": "storyteller",
+   "townsfolk": true,
+   "towns": [
+    "tingyu"
+   ],
+   "pixellab": {
+    "tool": "create_character",
+    "mode": "v3",
+    "size": 48,
+    "view": "side"
+   },
+   "anims": [
+    "idle",
+    "walk"
+   ]
+  },
+  {
+   "id": "cand:48",
+   "name": "乞丐",
+   "kind": "npc",
+   "code_ref": "js/candidates.js:77",
+   "description": "Ragged old beggar, stooped, tan skin, moustache. Tattered grey-brown head wrap. Patched grey-brown rags, bare feet. Leans on a stick with a cloth bundle. Full body, standing relaxed in a natural idle pose, clear readable silhouette at small size, ordinary person of a Song-dynasty Chinese town. Chinese wuxia, side-view pixel art game sprite",
+   "folk_sheet": "beggar",
+   "townsfolk": true,
+   "towns": [
+    "tingyu"
+   ],
+   "pixellab": {
+    "tool": "create_character",
+    "mode": "v3",
+    "size": 48,
+    "view": "side"
+   },
+   "anims": [
+    "idle",
+    "walk"
+   ]
+  },
+  {
+   "id": "cand:49",
+   "name": "醉漢",
+   "kind": "npc",
+   "code_ref": "js/candidates.js:78",
+   "description": "Tipsy drunkard, slightly chubby, warm skin, red flushed cheeks, moustache. Black topknot. Dark red jacket, brown trousers, cream sash. A wine gourd at his hip, swaying. Full body, standing relaxed in a natural idle pose, clear readable silhouette at small size, ordinary person of a Song-dynasty Chinese town. Chinese wuxia, side-view pixel art game sprite",
+   "folk_sheet": "drunk",
+   "townsfolk": true,
+   "towns": [
+    "tingyu"
+   ],
+   "pixellab": {
+    "tool": "create_character",
+    "mode": "v3",
+    "size": 48,
+    "view": "side"
+   },
+   "anims": [
+    "idle",
+    "walk"
+   ]
+  },
+  {
+   "id": "cand:50",
+   "name": "俠女",
+   "kind": "npc",
+   "code_ref": "js/candidates.js:79",
+   "description": "Wandering swordswoman, slender, fair skin, red lips. Black hair in a ponytail with a pale blue headband. White top, steel-blue long skirt and sash. A straight sword at her side. Full body, standing relaxed in a natural idle pose, clear readable silhouette at small size, ordinary person of a Song-dynasty Chinese town. Chinese wuxia, side-view pixel art game sprite",
+   "folk_sheet": "xianv",
+   "townsfolk": true,
+   "towns": [
+    "hanjiang"
+   ],
+   "pixellab": {
+    "tool": "create_character",
+    "mode": "v3",
+    "size": 48,
+    "view": "side"
+   },
+   "anims": [
+    "idle",
+    "walk"
+   ]
+  }
+ ],
+ "backgrounds": [
+  {
+   "id": "sky_morning",
+   "used_by": [
+    "theme morning (longmen)"
+   ],
+   "layer": "far",
+   "size": [
+    384,
+    288
+   ],
+   "replaces": "sky-clouds.png recoloured",
+   "prompt": "Clear bright morning sky over mountains, deep blue at top fading to pale sky blue and white near the horizon, soft white cumulus clouds in horizontal bands, palette #3a5a8a #7aa0cc #cfe2f4 #ffffff. Chinese ink-wash landscape painting in pixel art, limited palette, soft gradients by dithering, no text.",
+   "pixellab": {
+    "tool": "create_image_pro",
+    "gen_size": [
+     384,
+     216
+    ]
+   },
+   "parallax": 0.02,
+   "screen_y": -50
+  },
+  {
+   "id": "sky_bamboo",
+   "used_by": [
+    "theme bamboo (r_bamboo)"
+   ],
+   "layer": "far",
+   "size": [
+    384,
+    288
+   ],
+   "replaces": "sky-clouds.png recoloured",
+   "prompt": "Fresh misty daytime sky, muted teal-blue at top fading to pale jade-white, thin drifting clouds, palette #3a5a6a #7aa0a8 #cfe2dc #ffffff. Chinese ink-wash landscape painting in pixel art, limited palette, soft gradients by dithering, no text.",
+   "pixellab": {
+    "tool": "create_image_pro",
+    "gen_size": [
+     384,
+     216
+    ]
+   },
+   "parallax": 0.02,
+   "screen_y": -50
+  },
+  {
+   "id": "sky_market",
+   "used_by": [
+    "theme market (tingyu)"
+   ],
+   "layer": "far",
+   "size": [
+    384,
+    288
+   ],
+   "replaces": "sky-clouds.png recoloured",
+   "prompt": "Bright warm afternoon sky, blue at top fading to warm cream near the horizon, puffy clouds, palette #4a6aa0 #94b4dc #f4ead4 #ffffff. Chinese ink-wash landscape painting in pixel art, limited palette, soft gradients by dithering, no text.",
+   "pixellab": {
+    "tool": "create_image_pro",
+    "gen_size": [
+     384,
+     216
+    ]
+   },
+   "parallax": 0.02,
+   "screen_y": -44
+  },
+  {
+   "id": "sky_river",
+   "used_by": [
+    "theme river (r_river)"
+   ],
+   "layer": "far",
+   "size": [
+    384,
+    288
+   ],
+   "replaces": "sky-clouds.png recoloured",
+   "prompt": "Hazy river-mist sunset sky, dusky violet at top through rose-red to warm orange and pale gold near the horizon, long streaked clouds, palette #3a2a4a #b0605a #f4b070 #fff0c8. Chinese ink-wash landscape painting in pixel art, limited palette, soft gradients by dithering, no text.",
+   "pixellab": {
+    "tool": "create_image_pro",
+    "gen_size": [
+     384,
+     216
+    ]
+   },
+   "parallax": 0.02,
+   "screen_y": -40
+  },
+  {
+   "id": "sky_lake",
+   "used_by": [
+    "theme lake (hanjiang)"
+   ],
+   "layer": "far",
+   "size": [
+    384,
+    288
+   ],
+   "replaces": "sky-clouds.png recoloured",
+   "prompt": "Soft misty daytime sky over a lake, steel blue at top fading to very pale blue-white, light rain-mist clouds, palette #4a6a8a #8aaac8 #dce8f4 #ffffff. Chinese ink-wash landscape painting in pixel art, limited palette, soft gradients by dithering, no text.",
+   "pixellab": {
+    "tool": "create_image_pro",
+    "gen_size": [
+     384,
+     216
+    ]
+   },
+   "parallax": 0.02,
+   "screen_y": -44
+  },
+  {
+   "id": "sky_snow",
+   "used_by": [
+    "theme snow (qianfo)"
+   ],
+   "layer": "far",
+   "size": [
+    384,
+    288
+   ],
+   "replaces": "sky-clouds.png recoloured",
+   "prompt": "Overcast snowy winter sky, slate blue-grey at top fading to near white, heavy soft clouds, falling-snow haze, palette #4a5a7a #8a9ab8 #d4dcea #ffffff. Chinese ink-wash landscape painting in pixel art, limited palette, soft gradients by dithering, no text.",
+   "pixellab": {
+    "tool": "create_image_pro",
+    "gen_size": [
+     384,
+     216
+    ]
+   },
+   "parallax": 0.02,
+   "screen_y": -40
+  },
+  {
+   "id": "sky_pass",
+   "used_by": [
+    "theme pass (r_falls)"
+   ],
+   "layer": "far",
+   "size": [
+    384,
+    288
+   ],
+   "replaces": "sky-clouds.png recoloured",
+   "prompt": "High clear mountain-pass sky, cool blue at top fading to bright white, thin high clouds, palette #4a6a96 #8aaed6 #e0eef8 #ffffff. Chinese ink-wash landscape painting in pixel art, limited palette, soft gradients by dithering, no text.",
+   "pixellab": {
+    "tool": "create_image_pro",
+    "gen_size": [
+     384,
+     216
+    ]
+   },
+   "parallax": 0.02,
+   "screen_y": -50
+  },
+  {
+   "id": "sky_dusk",
+   "used_by": [
+    "theme dusk (shoupo)"
+   ],
+   "layer": "far",
+   "size": [
+    384,
+    216
+   ],
+   "replaces": "rp-back.png recoloured",
+   "prompt": "Frontier dusk sky with distant red sandstone mesas on the horizon, plum at top through red-orange to pale gold, palette #3a1a2a #9a4a3c #f09a50 #ffe0a0. Chinese ink-wash landscape painting in pixel art, limited palette, soft gradients by dithering, no text.",
+   "pixellab": {
+    "tool": "create_image_pro",
+    "gen_size": [
+     384,
+     216
+    ]
+   },
+   "parallax": 0.02,
+   "screen_y": -24
+  },
+  {
+   "id": "sky_desert",
+   "used_by": [
+    "theme desert (r_red)"
+   ],
+   "layer": "far",
+   "size": [
+    384,
+    216
+   ],
+   "replaces": "rp-back.png recoloured",
+   "prompt": "Red-rock desert dusk sky with faint far mesas, violet-plum at top through brick red to amber, palette #2a1a30 #8a4a4a #e0905a #ffd8a0. Chinese ink-wash landscape painting in pixel art, limited palette, soft gradients by dithering, no text.",
+   "pixellab": {
+    "tool": "create_image_pro",
+    "gen_size": [
+     384,
+     216
+    ]
+   },
+   "parallax": 0.02,
+   "screen_y": -24
+  },
+  {
+   "id": "sky_ridge",
+   "used_by": [
+    "theme ridge (r_battle)"
+   ],
+   "layer": "far",
+   "size": [
+    384,
+    224
+   ],
+   "replaces": "sky-moon.png recoloured",
+   "prompt": "Dark foggy night sky over an ancient battlefield, near-black blue-green, a pale moon behind fog, palette #020305 #081016 #1a2a30 #5a7a80. Chinese ink-wash landscape painting in pixel art, limited palette, soft gradients by dithering, no text.",
+   "pixellab": {
+    "tool": "create_image_pro",
+    "gen_size": [
+     384,
+     216
+    ]
+   },
+   "parallax": 0.02,
+   "screen_y": -20,
+   "note": "render.js adds a moon halo for night themes"
+  },
+  {
+   "id": "sky_festival",
+   "used_by": [
+    "theme festival (mengfu)"
+   ],
+   "layer": "far",
+   "size": [
+    384,
+    224
+   ],
+   "replaces": "sky-moon.png recoloured",
+   "prompt": "Deep indigo night sky on the lantern festival, a large pale lavender full moon, faint stars, palette #04040e #16143a #3e3270 #e8dcff. Chinese ink-wash landscape painting in pixel art, limited palette, soft gradients by dithering, no text.",
+   "pixellab": {
+    "tool": "create_image_pro",
+    "gen_size": [
+     384,
+     216
+    ]
+   },
+   "parallax": 0.02,
+   "screen_y": -10,
+   "note": "sky lanterns are drawn in code over it (render.js drawSkyLanterns)"
+  },
+  {
+   "id": "mtn_far_morning",
+   "used_by": [
+    "theme morning (longmen)"
+   ],
+   "layer": "far",
+   "size": [
+    544,
+    160
+   ],
+   "replaces": "md-montain-far.png",
+   "prompt": "Distant misty blue mountain peaks, layered silhouettes fading into haze, transparent sky above, palette #4e6684 #6e88a8 #9ab2cc. Chinese ink-wash landscape painting in pixel art, limited palette, soft gradients by dithering, no text.",
+   "pixellab": {
+    "tool": "create_image_pro",
+    "gen_size": [
+     768,
+     336
+    ],
+    "post": "crop to the band, make the left/right edges wrap (repeats horizontally via tileX)"
+   },
+   "parallax": 0.04,
+   "screen_y": 10,
+   "transparent_top": true
+  },
+  {
+   "id": "mtn_far_coast",
+   "used_by": [
+    "theme bamboo (r_bamboo, inherits coast layers)"
+   ],
+   "layer": "far",
+   "size": [
+    544,
+    160
+   ],
+   "replaces": "md-montain-far.png",
+   "prompt": "Distant mauve-violet mountain peaks in dawn haze, transparent sky above, palette #5a4a6a #8a6a80 #c09aa0. Chinese ink-wash landscape painting in pixel art, limited palette, soft gradients by dithering, no text.",
+   "pixellab": {
+    "tool": "create_image_pro",
+    "gen_size": [
+     768,
+     336
+    ],
+    "post": "crop to the band, make the left/right edges wrap (repeats horizontally via tileX)"
+   },
+   "parallax": 0.04,
+   "screen_y": 18,
+   "transparent_top": true
+  },
+  {
+   "id": "mtn_far_snow",
+   "used_by": [
+    "theme snow (qianfo)"
+   ],
+   "layer": "far",
+   "size": [
+    544,
+    160
+   ],
+   "replaces": "md-montain-far.png",
+   "prompt": "Distant snow-capped peaks, pale blue-grey and white, transparent sky above, palette #7a8aa6 #a6b4ca #e4ecf6. Chinese ink-wash landscape painting in pixel art, limited palette, soft gradients by dithering, no text.",
+   "pixellab": {
+    "tool": "create_image_pro",
+    "gen_size": [
+     768,
+     336
+    ],
+    "post": "crop to the band, make the left/right edges wrap (repeats horizontally via tileX)"
+   },
+   "parallax": 0.04,
+   "screen_y": 14,
+   "transparent_top": true
+  },
+  {
+   "id": "mtn_far_pass",
+   "used_by": [
+    "theme pass (r_falls)"
+   ],
+   "layer": "far",
+   "size": [
+    544,
+    160
+   ],
+   "replaces": "md-montain-far.png",
+   "prompt": "Distant high blue mountain range, crisp ridgelines in haze, transparent sky above, palette #5a7290 #7a94b2 #a6bcd4. Chinese ink-wash landscape painting in pixel art, limited palette, soft gradients by dithering, no text.",
+   "pixellab": {
+    "tool": "create_image_pro",
+    "gen_size": [
+     768,
+     336
+    ],
+    "post": "crop to the band, make the left/right edges wrap (repeats horizontally via tileX)"
+   },
+   "parallax": 0.04,
+   "screen_y": 0,
+   "transparent_top": true
+  },
+  {
+   "id": "mtn_mid_morning",
+   "used_by": [
+    "theme morning (longmen)"
+   ],
+   "layer": "mid",
+   "size": [
+    768,
+    160
+   ],
+   "replaces": "md-mountains.png",
+   "prompt": "Rolling green-grey mid-distance mountains with pine-dotted slopes and drifting mist, transparent above, palette #2e4a52 #4a6a66 #7a9a84. Chinese ink-wash landscape painting in pixel art, limited palette, soft gradients by dithering, no text.",
+   "pixellab": {
+    "tool": "create_image_pro",
+    "gen_size": [
+     768,
+     336
+    ],
+    "post": "crop to the band, make the left/right edges wrap (repeats horizontally via tileX)"
+   },
+   "parallax": 0.12,
+   "screen_y": 40,
+   "transparent_top": true
+  },
+  {
+   "id": "mtn_mid_coast",
+   "used_by": [
+    "theme bamboo (r_bamboo)"
+   ],
+   "layer": "mid",
+   "size": [
+    768,
+    160
+   ],
+   "replaces": "md-mountains.png",
+   "prompt": "Mid-distance grey-green hills with soft mist bands, transparent above, palette #3a4a50 #5a6a62 #8a9a7e. Chinese ink-wash landscape painting in pixel art, limited palette, soft gradients by dithering, no text.",
+   "pixellab": {
+    "tool": "create_image_pro",
+    "gen_size": [
+     768,
+     336
+    ],
+    "post": "crop to the band, make the left/right edges wrap (repeats horizontally via tileX)"
+   },
+   "parallax": 0.12,
+   "screen_y": 44,
+   "transparent_top": true
+  },
+  {
+   "id": "mtn_mid_market",
+   "used_by": [
+    "theme market (tingyu)"
+   ],
+   "layer": "mid",
+   "size": [
+    768,
+    160
+   ],
+   "replaces": "md-mountains.png",
+   "prompt": "Pale grey-blue mountains behind a market town, softened by afternoon haze, transparent above, palette #6a7a8e #8a9aac #b4c0cc. Chinese ink-wash landscape painting in pixel art, limited palette, soft gradients by dithering, no text.",
+   "pixellab": {
+    "tool": "create_image_pro",
+    "gen_size": [
+     768,
+     336
+    ],
+    "post": "crop to the band, make the left/right edges wrap (repeats horizontally via tileX)"
+   },
+   "parallax": 0.08,
+   "screen_y": 46,
+   "transparent_top": true
+  },
+  {
+   "id": "mtn_mid_river",
+   "used_by": [
+    "theme river (r_river)",
+    "theme lake (hanjiang)"
+   ],
+   "layer": "mid",
+   "size": [
+    768,
+    160
+   ],
+   "replaces": "md-mountains.png",
+   "prompt": "Dusky mauve mountains across a wide river, ink-wash silhouettes in evening mist, transparent above, palette #4a3a4e #7a5a62 #b08a7a. Chinese ink-wash landscape painting in pixel art, limited palette, soft gradients by dithering, no text.",
+   "pixellab": {
+    "tool": "create_image_pro",
+    "gen_size": [
+     768,
+     336
+    ],
+    "post": "crop to the band, make the left/right edges wrap (repeats horizontally via tileX)"
+   },
+   "parallax": 0.08,
+   "screen_y": 40,
+   "transparent_top": true,
+   "note": "the sea/river band below (render.js drawSea) stays code-drawn"
+  },
+  {
+   "id": "mtn_mid_snow",
+   "used_by": [
+    "theme snow (qianfo)"
+   ],
+   "layer": "mid",
+   "size": [
+    768,
+    160
+   ],
+   "replaces": "md-mountains.png",
+   "prompt": "Snow-covered mid mountains with dark rock showing, cold blue-white, transparent above, palette #5a6a86 #8a9ab4 #dce6f2. Chinese ink-wash landscape painting in pixel art, limited palette, soft gradients by dithering, no text.",
+   "pixellab": {
+    "tool": "create_image_pro",
+    "gen_size": [
+     768,
+     336
+    ],
+    "post": "crop to the band, make the left/right edges wrap (repeats horizontally via tileX)"
+   },
+   "parallax": 0.12,
+   "screen_y": 46,
+   "transparent_top": true
+  },
+  {
+   "id": "crags_pass",
+   "used_by": [
+    "theme pass (r_falls)"
+   ],
+   "layer": "mid",
+   "size": [
+    384,
+    180
+   ],
+   "replaces": "crags.png",
+   "prompt": "Jagged grey-green rock crags and cliffs with a few clinging pines, Huangshan style, transparent above, palette #2a3a44 #4a5e66 #7a9090. Chinese ink-wash landscape painting in pixel art, limited palette, soft gradients by dithering, no text.",
+   "pixellab": {
+    "tool": "create_image_pro",
+    "gen_size": [
+     384,
+     180
+    ]
+   },
+   "parallax": 0.1,
+   "screen_y": 40,
+   "transparent_top": true
+  },
+  {
+   "id": "trees_morning",
+   "used_by": [
+    "theme morning (longmen)"
+   ],
+   "layer": "mid",
+   "size": [
+    768,
+    160
+   ],
+   "replaces": "md-trees.png",
+   "prompt": "Line of dense green broadleaf and pine treetops in the near-mid distance, transparent above, palette #163024 #244a32 #3e6e44. Chinese ink-wash landscape painting in pixel art, limited palette, soft gradients by dithering, no text.",
+   "pixellab": {
+    "tool": "create_image_pro",
+    "gen_size": [
+     768,
+     336
+    ],
+    "post": "crop to the band, make the left/right edges wrap (repeats horizontally via tileX)"
+   },
+   "parallax": 0.3,
+   "screen_y": 64,
+   "transparent_top": true
+  },
+  {
+   "id": "trees_bamboo",
+   "used_by": [
+    "theme bamboo (r_bamboo)"
+   ],
+   "layer": "mid",
+   "size": [
+    768,
+    160
+   ],
+   "replaces": "md-trees.png (coast stops)",
+   "prompt": "Dense green bamboo grove canopy and tall bamboo stems in the mid distance, transparent above, palette #1a2e1e #2a4a2c #4a7442. Chinese ink-wash landscape painting in pixel art, limited palette, soft gradients by dithering, no text.",
+   "pixellab": {
+    "tool": "create_image_pro",
+    "gen_size": [
+     768,
+     336
+    ],
+    "post": "crop to the band, make the left/right edges wrap (repeats horizontally via tileX)"
+   },
+   "parallax": 0.3,
+   "screen_y": 66,
+   "transparent_top": true,
+   "note": "near bamboo stalks stay as props (props.js bamboo)"
+  },
+  {
+   "id": "trees_snow",
+   "used_by": [
+    "theme snow (qianfo)"
+   ],
+   "layer": "mid",
+   "size": [
+    768,
+    160
+   ],
+   "replaces": "md-trees.png",
+   "prompt": "Snow-laden pine treeline, dark blue-grey trees with white snow, transparent above, palette #2a3444 #4a5a6e #a8b8cc. Chinese ink-wash landscape painting in pixel art, limited palette, soft gradients by dithering, no text.",
+   "pixellab": {
+    "tool": "create_image_pro",
+    "gen_size": [
+     768,
+     336
+    ],
+    "post": "crop to the band, make the left/right edges wrap (repeats horizontally via tileX)"
+   },
+   "parallax": 0.3,
+   "screen_y": 70,
+   "transparent_top": true
+  },
+  {
+   "id": "trees_pass",
+   "used_by": [
+    "theme pass (r_falls)"
+   ],
+   "layer": "mid",
+   "size": [
+    768,
+    160
+   ],
+   "replaces": "md-trees.png",
+   "prompt": "Dark green mountain pine forest line, transparent above, palette #122a1e #20402c #3a6440. Chinese ink-wash landscape painting in pixel art, limited palette, soft gradients by dithering, no text.",
+   "pixellab": {
+    "tool": "create_image_pro",
+    "gen_size": [
+     768,
+     336
+    ],
+    "post": "crop to the band, make the left/right edges wrap (repeats horizontally via tileX)"
+   },
+   "parallax": 0.3,
+   "screen_y": 72,
+   "transparent_top": true
+  },
+  {
+   "id": "redrock_mid_dusk",
+   "used_by": [
+    "theme dusk (shoupo)"
+   ],
+   "layer": "mid",
+   "size": [
+    512,
+    240
+   ],
+   "replaces": "rp-middle.png",
+   "prompt": "Red sandstone mesas and buttes in dusk light, dark maroon silhouettes, transparent sky, palette #2a1418 #5e3024 #9a5a3a. Chinese ink-wash landscape painting in pixel art, limited palette, soft gradients by dithering, no text.",
+   "pixellab": {
+    "tool": "create_image_pro",
+    "gen_size": [
+     768,
+     336
+    ],
+    "post": "crop to the band, make the left/right edges wrap (repeats horizontally via tileX)"
+   },
+   "parallax": 0.08,
+   "screen_y": 0,
+   "transparent_top": true
+  },
+  {
+   "id": "redrock_near_dusk",
+   "used_by": [
+    "theme dusk (shoupo)"
+   ],
+   "layer": "near",
+   "size": [
+    512,
+    240
+   ],
+   "replaces": "rp-near.png",
+   "prompt": "Near red rock outcrops and dry scrub, darker maroon-brown, transparent sky, palette #1a0c10 #381c18 #683a2a. Chinese ink-wash landscape painting in pixel art, limited palette, soft gradients by dithering, no text.",
+   "pixellab": {
+    "tool": "create_image_pro",
+    "gen_size": [
+     768,
+     336
+    ],
+    "post": "crop to the band, make the left/right edges wrap (repeats horizontally via tileX)"
+   },
+   "parallax": 0.2,
+   "screen_y": 26,
+   "transparent_top": true
+  },
+  {
+   "id": "redrock_mid_desert",
+   "used_by": [
+    "theme desert (r_red)"
+   ],
+   "layer": "mid",
+   "size": [
+    512,
+    240
+   ],
+   "replaces": "rp-middle.png",
+   "prompt": "Red canyon cliffs of the Tyrant Dragon crag, dusky silhouettes, transparent sky, palette #2a1418 #5e3024 #9a5a3a. Chinese ink-wash landscape painting in pixel art, limited palette, soft gradients by dithering, no text.",
+   "pixellab": {
+    "tool": "create_image_pro",
+    "gen_size": [
+     768,
+     336
+    ],
+    "post": "crop to the band, make the left/right edges wrap (repeats horizontally via tileX)"
+   },
+   "parallax": 0.08,
+   "screen_y": 6,
+   "transparent_top": true,
+   "note": "same stops as dusk; can share the dusk image if offset y differs"
+  },
+  {
+   "id": "redrock_near_desert",
+   "used_by": [
+    "theme desert (r_red)"
+   ],
+   "layer": "near",
+   "size": [
+    512,
+    240
+   ],
+   "replaces": "rp-near.png",
+   "prompt": "Near red boulders and dead shrubs, transparent sky, palette #1a0c10 #381c18 #683a2a. Chinese ink-wash landscape painting in pixel art, limited palette, soft gradients by dithering, no text.",
+   "pixellab": {
+    "tool": "create_image_pro",
+    "gen_size": [
+     768,
+     336
+    ],
+    "post": "crop to the band, make the left/right edges wrap (repeats horizontally via tileX)"
+   },
+   "parallax": 0.22,
+   "screen_y": 34,
+   "transparent_top": true
+  },
+  {
+   "id": "forest_back_ridge",
+   "used_by": [
+    "theme ridge (r_battle)"
+   ],
+   "layer": "mid",
+   "size": [
+    384,
+    160
+   ],
+   "replaces": "fo-back-trees.png",
+   "prompt": "Far layer of dark misty dead forest on an old battlefield at night, blue-green fog, transparent top, palette #03080c #0b1c24 #26464e. Chinese ink-wash landscape painting in pixel art, limited palette, soft gradients by dithering, no text.",
+   "pixellab": {
+    "tool": "create_image_pro",
+    "gen_size": [
+     384,
+     160
+    ]
+   },
+   "parallax": 0.12,
+   "screen_y": 24,
+   "transparent_top": true
+  },
+  {
+   "id": "forest_mid_ridge",
+   "used_by": [
+    "theme ridge (r_battle)"
+   ],
+   "layer": "mid",
+   "size": [
+    384,
+    160
+   ],
+   "replaces": "fo-middle-trees.png",
+   "prompt": "Middle layer of dark twisted trees in fog, darker, transparent top, palette #020509 #071219 #173038. Chinese ink-wash landscape painting in pixel art, limited palette, soft gradients by dithering, no text.",
+   "pixellab": {
+    "tool": "create_image_pro",
+    "gen_size": [
+     384,
+     160
+    ]
+   },
+   "parallax": 0.28,
+   "screen_y": 24,
+   "transparent_top": true
+  },
+  {
+   "id": "forest_front_ridge",
+   "used_by": [
+    "theme ridge (r_battle)"
+   ],
+   "layer": "near",
+   "size": [
+    384,
+    160
+   ],
+   "replaces": "fo-front-trees.png",
+   "prompt": "Front layer of near-black tree trunks and hanging branches framing the view, transparent top, palette #000102 #02060a #0c1a20. Chinese ink-wash landscape painting in pixel art, limited palette, soft gradients by dithering, no text.",
+   "pixellab": {
+    "tool": "create_image_pro",
+    "gen_size": [
+     384,
+     160
+    ]
+   },
+   "parallax": 0.5,
+   "screen_y": 24,
+   "transparent_top": true
+  },
+  {
+   "id": "pagodas_market",
+   "used_by": [
+    "theme market (tingyu)"
+   ],
+   "layer": "mid",
+   "size": [
+    768,
+    120
+   ],
+   "replaces": "code: props.js pagoda via render.js drawBackdrop L.pagodas",
+   "prompt": "Three distant multi-storey Chinese pagodas and town rooftops as flat grey-blue silhouettes #7a8494, transparent background. Chinese ink-wash landscape painting in pixel art, limited palette, soft gradients by dithering, no text.",
+   "pixellab": {
+    "tool": "create_image_pro",
+    "gen_size": [
+     768,
+     336
+    ],
+    "post": "crop to the band, make the left/right edges wrap (repeats horizontally via tileX)"
+   },
+   "parallax": 0.15,
+   "screen_y": 132,
+   "transparent_top": true
+  },
+  {
+   "id": "palace_festival",
+   "used_by": [
+    "theme festival (mengfu)"
+   ],
+   "layer": "mid",
+   "size": [
+    640,
+    120
+   ],
+   "replaces": "code: render.js palaceLayer",
+   "prompt": "Night silhouette of the imperial capital: crenellated city wall, two gate towers with curved roofs and a central pagoda, deep indigo #120e20-#221c3c, a few warm lit windows #ffb860, transparent above. Chinese ink-wash landscape painting in pixel art, limited palette, soft gradients by dithering, no text.",
+   "pixellab": {
+    "tool": "create_image_pro",
+    "gen_size": [
+     768,
+     336
+    ],
+    "post": "crop to the band, make the left/right edges wrap (repeats horizontally via tileX)"
+   },
+   "parallax": 0.1,
+   "screen_y": 64,
+   "transparent_top": true
+  },
+  {
+   "id": "house_hall",
+   "used_by": [
+    "every town (render.js drawProps t:'house', kind hall)"
+   ],
+   "layer": "ground",
+   "size": [
+    222,
+    200
+   ],
+   "replaces": "env/houses.png walls + art.js paintRoof/buildHouse roof",
+   "prompt": "Side view of a two-storey Chinese inn hall with a lower middle eave, wooden lattice windows, a wide doorway, plaster walls with dark timber frame, red corner posts, curved grey tiled roof with upturned eaves, ridge ornaments; neutral mid-grey palette so the game can recolour it per theme (walls/roof stops in THEMES), transparent background. Chinese ink-wash landscape painting in pixel art, limited palette, soft gradients by dithering, no text.",
+   "pixellab": {
+    "tool": "create_image_pro",
+    "gen_size": [
+     222,
+     200
+    ]
+   },
+   "recolour": true,
+   "door_note": "door x and eave y are read from WALLS in js/art.js:62; keep the door at the same relative x or update WALLS"
+  },
+  {
+   "id": "house_shop",
+   "used_by": [
+    "every town (render.js drawProps t:'house', kind shop)"
+   ],
+   "layer": "ground",
+   "size": [
+    233,
+    132
+   ],
+   "replaces": "env/houses.png walls + art.js paintRoof/buildHouse roof",
+   "prompt": "Side view of a wide single-storey Chinese shopfront with open counter and a door, plaster walls with dark timber frame, red corner posts, curved grey tiled roof with upturned eaves, ridge ornaments; neutral mid-grey palette so the game can recolour it per theme (walls/roof stops in THEMES), transparent background. Chinese ink-wash landscape painting in pixel art, limited palette, soft gradients by dithering, no text.",
+   "pixellab": {
+    "tool": "create_image_pro",
+    "gen_size": [
+     233,
+     132
+    ]
+   },
+   "recolour": true,
+   "door_note": "door x and eave y are read from WALLS in js/art.js:62; keep the door at the same relative x or update WALLS"
+  },
+  {
+   "id": "house_hut",
+   "used_by": [
+    "every town (render.js drawProps t:'house', kind hut)"
+   ],
+   "layer": "ground",
+   "size": [
+    174,
+    166
+   ],
+   "replaces": "env/houses.png walls + art.js paintRoof/buildHouse roof",
+   "prompt": "Side view of a small humble Chinese village house with a door and small window, plaster walls with dark timber frame, red corner posts, curved grey tiled roof with upturned eaves, ridge ornaments; neutral mid-grey palette so the game can recolour it per theme (walls/roof stops in THEMES), transparent background. Chinese ink-wash landscape painting in pixel art, limited palette, soft gradients by dithering, no text.",
+   "pixellab": {
+    "tool": "create_image_pro",
+    "gen_size": [
+     174,
+     166
+    ]
+   },
+   "recolour": true,
+   "door_note": "door x and eave y are read from WALLS in js/art.js:62; keep the door at the same relative x or update WALLS"
+  },
+  {
+   "id": "house_cottage",
+   "used_by": [
+    "every town (render.js drawProps t:'house', kind cottage)"
+   ],
+   "layer": "ground",
+   "size": [
+    174,
+    120
+   ],
+   "replaces": "env/houses.png walls + art.js paintRoof/buildHouse roof",
+   "prompt": "Side view of a low small Chinese cottage with a door, plaster walls with dark timber frame, red corner posts, curved grey tiled roof with upturned eaves, ridge ornaments; neutral mid-grey palette so the game can recolour it per theme (walls/roof stops in THEMES), transparent background. Chinese ink-wash landscape painting in pixel art, limited palette, soft gradients by dithering, no text.",
+   "pixellab": {
+    "tool": "create_image_pro",
+    "gen_size": [
+     174,
+     120
+    ]
+   },
+   "recolour": true,
+   "door_note": "door x and eave y are read from WALLS in js/art.js:62; keep the door at the same relative x or update WALLS"
+  },
+  {
+   "id": "tower_redrock",
+   "used_by": [
+    "t_baolong 暴龍崖"
+   ],
+   "layer": "far",
+   "size": [
+    400,
+    216
+   ],
+   "replaces": "code: js/tower.js paintTower (style redrock)",
+   "prompt": "Seamlessly vertically tileable wall panel, the inside of a red rock spire: layered red sandstone strata with ragged edges, wind streaks, a spiral ledge path, palette #5a2418 #8a4030 #b0644a #d88a64, sky #3a1a2a-#ffe0a0. Chinese ink-wash landscape painting in pixel art, limited palette, soft gradients by dithering, no text.",
+   "pixellab": {
+    "tool": "create_image_pro",
+    "gen_size": [
+     400,
+     216
+    ],
+    "post": "make top and bottom edges wrap; tower.js paints a 400 x (floors*FH) canvas"
+   },
+   "tileable": "vertical"
+  },
+  {
+   "id": "tower_watch",
+   "used_by": [
+    "t_watch 黑風寨寨樓"
+   ],
+   "layer": "far",
+   "size": [
+    400,
+    216
+   ],
+   "replaces": "code: js/tower.js paintTower (style watch)",
+   "prompt": "Seamlessly vertically tileable wall panel, inside a timber bandit watchtower at night: four great wooden posts, diagonal cross braces, plank walls with gaps, storm outside, palette #2a1c12 #4a3220 #6a4a2e #9a7448. Chinese ink-wash landscape painting in pixel art, limited palette, soft gradients by dithering, no text.",
+   "pixellab": {
+    "tool": "create_image_pro",
+    "gen_size": [
+     400,
+     216
+    ],
+    "post": "make top and bottom edges wrap; tower.js paints a 400 x (floors*FH) canvas"
+   },
+   "tileable": "vertical"
+  },
+  {
+   "id": "tower_cave",
+   "used_by": [
+    "t_cave 黑風洞"
+   ],
+   "layer": "far",
+   "size": [
+    400,
+    216
+   ],
+   "replaces": "code: js/tower.js paintTower (style cave)",
+   "prompt": "Seamlessly vertically tileable wall panel, a dark cave shaft: rough blue-black rock walls, stalactites, faint violet glowing fungus, palette #06060a #141420 #24243a #3a3a5a, glow #b070ff. Chinese ink-wash landscape painting in pixel art, limited palette, soft gradients by dithering, no text.",
+   "pixellab": {
+    "tool": "create_image_pro",
+    "gen_size": [
+     400,
+     216
+    ],
+    "post": "make top and bottom edges wrap; tower.js paints a 400 x (floors*FH) canvas"
+   },
+   "tileable": "vertical"
+  },
+  {
+   "id": "tower_pagoda",
+   "used_by": [
+    "t_pagoda 千佛塔"
+   ],
+   "layer": "far",
+   "size": [
+    400,
+    216
+   ],
+   "replaces": "code: js/tower.js paintTower (style pagoda)",
+   "prompt": "Seamlessly vertically tileable wall panel, inside a Buddhist pagoda: plastered red-brown walls between red lacquer pillars, a green and gold painted frieze, a small gilt Buddha in a niche, palette #3a1410 #6a2418 #8a3a24 #c86a3a, pillars #a01a14. Chinese ink-wash landscape painting in pixel art, limited palette, soft gradients by dithering, no text.",
+   "pixellab": {
+    "tool": "create_image_pro",
+    "gen_size": [
+     400,
+     216
+    ],
+    "post": "make top and bottom edges wrap; tower.js paints a 400 x (floors*FH) canvas"
+   },
+   "tileable": "vertical"
+  },
+  {
+   "id": "tower_falls",
+   "used_by": [
+    "t_falls 天機瀑布"
+   ],
+   "layer": "far",
+   "size": [
+    400,
+    216
+   ],
+   "replaces": "code: js/tower.js paintTower (style falls)",
+   "prompt": "Seamlessly vertically tileable wall panel, a wet mossy cliff face beside a waterfall: dark green-grey rock with moss on the left two thirds, the waterfall on the right third, palette #1a2420 #2e3e36 #4a5e52 #7a9080, water #3a7ab8 #7ab8e8 #e8f8ff. Chinese ink-wash landscape painting in pixel art, limited palette, soft gradients by dithering, no text.",
+   "pixellab": {
+    "tool": "create_image_pro",
+    "gen_size": [
+     400,
+     216
+    ],
+    "post": "make top and bottom edges wrap; tower.js paints a 400 x (floors*FH) canvas"
+   },
+   "tileable": "vertical"
+  },
+  {
+   "id": "tiles_stone",
+   "type": "sidescroller_tileset",
+   "used_by": [
+    "market",
+    "festival",
+    "highway",
+    "rain"
+   ],
+   "layer": "ground",
+   "size": [
+    64,
+    40
+   ],
+   "tile_size": 16,
+   "lower_description": "grey flagstone paving, staggered rectangular stones",
+   "transition_description": "worn stone edge",
+   "description": "Town street of staggered grey flagstones with dark grooves, a light top edge; recoloured per theme (market, festival)",
+   "replaces": "js/art.js:146 style stone",
+   "pixellab": {
+    "tool": "create_sidescroller_tileset",
+    "mode": "pro",
+    "tile_size": {
+     "width": 16,
+     "height": 16
+    }
+   }
+  },
+  {
+   "id": "tiles_grass",
+   "type": "sidescroller_tileset",
+   "used_by": [
+    "morning",
+    "bamboo",
+    "coast",
+    "river",
+    "lake"
+   ],
+   "layer": "ground",
+   "size": [
+    64,
+    40
+   ],
+   "tile_size": 16,
+   "lower_description": "packed brown earth with pebbles",
+   "transition_description": "short green grass tufts",
+   "description": "Earth with a grass-tuft top band; morning, coast/bamboo, river/lake",
+   "replaces": "js/art.js:155 style grass",
+   "pixellab": {
+    "tool": "create_sidescroller_tileset",
+    "mode": "pro",
+    "tile_size": {
+     "width": 16,
+     "height": 16
+    }
+   }
+  },
+  {
+   "id": "tiles_dirt",
+   "type": "sidescroller_tileset",
+   "used_by": [
+    "pass",
+    "ridge",
+    "storm"
+   ],
+   "layer": "ground",
+   "size": [
+    64,
+    40
+   ],
+   "tile_size": 16,
+   "lower_description": "packed dark earth with pebbles and cracks",
+   "transition_description": "dry dirt crust",
+   "description": "Plain dirt road; pass, ridge, storm",
+   "replaces": "js/art.js:155 style dirt",
+   "pixellab": {
+    "tool": "create_sidescroller_tileset",
+    "mode": "pro",
+    "tile_size": {
+     "width": 16,
+     "height": 16
+    }
+   }
+  },
+  {
+   "id": "tiles_sand",
+   "type": "sidescroller_tileset",
+   "used_by": [
+    "dusk",
+    "desert",
+    "dawn"
+   ],
+   "layer": "ground",
+   "size": [
+    64,
+    40
+   ],
+   "tile_size": 16,
+   "lower_description": "fine desert sand with ripples",
+   "transition_description": "light sand crust",
+   "description": "Red-gold sand; dusk, desert, dawn",
+   "replaces": "js/art.js:159 style sand",
+   "pixellab": {
+    "tool": "create_sidescroller_tileset",
+    "mode": "pro",
+    "tile_size": {
+     "width": 16,
+     "height": 16
+    }
+   }
+  },
+  {
+   "id": "tiles_snow",
+   "type": "sidescroller_tileset",
+   "used_by": [
+    "snow",
+    "snowpass"
+   ],
+   "layer": "ground",
+   "size": [
+    64,
+    40
+   ],
+   "tile_size": 16,
+   "lower_description": "frozen earth under snow",
+   "transition_description": "thick white snow cover",
+   "description": "Snow ground with a bright white top; snow, snowpass",
+   "replaces": "js/art.js:165 style snow",
+   "pixellab": {
+    "tool": "create_sidescroller_tileset",
+    "mode": "pro",
+    "tile_size": {
+     "width": 16,
+     "height": 16
+    }
+   }
+  },
+  {
+   "id": "tiles_planks",
+   "type": "sidescroller_tileset",
+   "used_by": [
+    "hanjiang (groundAlt)"
+   ],
+   "layer": "ground",
+   "size": [
+    64,
+    40
+   ],
+   "tile_size": 16,
+   "lower_description": "weathered wooden boardwalk planks on posts",
+   "transition_description": "plank edge",
+   "description": "Pier planks over water with posts below; hanjiang groundAlt x 900-1800",
+   "replaces": "js/art.js:161 style planks",
+   "pixellab": {
+    "tool": "create_sidescroller_tileset",
+    "mode": "pro",
+    "tile_size": {
+     "width": 16,
+     "height": 16
+    }
+   }
+  },
+  {
+   "id": "tiles_wood",
+   "type": "sidescroller_tileset",
+   "used_by": [
+    "towers"
+   ],
+   "layer": "ground",
+   "size": [
+    64,
+    40
+   ],
+   "tile_size": 16,
+   "lower_description": "horizontal wooden floorboards",
+   "transition_description": "plank edge",
+   "description": "Timber floor (tower floors in watch/pagoda use similar planks)",
+   "replaces": "js/art.js:169 style wood",
+   "pixellab": {
+    "tool": "create_sidescroller_tileset",
+    "mode": "pro",
+    "tile_size": {
+     "width": 16,
+     "height": 16
+    }
+   }
+  },
+  {
+   "id": "roof_grey",
+   "type": "sidescroller_tileset",
+   "used_by": [
+    "ROOF.grey and variants (js/world.js:7)"
+   ],
+   "layer": "ground",
+   "size": [
+    64,
+    32
+   ],
+   "tile_size": 16,
+   "lower_description": "dark grey glazed clay roof tiles in vertical grooves with a row of round tile ends",
+   "transition_description": "curved ridge with upturned eave ends",
+   "description": "Chinese roof surface for houses/paifang/gate towers, now js/art.js:69 paintRoof; ridge, curled eave tips and tile-end row must be kept as separate pieces (left eave, middle, right eave, ridge cap).",
+   "replaces": "js/art.js:69 paintRoof (style grey)",
+   "pixellab": {
+    "tool": "create_sidescroller_tileset",
+    "mode": "pro",
+    "tile_size": {
+     "width": 16,
+     "height": 16
+    },
+    "alt": "create_image_pro roof strips 3-slice"
+   }
+  },
+  {
+   "id": "roof_thatch",
+   "type": "sidescroller_tileset",
+   "used_by": [
+    "ROOF.thatch and variants (js/world.js:7)"
+   ],
+   "layer": "ground",
+   "size": [
+    64,
+    32
+   ],
+   "tile_size": 16,
+   "lower_description": "golden-brown straw thatch in wavy bands",
+   "transition_description": "curved ridge with upturned eave ends",
+   "description": "Chinese roof surface for houses/paifang/gate towers, now js/art.js:69 paintRoof; ridge, curled eave tips and tile-end row must be kept as separate pieces (left eave, middle, right eave, ridge cap).",
+   "replaces": "js/art.js:69 paintRoof (style thatch)",
+   "pixellab": {
+    "tool": "create_sidescroller_tileset",
+    "mode": "pro",
+    "tile_size": {
+     "width": 16,
+     "height": 16
+    },
+    "alt": "create_image_pro roof strips 3-slice"
+   }
+  },
+  {
+   "id": "roof_snow",
+   "type": "sidescroller_tileset",
+   "used_by": [
+    "ROOF.snow and variants (js/world.js:7)"
+   ],
+   "layer": "ground",
+   "size": [
+    64,
+    32
+   ],
+   "tile_size": 16,
+   "lower_description": "grey roof tiles with snow on top and icicles",
+   "transition_description": "curved ridge with upturned eave ends",
+   "description": "Chinese roof surface for houses/paifang/gate towers, now js/art.js:69 paintRoof; ridge, curled eave tips and tile-end row must be kept as separate pieces (left eave, middle, right eave, ridge cap).",
+   "replaces": "js/art.js:69 paintRoof (style snow)",
+   "pixellab": {
+    "tool": "create_sidescroller_tileset",
+    "mode": "pro",
+    "tile_size": {
+     "width": 16,
+     "height": 16
+    },
+    "alt": "create_image_pro roof strips 3-slice"
+   }
+  },
+  {
+   "id": "roof_jade",
+   "type": "sidescroller_tileset",
+   "used_by": [
+    "ROOF.jade and variants (js/world.js:7)"
+   ],
+   "layer": "ground",
+   "size": [
+    64,
+    32
+   ],
+   "tile_size": 16,
+   "lower_description": "dark jade-green glazed tiles with a gold pearl ornament",
+   "transition_description": "curved ridge with upturned eave ends",
+   "description": "Chinese roof surface for houses/paifang/gate towers, now js/art.js:69 paintRoof; ridge, curled eave tips and tile-end row must be kept as separate pieces (left eave, middle, right eave, ridge cap).",
+   "replaces": "js/art.js:69 paintRoof (style jade)",
+   "pixellab": {
+    "tool": "create_sidescroller_tileset",
+    "mode": "pro",
+    "tile_size": {
+     "width": 16,
+     "height": 16
+    },
+    "alt": "create_image_pro roof strips 3-slice"
+   }
+  },
+  {
+   "id": "roof_gold",
+   "type": "sidescroller_tileset",
+   "used_by": [
+    "ROOF.gold and variants (js/world.js:7)"
+   ],
+   "layer": "ground",
+   "size": [
+    64,
+    32
+   ],
+   "tile_size": 16,
+   "lower_description": "imperial golden-yellow glazed tiles",
+   "transition_description": "curved ridge with upturned eave ends",
+   "description": "Chinese roof surface for houses/paifang/gate towers, now js/art.js:69 paintRoof; ridge, curled eave tips and tile-end row must be kept as separate pieces (left eave, middle, right eave, ridge cap).",
+   "replaces": "js/art.js:69 paintRoof (style gold)",
+   "pixellab": {
+    "tool": "create_sidescroller_tileset",
+    "mode": "pro",
+    "tile_size": {
+     "width": 16,
+     "height": 16
+    },
+    "alt": "create_image_pro roof strips 3-slice"
+   }
+  },
+  {
+   "id": "roof_night",
+   "type": "sidescroller_tileset",
+   "used_by": [
+    "ROOF.night and variants (js/world.js:7)"
+   ],
+   "layer": "ground",
+   "size": [
+    64,
+    32
+   ],
+   "tile_size": 16,
+   "lower_description": "near-black blue tiles at night",
+   "transition_description": "curved ridge with upturned eave ends",
+   "description": "Chinese roof surface for houses/paifang/gate towers, now js/art.js:69 paintRoof; ridge, curled eave tips and tile-end row must be kept as separate pieces (left eave, middle, right eave, ridge cap).",
+   "replaces": "js/art.js:69 paintRoof (style night)",
+   "pixellab": {
+    "tool": "create_sidescroller_tileset",
+    "mode": "pro",
+    "tile_size": {
+     "width": 16,
+     "height": 16
+    },
+    "alt": "create_image_pro roof strips 3-slice"
+   }
+  }
+ ],
+ "notes": {
+  "sizes": "Humans are ~30x43 px idle (hero_shoulder.png 4 frames 30x43, anchor feet at x12+?/y43) and up to 81x41 in the attack row. Generate humans with create_character mode v3 size 48, view 'side', then use the east-facing frames (the code mirrors for west; js/render.js finishActor scale(-1,1)). 48 px canvas gives ~40-44 px tall figures: keep 1:1, the game only does whole-pixel scaling.",
+  "current_rows": {
+   "hero.png (js/anim.js:4 A, cut by js/render.js:448 drawHuman: drawImage(C.sheet, f*a.w, a.y, a.w, a.h))": {
+    "idle": "hero_shoulder.png 4 frames 30x43 (js/cast.js:16 HEADO/IDLE_EYE, drawn by drawFigure js/cast.js:716, arm+weapon+fist drawn in code at POSES fist point)",
+    "run": "y43 48x45 x12 @16fps",
+    "jump": "y88 52x74 x5 @10fps (field only)",
+    "attack": "y162 81x41 x6 @22fps (hit on frame 3, blade drawn in code on frames 2-3)",
+    "crouch": "y203 33x39 x3 @12fps (battle defend = frame 1, buff/heal/item/boss charge = frame 2)",
+    "cslash": "y242 68x29 x4 (loaded, unused in battle)",
+    "hurt": "y271 37x41 x3 @10fps (hit flash = frame 1, party KO = frame 2 rotated -80deg; enemy KO = current frame rotated + fade over 1.2 s)",
+    "jatk": "y312 72x81 x6 (loaded, unused in battle)"
+   },
+   "beasts (js/anim.js:14 BEAST, js/render.js:484 drawBeast)": {
+    "wolfGrey": "run only: y0 46x21 x4 @10fps, faceLeft false",
+    "hound": "idle y0 42x24 x6; walk y24 45x26 x12; run y50 45x29 x5; jump y79 48x43 x6; faceLeft true (sheet faces left)"
+   },
+   "folk sheets (js/folk.js drawFolk, js/folk_looks.js)": "row 0 idle (4 frames, elders 1), row 1 walk (6 frames), facing right, cell 39x58 typical; per-look ax, ay, tall, cycle, speed, fps",
+   "climb (js/climb.js climber)": "party climbing frames are fully code-drawn on a 40x64 canvas, anchor (20,60); back view"
+  },
+  "battle_anim_mapping": "battle.js only sets anim to idle/run/attack/crouch/hurt. Map new sheets: defend -> crouch f1, cast -> crouch f2 (buff/heal/charge), ko -> hurt f2 (+rotation in renderBattle), special_n -> new: doSkill (js/battle.js:307) and foeSkill/ultCo (js/battle.js:454, 477) currently reuse attack f1/f3; add u.anim='special_n' per skill id (map in spec 'specials').",
+  "integration_steps": [
+   "Add a per-character sheet loader in js/art.js FILES (e.g. 'chars/<id>.png' + a JSON with rows {anim:{y,w,h,n,fps,ax,ay[]}}), one per spec character id.",
+   "js/render.js drawHuman (line 433): if C.pixel (a PixelLab sheet) draw C.pixel[anim] frame directly and skip drawFigure, drawAcc and the code-drawn blade/arm/smear (lines 439-466). Keep finishActor (flip, tint, flash, alpha, rotation).",
+   "js/render.js charOf (line 20) / buildChar (js/cast.js:650): bypass palette remap (paletteMap/remap/fixNose/smallEyes/paintSmear) for PixelLab sheets; keep spec data (qi colours, seal, blade for item stats).",
+   "Eye-anchored accessories: js/cast.js ACC (line 178) drawn by drawAcc (line 490) at the eye pixel from IDLE_EYE/RUN_EYE/ATK_EYE (js/cast.js:17-19) and A[anim].eye (js/anim.js). Hats, hair, masks, beards, headbands are baked into PixelLab art, so drawAcc must be skipped. Remaining users of the eye anchor: eyeFlash (render.js:471), headCut (render.js:612 decapitation pieces using HEAD_ROWS js/cast.js:22), portraitOf (render.js:702), shrinkChar (render.js:36, 奕碩 0.86 scale) - these need an explicit per-frame head box in the new sheet JSON.",
+   "Weapons: today blades are code-drawn per equipped item (memberC/itemBlade render.js:46, drawBlade cast.js:27). PixelLab sheets bake the default weapon; equipping a different weapon will not change the sprite unless an overlay is kept.",
+   "Field: game.js animPlayer (line 283) uses idle/run/jump/attack; followers replay the trail. climb.js should be replaced by a 'climb' row (north-facing) or kept as is.",
+   "Beasts: js/render.js renderBattle (line 899) always draws beasts with 'run' (frame 0 when still); switch to idle/attack/hurt rows when present; drawBeast flips by BEAST[key].faceLeft - PixelLab east frames face right so faceLeft:false.",
+   "Townsfolk: drawFolk keeps working if new sheets follow the same layout (row 0 idle, row 1 walk) and folk_looks.js is regenerated with w,h,ax,ay,tall,cycle,speed.",
+   "Backdrops: drawBackdrop (render.js:106) recolours via themeLayer/recolour; for PixelLab layers load pre-coloured images per theme (ids above) and skip recolour; tileX needs horizontally seamless images. Houses/props are still recoloured per theme: either generate neutral grey and keep recolour(), or generate per theme.",
+   "Ground: drawGround (render.js:138) tiles groundTile 64x40 per theme; replace with tileset strips. Roofs: paintRoof also draws roofline/paifang/gate towers (props.js) procedurally at arbitrary widths, so a 3-slice roof (left eave, repeatable middle, right eave + ridge) is needed."
+  ],
+  "counts_reality_check": "NPC_CHARS (js/chars.js:158) holds 28 named NPCs, not 55: 23 wear folk sheets, 5 (f_tie_npc, f_bai_npc, f_liu_folk, f_kuchan_folk, f_leng_folk) reuse the fighter figures. All 50 passers-by in candidates.js are spawned (TOWN_PASSERS js/game.js:178); 9 share a sheet with a named NPC (aliases below), so 41 extra townsfolk entries. Bosses (11 in BOSSES) have no looks of their own: they use the 8 villain looks plus party 冷笑天.",
+  "passer_aliases": {
+   "cand:3": "f_alian",
+   "cand:6": "f_shouhou",
+   "cand:10": "f_niubao",
+   "cand:11": "f_zhanggui",
+   "cand:12": "f_qian",
+   "cand:13": "f_dashen",
+   "cand:20": "f_hu",
+   "cand:28": "f_wudadan",
+   "cand:35": "f_mojide"
+  },
+  "unused_themes_skipped": [
+   "dawn",
+   "rain",
+   "storm",
+   "coast (only as base of bamboo)",
+   "snowpass",
+   "highway"
+  ]
+ }
+}

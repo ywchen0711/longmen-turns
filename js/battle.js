@@ -13,6 +13,7 @@ import { rollDrop, rollQuality, itemBlade, rand, itemName, makeItem, UNI } from 
 export const ELITE_DROP = { louluo: '聚義腰帶', biaoshou: '黑風鏢', langya: '熊皮', wolf: '踏雪無痕', dog: '飛石子', zhifa: '鐵鍊', cike: '易容刺客的夜行衣', youming: '幽冥毒鏢', xuedao: '血刀', wanghun: '劍冢遺鋒', jiaseng: '千佛木杖', puppet: '天機環', hufu: '盟主府斬馬刀' };
 import { ITEMS } from './story.js';
 import { sfx } from './audio.js';
+import { PL, plSpecial, plHitTime } from './pl.js';
 
 export const HERO = Object.fromEntries(HEROES.map((h) => [h.id, h]));
 const ev = (type, o = {}) => { G.stats[type] = (G.stats[type] || 0) + 1; G.events.push({ type, ...o }); };
@@ -117,6 +118,9 @@ export function updBattle(dt) {
     if (u.tw) { u.tw.t += dt; const k = clamp(u.tw.t / u.tw.d); const e = u.tw.ease ? 1 - Math.pow(1 - k, 3) : k; u.x = lerp(u.tw.x0, u.tw.x1, e); u.y = lerp(u.tw.y0, u.tw.y1, e) - (u.tw.arc || 0) * Math.sin(Math.PI * k); if (k >= 1) u.tw = null; }
     if (u.flash) u.flash = Math.max(0, u.flash - dt);
     if (u.animT != null) { u.animT += dt; }
+    // a PixelLab sheet's anims run on their own clock from the moment they begin (render.js renderBattle)
+    const k = u.ko ? 'hurt2' : u.flash > 0 ? 'hurt1' : u.victory ? 'win' : u.anim === 'crouch' ? 'crouch' + u.frame : u.anim;
+    if (u._plK !== k) { u._plK = k; u._plT = B.t; }
   }
   for (const f of B.fx) f.t += dt;
   B.fx = B.fx.filter((f) => f.t < f.life);
@@ -171,7 +175,7 @@ export function choose(action) { B.chosen = action; B.phase = 'acting'; B.menu =
 
 // ---- damage
 function popT(u, text, col, big) { B.texts.push({ x: u.x + (rnd(B.t * 9) - 0.5) * 10, y: u.y - 46 * (u.scale || 1), text, col, t: 0, big }); }
-function hurt(u, d, col) { if (G.god && u.side === 'p') d = Math.min(d, Math.max(0, u.hp - 1)); u.hp = Math.max(0, u.hp - d); u.flash = 0.12; if (u.hp <= 0) ko(u); if (u.boss && u.charge) u.charge.dmg += d; checkPhase(u); }
+function hurt(u, d, col) { if (G.god && u.side === 'p') d = Math.min(d, Math.max(0, u.hp - 1)); u.hp = Math.max(0, u.hp - d); u.flash = 0.12; u.hitT = B.t; if (u.hp <= 0) ko(u); if (u.boss && u.charge) u.charge.dmg += d; checkPhase(u); }
 function heal(u, n) { if (!alive(u)) return 0; const k = u.status.inner ? 0.5 : 1, h = Math.round(n * k * (1 + ((u.st && u.st.heal) || 0) / 100)); u.hp = Math.min(u.maxHp, u.hp + h); popT(u, '+' + h, '#7aff9a'); return h; }
 function ko(u) { u.ko = true; u.status = {}; u.charge = null; u.anim = 'hurt'; if (u.side === 'e') { u.dieT = 0; sfx.slash(); } else sfx.hurt(); }
 function resOf(u, elem) { return (u.res && u.res[elem]) || 0; }
@@ -273,6 +277,11 @@ function* act(u, a) {
 // moving in to strike and back
 function* goTo(u, x, y, d = 0.22, arc = 0) { u.tw = { x0: u.x, y0: u.y, x1: x, y1: y, t: 0, d, ease: true, arc }; u.anim = 'run'; while (u.tw) { u.frame = Math.floor(u.at * 18) % 12; yield 0; } }
 function* swing(u) { u.anim = 'attack'; for (let f = 0; f < 6; f++) { u.frame = f; yield 0.035; } }
+// the PixelLab sheet a unit wears (pl.js) and the special anim it plays for a skill (null: the plain attack)
+function plOf(u) { const id = u.side === 'p' ? u.id : u.boss ? (u.unmasked ? u.spec.id : u.spec.v) : u.kind === 'beast' ? null : u.type; return id && PL[id] ? id : null; }
+const specialOf = (u, skill) => (skill ? plSpecial(plOf(u), skill) : null);
+// a special's wind-up: the anim starts and runs on its own clock; this waits until its blow lands
+function* special(u, anim) { u.anim = anim; u.frame = 0; yield plHitTime(plOf(u), anim); }
 function* back(u) { u.face = -u.face; yield* goTo(u, u.hx, u.hy, 0.2); u.face = u.side === 'p' ? 1 : -1; u.anim = 'idle'; }
 function frontOf(t, side) { return [t.x + (side === 'p' ? -26 : 26) * (t.scale || 1), t.y]; }
 function* doAttack(u, tgt) {
@@ -282,11 +291,13 @@ function* doAttack(u, tgt) {
   yield* swingHit(u, () => strike(u, tgt, { pow: 1 }));
   yield* back(u);
 }
-function* swingHit(u, hitFn) { u.anim = 'attack'; for (let f = 0; f < 6; f++) { u.frame = f; if (f === 3) { slashFx(u); hitFn(); } yield 0.035; } yield 0.12; }
+function* swingHit(u, hitFn, sp = null) {
+  if (sp) { yield* special(u, sp); slashFx(u); hitFn(); yield 0.25; return; }
+  u.anim = 'attack'; for (let f = 0; f < 6; f++) { u.frame = f; if (f === 3) { slashFx(u); hitFn(); } yield 0.035; } yield 0.12; }
 function slashFx(u) { const q = (u.spec.qi) || { mid: '#c8d0dc', light: '#ffffff' }; B.fx.push({ k: 'slash', x: u.x + u.face * 18, y: u.y - 22, face: u.face, col: q.mid, light: q.light, t: 0, life: 0.18 }); sfx.swing(1); }
 // 奕碩's ball: kicked across, bounces back
-function* kickBall(u, tgts, o, big) {
-  u.anim = 'attack'; u.frame = 1; yield 0.08; u.frame = 3;
+function* kickBall(u, tgts, o, big, sp = null) {
+  if (sp) yield* special(u, sp); else { u.anim = 'attack'; u.frame = 1; yield 0.08; u.frame = 3; }
   const B2 = u.spec.blade, q = u.spec.qi;
   for (const t of tgts) {
     if (!alive(t)) continue;
@@ -313,8 +324,9 @@ function* doSkill(u, s, tgt) {
   if (s.card) ev('move', { name: s.name, seal: u.spec.seal, col: u.spec.qi && u.spec.qi.flash, canon: s.canon });
   else ev('moveSmall', { name: s.name, u });
   const L = tgtList(u, s, tgt), o = { pow: s.pow, elem: s.elem, st: s.st, crit: s.crit, drain: s.drain, tierK };
+  const sp = specialOf(u, s.id);   // the sheet's own move for this skill
   if (s.anim === 'buff' || s.anim === 'heal' || s.heal || s.revive) {
-    u.anim = 'crouch'; u.frame = 2; aura(u, s.heal || s.revive ? '#7aff9a' : (u.spec.qi.mid));
+    if (sp) { u.anim = sp; u.frame = 0; } else { u.anim = 'crouch'; u.frame = 2; } aura(u, s.heal || s.revive ? '#7aff9a' : (u.spec.qi.mid));
     yield 0.35;
     for (const t of (s.tgt === 'ko' ? [tgt] : L)) {
       if (s.revive && t && t.ko) { t.ko = false; t.hp = 1; heal(t, Math.round(t.maxHp * s.revive * tierK)); t.anim = 'idle'; aura(t, '#ffffff'); }
@@ -326,19 +338,19 @@ function* doSkill(u, s, tgt) {
     }
     sfx.heal(); yield 0.4; u.anim = 'idle'; return;
   }
-  if (s.anim === 'ball') { yield* kickBall(u, s.tgt === 'one' ? [tgt] : L, o, s.big); if (s.dispel) for (const t of L) for (const k of ['atkUp', 'defUp', 'spdUp', 'shield', 'regen']) delete t.status[k]; return; }
+  if (s.anim === 'ball') { yield* kickBall(u, s.tgt === 'one' ? [tgt] : L, o, s.big, sp); if (s.dispel) for (const t of L) for (const k of ['atkUp', 'defUp', 'spdUp', 'shield', 'regen']) delete t.status[k]; return; }
   if (s.anim === 'slash' && s.tgt === 'one') {
     yield* goTo(u, ...frontOf(tgt, 'p'));
-    for (let h = 0; h < (s.hits || 1); h++) { yield* swingHit(u, () => strike(u, tgt, o)); if (!alive(tgt)) break; }
+    for (let h = 0; h < (s.hits || 1); h++) { yield* swingHit(u, () => strike(u, tgt, o), h ? null : sp); if (!alive(tgt)) break; }
     yield* back(u); return;
   }
   if (s.anim === 'spin') { // into the middle of them, a sweep
-    yield* goTo(u, 220, B.line); u.anim = 'attack';
-    for (let i = 0; i < 8; i++) { u.frame = 2 + (i % 2); u.face = i % 2 ? -1 : 1; B.fx.push({ k: 'spin', x: u.x, y: u.y - 22, col: u.spec.qi.mid, light: u.spec.qi.light, t: 0, life: 0.12, a: i }); yield 0.04; }
+    yield* goTo(u, 220, B.line); u.anim = sp || 'attack'; u.frame = 0;
+    for (let i = 0; i < 8; i++) { if (!sp) { u.frame = 2 + (i % 2); u.face = i % 2 ? -1 : 1; } B.fx.push({ k: 'spin', x: u.x, y: u.y - 22, col: u.spec.qi.mid, light: u.spec.qi.light, t: 0, life: 0.12, a: i }); yield 0.04; }
     for (const t of L) strike(u, t, o); yield 0.2; u.face = 1; yield* back(u); return;
   }
   // ranged: wave (a crescent along the ground), palm (a palm print), rain (falls on all), shout
-  u.anim = 'attack'; u.frame = 1; yield 0.12; u.frame = 3;
+  if (sp) yield* special(u, sp); else { u.anim = 'attack'; u.frame = 1; yield 0.12; u.frame = 3; }
   if (s.anim === 'wave' || s.anim === 'palm') {
     const big = s.big || s.anim === 'palm' && s.tgt === 'all';
     const tg = L[0] || B.foes.find(alive); if (!tg) return;
@@ -448,36 +460,39 @@ function* foeTurn(u) {
   const sid = u.skills[Math.floor(rand() * u.skills.length)], s = ESK[sid] || ESK.hit;
   if (s.name && (s.card || u.boss)) ev('move', { name: s.name, boss: true, seal: u.spec && u.spec.seal, canon: s.canon });
   else if (s.name) say(u.name + '・' + s.name, '#ffc0b0');
-  yield* foeSkill(u, s, pickTarget(targets));
+  yield* foeSkill(u, s, pickTarget(targets), sid);
   endTurn(u, s.rank || 1);
 }
-function* foeSkill(u, s, tgt) {
+function* foeSkill(u, s, tgt, sid = null) {
   const o = { pow: s.pow || 1, elem: s.elem, st: s.st, melee: s.anim === 'slash' || s.anim === 'bite' };
+  const sp = specialOf(u, sid);
   if (s.tgt === 'self' || s.tgt === 'allyAll') {
-    u.anim = 'crouch'; u.frame = 2; yield 0.3;
+    if (sp) yield* special(u, sp); else { u.anim = 'crouch'; u.frame = 2; yield 0.3; }
     for (const t of s.tgt === 'self' ? [u] : B.foes.filter(alive)) { if (s.heal) heal(t, Math.round(t.maxHp * s.heal)); for (const [b, n] of s.buff || []) { t.status[b] = n; popT(t, STATUS[b].name, STATUS[b].col); } aura(t, '#ffb080'); }
     yield 0.4; u.anim = 'idle'; return;
   }
   if (s.tgt === 'all') {
-    u.anim = 'attack'; u.frame = 2; B.fx.push({ k: 'ring', x: u.x, y: u.y - 22, col: s.elem === 'psn' ? '#7aff5a' : '#ff8060', t: 0, life: 0.6 }); yield 0.3;
+    if (sp) yield* special(u, sp); else { u.anim = 'attack'; u.frame = 2; }
+    B.fx.push({ k: 'ring', x: u.x, y: u.y - 22, col: s.elem === 'psn' ? '#7aff5a' : '#ff8060', t: 0, life: 0.6 }); yield 0.3;
     for (const t of B.party.filter(alive)) strike(u, t, o); yield 0.4; u.anim = 'idle'; return;
   }
   if (s.anim === 'dart' || s.anim === 'palm') {
-    u.anim = 'attack'; u.frame = 3;
+    if (sp) yield* special(u, sp); else { u.anim = 'attack'; u.frame = 3; }
     B.fx.push({ k: s.anim === 'palm' ? 'palm' : 'dart', x: u.x - 14, y: u.y - 24, x0: u.x - 14, x1: tgt.x, t: 0, life: 0.3, d: 0.26, q: (u.spec && u.spec.qi) || { mid: '#ff6a5a', light: '#ffe0d0', dark: '#4a0a0a' }, rev: true });
     yield 0.26; strike(u, tgt, o); yield 0.25; u.anim = 'idle'; return;
   }
   // melee
   yield* goTo(u, ...frontOf(tgt, 'e'));
-  if (u.kind === 'beast') { u.tw = { x0: u.x, y0: u.y, x1: tgt.x + 8, y1: tgt.y, t: 0, d: 0.15, arc: 12 }; yield 0.15; strike(u, tgt, o); yield 0.15; }
-  else yield* swingHit(u, () => strike(u, tgt, o));
+  if (u.kind === 'beast') { u.anim = 'attack'; u.frame = 0; u.tw = { x0: u.x, y0: u.y, x1: tgt.x + 8, y1: tgt.y, t: 0, d: 0.15, arc: 12 }; yield 0.15; strike(u, tgt, o); yield 0.15; }
+  else yield* swingHit(u, () => strike(u, tgt, o), sp);
   yield* back(u);
   if (B.counter && alive(B.counter) && alive(u)) { const c = B.counter; B.counter = null; popT(c, '反擊', '#ffffff'); yield* doAttack(c, u); }
 }
 function* ultCo(u, ult) {
   ev('move', { name: ult.name, boss: true, ult: true, seal: u.spec.seal, tag: ult.tag, canon: ult.canon });
   B.dark = 2;
-  u.anim = 'attack'; u.frame = 1; yield 0.5; u.frame = 3;
+  const sp = specialOf(u, 'ult:' + ult.name.replace(/[〔〕]/g, ''));
+  if (sp) { u.anim = sp; u.frame = 0; yield Math.max(0.5, plHitTime(plOf(u), sp)); } else { u.anim = 'attack'; u.frame = 1; yield 0.5; u.frame = 3; }
   const L = ult.tgt === 'all' ? B.party.filter(alive) : [pickTarget(B.party.filter(alive))];
   const q = (u.spec && u.spec.qi) || { mid: '#ff4a4a', light: '#ffd0c0', dark: '#4a0000' };
   B.fx.push({ k: 'ultwave', x: u.x, y: B.line - 24, q, t: 0, life: 0.8, all: ult.tgt === 'all', tx: L[0] && L[0].x });
