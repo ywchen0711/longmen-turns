@@ -39,12 +39,12 @@ export const KAI = '"JianghuMing","DFKai-SB","BiauKai","Kaiti TC","STKaiti","Kai
 // the words painted on the scenery (plaques, banners, signs): 霞鶩文楷 TC, a brush-written 楷書
 export const SIGN = '"JianghuKai",' + KAI;
 export const SANS = '"JianghuMing","Noto Sans TC","Microsoft JhengHei","PingFang TC","Heiti TC",sans-serif';
-// The pixel mode. classic: the world on one 384x216 grid. fine (?px=fine, or the 系統 menu; kept in localStorage): the
-// world's buffers get a 4x backing store (everything drawn as before under a scale(4), each scenery pixel 4x4) and the
+// The pixel mode. classic (?px=classic, or the 系統 menu; kept in localStorage): the world on one 384x216 grid. fine (the
+// default, also ?px=fine): the world's buffers get a 4x backing store (everything drawn as before under a scale(4), each scenery pixel 4x4) and the
 // people are drawn at 3/4, so each of their pixels is exactly 3x3 — smaller and finer than the scenery, still crisp.
 // R: the buffers' backing scale; k: a person's size (every length measured on a person — a head's height, a reach, a
 // name tag over him — goes through ck()).
-export const PXM = { fine: false, R: 1, k: 1 };
+export const PXM = { fine: true, R: 4, k: 0.75 };
 export const PX_KEY = 'longmen-turns-px';
 export function setPxMode(fine, keep = false) {
   PXM.fine = !!fine; PXM.R = fine ? 4 : 1; PXM.k = fine ? 0.75 : 1;
@@ -55,5 +55,5 @@ export const snapR = (v) => Math.round(v * PXM.R) / PXM.R;   // onto the backing
 {
   let m = null;
   try { m = new URLSearchParams(location.search).get('px') || localStorage.getItem(PX_KEY); } catch (e) { /* no page */ }
-  setPxMode(m === 'fine');
+  setPxMode(m !== 'classic');
 }

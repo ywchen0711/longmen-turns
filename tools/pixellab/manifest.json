@@ -1,17 +1,17 @@
 {
  "entries": {
   "yirui": {
-   "character": "c9b9b124-89c1-4e36-8c85-07230852a0ee",
+   "character": "a89d77ea-effa-49d8-a10c-7a087cee9128",
    "anims": {
     "idle": "idle",
     "run": "runx",
-    "attack": "attack",
+    "attack": "attackx",
     "defend": "defend",
-    "hurt": "hurtx",
+    "hurt": "hurt",
     "ko": "ko",
     "cast": "cast",
     "jump": "jump",
-    "climb": "climb",
+    "climb": "climbx",
     "special_1": "special_1",
     "special_2": "special_2",
     "special_3": "special_3"

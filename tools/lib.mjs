@@ -7,7 +7,7 @@ const puppeteer = require('puppeteer-core');
 export const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Z]:)/, '$1')), '..');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.mp3': 'audio/mpeg', '.jpg': 'image/jpeg', '.json': 'application/json' };
 export async function launch({ w = 1280, h = 720, touch = false, dpr = 1, query = '', offline = false } = {}) {
-  // LM_PX=fine (or classic): the pixel mode for this run (util.js PXM); fine runs tag their screenshots _fine
+  // LM_PX=fine (or classic; unset = the game's default, fine): the pixel mode for this run (util.js PXM); LM_PX=fine runs tag their screenshots _fine
   const PXQ = process.env.LM_PX ? 'px=' + process.env.LM_PX : ''; query = [query, PXQ].filter(Boolean).join('&');
   const browser = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: 'new', args: ['--autoplay-policy=no-user-gesture-required', '--mute-audio'] });
   const page = await browser.newPage();
